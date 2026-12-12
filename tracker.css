@@ -1,0 +1,63 @@
+#mevein-gold-tracker {
+  position: fixed;
+  z-index: 10000;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(340px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 11px 13px;
+  color: #eaf3fa;
+  background: #14202c;
+  border: 1px solid #4e687e;
+  border-radius: 10px;
+  box-shadow: 0 6px 22px #070d1b80;
+  font: 13px/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+#mevein-gold-tracker[hidden],
+#mevein-gold-tracker [hidden] { display: none !important; }
+#mevein-gold-tracker header,
+#mevein-gold-tracker .mgt-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#mevein-gold-tracker header strong { color: #cde6ff; font-size: 14px; }
+#mevein-gold-tracker dl {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr .8fr;
+  gap: 8px;
+  margin: 10px 0 7px;
+  padding: 0;
+}
+#mevein-gold-tracker dt,
+#mevein-gold-tracker p { color: #adc2d4; font-size: 11px; }
+#mevein-gold-tracker dd {
+  margin: 2px 0 0;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+#mevein-gold-tracker [data-role="rate"] { color: #a8ddff; }
+#mevein-gold-tracker p { margin: 0 0 8px; }
+#mevein-gold-tracker button {
+  appearance: none;
+  box-sizing: border-box;
+  border: 1px solid #52718b;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font: inherit;
+  color: #eaf3fa;
+  background: #24384c;
+  cursor: pointer;
+}
+#mevein-gold-tracker [data-role="start"] { background: #2b5675; }
+#mevein-gold-tracker [data-role="toggle"] { font-size: 11px; }
+#mevein-gold-tracker button:hover:not(:disabled) { background: #355f7e; }
+#mevein-gold-tracker button:focus-visible { outline: 2px solid #9ad9ff; outline-offset: 2px; }
+#mevein-gold-tracker button:disabled { opacity: .48; cursor: default; }
+#mevein-gold-tracker [data-role="compact"] { color: #a8ddff; }

@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Mevein Gold Tracker",
+  "version": "0.1.0",
+  "description": "Track live wallet change per hour in Mevein.",
+  "content_scripts": [
+    {
+      "matches": ["https://mevein.com/play*"],
+      "js": ["tracker.js"],
+      "css": ["tracker.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
