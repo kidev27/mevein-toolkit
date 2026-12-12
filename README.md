@@ -19,7 +19,7 @@ Chrome loads the extension from that folder. If you move it, remove the old entr
 ### Tampermonkey
 
 1. Install Tampermonkey from its official browser store if you do not already have it.
-2. Open the [v0.2.0 userscript](https://raw.githubusercontent.com/kidev27/mevein-gold-tracker/v0.2.0/mevein-gold-tracker.user.js), then click **Install** in Tampermonkey.
+2. Open the [v0.2.1 userscript](https://raw.githubusercontent.com/kidev27/mevein-gold-tracker/v0.2.1/mevein-gold-tracker.user.js), then click **Install** in Tampermonkey.
 3. Reload Mevein. If the link opens as plain text, use Tampermonkey’s **Utilities → Import from file** with `mevein-gold-tracker.user.js` from the release ZIP.
 
 ## Use the tracker

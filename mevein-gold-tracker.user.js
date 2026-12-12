@@ -1,7 +1,8 @@
 // ==UserScript==
 // @name         Mevein Gold Tracker
+// @author       kidev27
 // @namespace    https://github.com/kidev27/mevein-gold-tracker
-// @version      0.2.0
+// @version      0.2.1
 // @description  Track live wallet change per hour in Mevein.
 // @match        https://mevein.com/play*
 // @grant        GM_addStyle

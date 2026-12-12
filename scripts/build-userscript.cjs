@@ -7,6 +7,7 @@ const { version, content_scripts: [script] } = JSON.parse(read('manifest.json'))
 const metadata = [
   '// ==UserScript==',
   '// @name         Mevein Gold Tracker',
+  '// @author       kidev27',
   '// @namespace    https://github.com/kidev27/mevein-gold-tracker',
   `// @version      ${version}`,
   '// @description  Track live wallet change per hour in Mevein.',

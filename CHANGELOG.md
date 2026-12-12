@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Added kidev27 as the Tampermonkey userscript author.
+
 ## 0.2.0
 
 - Matched the overlay to Mevein’s green panels, gold accents, and serif headings.
