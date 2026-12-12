@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Matched the overlay to Mevein’s green panels, gold accents, and serif headings.
+- Made the desktop panel draggable and resizable, with saved placement and viewport bounds.
+- Paused active sessions at the Storage Keeper vault to exclude deposits, withdrawals, and fees.
+- Added a Tampermonkey build alongside the Chrome extension.
+
 ## 0.1.0
 
 - Added live net wallet change, gold per hour, and active elapsed time.

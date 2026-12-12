@@ -7,12 +7,13 @@
 
   const storageKey = 'mevein-gold-tracker.v1';
   const name = document.getElementById('name');
+  const vault = document.getElementById('vault');
   const signed = new Intl.NumberFormat(undefined, { signDisplay: 'exceptZero' });
   const panel = document.createElement('aside');
   panel.id = 'mevein-gold-tracker';
   panel.setAttribute('aria-label', 'Mevein Gold Tracker');
   panel.innerHTML = `
-    <header>
+    <header tabindex="0" aria-label="Move Gold Tracker with arrow keys" title="Drag to move">
       <strong>Gold Tracker</strong>
       <button type="button" data-role="toggle" aria-expanded="true" aria-controls="mgt-details">Minimize</button>
     </header>
@@ -29,6 +30,7 @@
       </div>
     </div>
     <span data-role="compact" hidden></span>
+    <button class="mgt-resize" type="button" aria-label="Resize Gold Tracker with arrow keys" title="Drag to resize"></button>
   `;
 
   const ui = Object.fromEntries(
@@ -36,6 +38,7 @@
   );
   const details = panel.querySelector('#mgt-details');
   document.body.append(panel);
+  const layout = createMeveinTrackerLayout(panel);
 
   let session = load();
   let minimized = false;
@@ -63,9 +66,9 @@
   function save(now = Date.now()) {
     if (!session) return;
     try {
-      const { status, delta, character } = session;
+      const { status, delta, character, pauseReason } = session;
       sessionStorage.setItem(storageKey, JSON.stringify({
-        status, delta, character, elapsedMs: elapsed(now)
+        status, delta, character, pauseReason, elapsedMs: elapsed(now)
       }));
     } catch {
       // Live tracking remains available without storage.
@@ -95,9 +98,14 @@
     return minutes >= 60 ? `${Math.floor(minutes / 60)}:${tail}` : tail;
   }
 
-  function stop(status, now) {
+  function vaultOpen() {
+    return !!vault && !vault.hidden && getComputedStyle(vault).display !== 'none';
+  }
+
+  function stop(status, now, pauseReason) {
     session.elapsedMs = elapsed(now);
     session.status = status;
+    session.pauseReason = pauseReason;
     save(now);
   }
 
@@ -106,6 +114,9 @@
     if (session?.status !== 'running') return reading;
     if (!reading || reading.character !== session.character) {
       stop('paused', now);
+    } else if (vaultOpen()) {
+      // Rebase only when the player resumes, including any late vault wallet update.
+      stop('paused', now, 'vault');
     } else if (reading.value !== session.lastWallet) {
       session.delta += reading.value - session.lastWallet;
       session.lastWallet = reading.value;
@@ -121,7 +132,9 @@
     const net = signed.format(session?.delta ?? 0);
     const rate = ms >= 1000 ? signed.format(Math.round(session.delta * 3600000 / ms)) : '—';
     const differentCharacter = !!reading && !!session && reading.character !== session.character;
+    const wasHidden = panel.hidden;
     panel.hidden = !reading;
+    if (wasHidden && reading) layout.fit();
     details.hidden = minimized;
     ui.toggle.textContent = minimized ? 'Expand' : 'Minimize';
     ui.toggle.setAttribute('aria-expanded', String(!minimized));
@@ -130,7 +143,8 @@
     ui.time.textContent = clock(ms);
     ui.compact.hidden = !minimized;
     ui.compact.textContent = session ? `${rate} gold/h · ${clock(ms)}` : 'Ready';
-    ui.start.disabled = !reading;
+    const atVault = vaultOpen();
+    ui.start.disabled = !reading || atVault;
     ui.start.textContent = status === 'running' ? 'Pause'
       : status === 'paused' && !differentCharacter ? 'Resume'
       : status === 'ready' ? 'Start' : 'New session';
@@ -138,14 +152,16 @@
     const statusText = status === 'running' ? 'Tracking'
       : status === 'paused' ? 'Paused'
       : status === 'ended' ? 'Session ended' : 'Ready';
-    const message = `${statusText} · Includes spending and transfers.`;
+    const message = atVault ? 'Vault open · Close it before tracking.'
+      : session?.pauseReason === 'vault' ? 'Vault transfer excluded · Resume when finished.'
+      : `${statusText} · Tracks net wallet change.`;
     if (ui.status.textContent !== message) ui.status.textContent = message;
   }
 
   ui.start.addEventListener('click', () => {
     const now = Date.now();
     const reading = sample(now);
-    if (!reading) return;
+    if (!reading || vaultOpen()) return;
     if (session?.status === 'running') {
       stop('paused', now);
     } else {
@@ -153,6 +169,7 @@
         session = { delta: 0, elapsedMs: 0, character: reading.character };
       }
       session.status = 'running';
+      session.pauseReason = undefined;
       session.startedAt = now;
       session.lastWallet = reading.value;
       save(now);
@@ -170,6 +187,7 @@
   ui.toggle.addEventListener('click', () => {
     minimized = !minimized;
     render();
+    layout.setMinimized(minimized);
   });
 
   // Watch only the wallet's text. Chat, inventory and combat DOM do not drive the meter.
@@ -178,6 +196,7 @@
   });
   const hudObserver = new MutationObserver(() => render());
   hudObserver.observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
+  if (vault) hudObserver.observe(vault, { attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
   if (name) hudObserver.observe(name, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
   setInterval(render, 1000);
   window.addEventListener('pagehide', () => {
@@ -186,4 +205,5 @@
     if (session?.status === 'running') stop('paused', now);
   });
   render();
+  layout.fit();
 })();
