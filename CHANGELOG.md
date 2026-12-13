@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - Gear Export also copies your mount, with its upgrade level and bonuses, and your pet's bonuses. Pets with a name of their own are read by their item name.
 - The copied text is now version 2 of the format, which adds the `mount` and `pet` slots. Update the MeveinX bot before pasting it into `/viewgear`.
