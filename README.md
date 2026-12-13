@@ -53,7 +53,7 @@ Mevein doesn't tell players the success chances, so the totals are the minimum: 
 
 ## Copy your gear for Discord
 
-Open your inventory and click **Copy** in the empty square beside your tool slot. The toolkit reads the tooltips of your worn gear and copies them as text. In Discord, run `/item import` and paste it, and the MeveinX bot posts a collage of your gear as item cards. The button turns green and says "Copied". If any piece can't be read, a red note beside it says which one, and nothing is copied. The game must be in English. The mount, pet and tool aren't exported yet. [Gear export format and limits](docs/gear-export.md)
+Open your inventory and click **Copy** in the empty square beside your tool slot. The toolkit reads the tooltips of your worn gear and copies them as text. In Discord, run `/viewgear` and paste it, and the MeveinX bot posts a collage of your gear as item cards. The button turns green and says "Copied". If any piece can't be read, a red note beside it says which one, and nothing is copied. The game must be in English. The mount, pet and tool aren't exported yet. [Gear export format and limits](docs/gear-export.md)
 
 ## Privacy and permissions
 

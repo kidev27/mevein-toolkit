@@ -1,6 +1,6 @@
 # Gear export
 
-The **Copy** button in the empty square beside the tool slot of your inventory copies your equipped gear as text. Run `/item import` in Discord and paste it, and the MeveinX bot posts a collage of your gear as item cards.
+The **Copy** button in the empty square beside the tool slot of your inventory copies your equipped gear as text. Run `/viewgear` in Discord and paste it, and the MeveinX bot posts a collage of your gear as item cards.
 
 ## What it reads
 
