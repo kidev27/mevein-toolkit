@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added the Upgrade Planner panel: pick an item, its current and target upgrade level, and the blacksmith, and see each step's gold and materials, what you have, and what is missing.
+- The planner reads gold from the HUD and material counts from the blacksmith window, and shows the game's own item icons.
+- Gave each panel its own saved position.
+
 ## 0.2.1
 
 - Added kidev27 as the Tampermonkey userscript author.

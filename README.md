@@ -1,6 +1,9 @@
 # Mevein Gold Tracker
 
-A lightweight Chrome extension that measures live gold per hour in the browser MMORPG [Mevein](https://mevein.com/play). The overlay follows your wallet while you play. Inventory and Character can both stay closed.
+A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds two panels:
+
+- **Gold Tracker** measures live gold per hour. It follows your wallet while you play, so Inventory and Character can both stay closed.
+- **Upgrade Planner** shows the gold and materials each upgrade step takes, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
 
 ## Install
 
@@ -8,11 +11,11 @@ Choose either installation method. The tracker currently supports desktop browse
 
 ### Chrome extension
 
-1. Open [Releases](https://github.com/kidev27/mevein-gold-tracker/releases/latest) and download **Source code (zip)** under **Assets**. If you are working from the source repository, you can also use **Code → Download ZIP** and extract it.
+1. Open [Releases](https://github.com/kidev27/mevein-toolkit/releases/latest) and download **Source code (zip)** under **Assets**. If you are working from the source repository, you can also use **Code → Download ZIP** and extract it.
 2. Extract the archive into a folder you can leave in place.
 3. In desktop Chrome, open `chrome://extensions` and enable **Developer mode**.
 4. Select **Load unpacked**, then choose the extracted folder that contains `manifest.json`.
-5. Reload the Mevein play tab and enter the game. **Gold Tracker** appears at the top of the page.
+5. Reload the Mevein play tab and enter the game. **Gold Tracker** appears at the top of the page and **Upgrade Planner** on the right.
 
 Chrome loads the extension from that folder. If you move it, remove the old entry in Chrome and load it again from the new location.
 
@@ -36,9 +39,19 @@ The rate is the **net wallet change divided by active session hours**. If you ga
 
 For a farming-only total, compare **Character → Statistics → More → Gold from monsters** before and after a run. Mevein’s stat includes Rift Stone gold. [Tracker behavior and troubleshooting](docs/tracker.md)
 
+## Plan an upgrade
+
+1. In **Upgrade Planner**, type an item name and pick it from the list.
+2. Choose the item's current upgrade level, the target level, and the blacksmith you use: a town smith, a Guild Blacksmith (less gold), or the Demon Spire's smith (half the materials, more gold).
+3. Each step lists its gold and materials and what a failure does. **Total** adds up every step.
+
+Your gold comes from the wallet on screen. Material counts are filled in each time you open a blacksmith window, which shows how many of each material you carry. To change a count, click its number and type. Anything you don't have enough of is shown in red, and the bar at the bottom says whether you can make the next attempt.
+
+Mevein doesn't tell players the success chances, so the totals are the minimum: what the upgrade costs if every attempt succeeds. Materials are used up whether an attempt succeeds or fails. [Planner data and limits](docs/upgrade.md)
+
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. It reads the HUD and keeps one session in the tab’s browser storage. It makes no network requests of its own and sends no game data to a server. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. It reads the HUD and the blacksmith window. It keeps the gold session in the tab’s browser storage and the upgrade plan in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
 
 ## Development
 
@@ -49,8 +62,15 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [manifest.json](manifest.json) | Extension metadata and page scope. |
 | [layout.js](layout.js) | Moves and resizes the desktop panel and remembers its placement. |
 | [tracker.js](tracker.js) | Reads the HUD and manages session state and controls. |
-| [tracker.css](tracker.css) | Styles the overlay. |
+| [tracker.css](tracker.css) | Styles the panels. |
+| [upgrade-data.js](upgrade-data.js) | Upgrade costs and the gear list, generated from the game client. |
+| [upgrade-cost.js](upgrade-cost.js) | Works out each upgrade step's gold and materials. |
+| [upgrade.js](upgrade.js) | The Upgrade Planner panel. |
+| [upgrade.css](upgrade.css) | Styles the planner. |
+| [docs/upgrade.md](docs/upgrade.md) | Planner data source, limits, and manual verification. |
 | [docs/tracker.md](docs/tracker.md) | Data source, edge cases, and manual verification. |
 | [CHANGELOG.md](CHANGELOG.md) | Version history. |
 
 After editing the extension, run `node scripts/build-userscript.cjs` to regenerate the Tampermonkey file. Run the same command with `--check` to check that the generated file matches its sources.
+
+Run `node --test` to check the upgrade costs against values seen in the game (Node.js 22 or newer). To refresh the upgrade data after a game update, save the game's `main.js` and run `node scripts/import-upgrade-data.cjs path/to/main.js`. The script only accepts the reviewed client build, so a new build means reviewing its upgrade code and updating the build pinned in the script first.
