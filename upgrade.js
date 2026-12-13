@@ -315,12 +315,20 @@
   // from other pages are kept from when they were last open.
   const tip = document.getElementById('tip');
   const inventory = document.getElementById('inv');
+  const bagGrid = document.getElementById('inv-bag') ?? inventory;
   let scanQueued = false;
   let bagObserver = null;
+  function queueScan(delay = 150) {
+    if (scanQueued) return;
+    scanQueued = true;
+    setTimeout(readBag, delay);
+  }
   function readBag() {
     scanQueued = false;
     if (!isOn() || !inventory.getClientRects().length) return;
-    const squares = [...inventory.querySelectorAll('.islot')].filter(square => /^\d+$/.test(square.dataset.ref ?? ''));
+    // The game ignores hovering while an item is dragged, so the tooltip would name the wrong item.
+    if (document.querySelector('.drag-ghost')) return queueScan(500);
+    const squares = [...bagGrid.querySelectorAll('.islot')].filter(square => /^\d+$/.test(square.dataset.ref ?? ''));
     if (!squares.length) return;
     const hovered = inventory.querySelector('.islot:hover');
     const tipShown = getComputedStyle(tip).display !== 'none';
@@ -354,12 +362,12 @@
     }
   }
   if (inventory && tip) {
-    bagObserver = new MutationObserver(() => {
-      if (scanQueued) return;
-      scanQueued = true;
-      setTimeout(readBag, 150);
-    });
-    bagObserver.observe(inventory, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    // The game redraws the bag squares only when the bag's contents or page change, but rewrites other
+    // parts of the bag window, such as its gold line, on every update. So only the squares are watched,
+    // plus the window opening.
+    bagObserver = new MutationObserver(() => queueScan());
+    bagObserver.observe(bagGrid, { childList: true, subtree: true });
+    new MutationObserver(() => queueScan()).observe(inventory, { attributes: true, attributeFilter: ['style', 'class'] });
     readBag();
   }
 
