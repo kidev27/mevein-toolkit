@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - Added Gear Export: a **Copy** button in the inventory copies your equipped gear as MeveinX share codes, for the Discord bot.
 - The Upgrade Planner no longer reacts to clicks on the inventory's empty corner squares.
