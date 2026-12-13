@@ -1,0 +1,59 @@
+/* Turns an equipped item's tooltip lines into a MeveinX share code, and a set of them into the export. */
+
+// The bot's own units: percent bonuses as fractions, e.g. "+1.4%" is 0.014. toPrecision drops float noise.
+function meveinGearNumber(text, percent) {
+  const value = Number(text.replace(/,/g, ''));
+  return percent ? Number((value / 100).toPrecision(12)) : value;
+}
+
+/**
+ * Reads one tooltip (its lines of text, title first) for the given equipment slot and returns
+ * { name, code }. Throws an Error with a player-facing message when anything can't be read for sure.
+ */
+function meveinGearCode(data, slot, lines) {
+  const text = lines.map(line => line.replace(/ /g, ' ').trim());
+  const upgradeLine = text.map(line => line.match(/^Upgrade level\s+\+(\d+)\s*\/\s*\+\d+(?:\s+Bonuses\s+(\d+)\s*\/\s*\d+)?/)).find(Boolean);
+  const name = (text[0] ?? '').replace(/\s+\+\d+$/, '');
+  const item = data.items[name.toLowerCase()];
+  if (!upgradeLine) throw new Error(item ? `Couldn't find the upgrade level of your ${name}.`
+    : 'The tooltip isn\'t in English. Switch the game to English to export.');
+  if (!item) throw new Error(`${name} isn't in the toolkit's item list yet.`);
+  if (item[1] !== slot) throw new Error(`${name} isn't a ${slot} item.`);
+
+  const quality = text.map(line => line.match(/^\S+\s+(\d+(?:\.\d+)?)%\s+·\s+.+\s+tier\s+·/)).find(Boolean);
+  if (!quality) throw new Error(`Couldn't find the quality of your ${name}.`);
+  const upgrade = Number(upgradeLine[1]);
+  const titlePlus = Number((text[0].match(/\s\+(\d+)$/) ?? [, 0])[1]);
+  if (titlePlus !== upgrade) throw new Error(`Your ${name}'s tooltip shows two different upgrade levels.`);
+  const corruption = Number((text.map(line => line.match(/^Corruption:\s*(\d+)$/)).find(Boolean) ?? [, 0])[1]);
+
+  const parts = ['mv1', item[0], `q${quality[1]}`, `u${upgrade}`];
+  if (corruption) parts.push(`c${corruption}`);
+  const bonusLines = text.filter(line => /^[✦✸]/.test(line));
+  for (const line of bonusLines) {
+    const bonus = line.match(/^[✦✸]\s+(.+?)\s+\+([\d,.]+)(%?)\s+(\d+(?:\.\d+)?)%(?:\s+\(off\))?$/);
+    const stat = bonus && data.stats[bonus[1].toLowerCase()];
+    if (!stat || !!stat[1] !== !!bonus[3]) throw new Error(`Couldn't read the bonus "${line}" on your ${name}.`);
+    parts.push(`b${stat[0]}@${bonus[4]}=${meveinGearNumber(bonus[2], stat[1])}`);
+  }
+  // The tooltip states how many bonuses and jewels the item holds, so a line that was missed shows up.
+  if (upgradeLine[2] !== undefined && Number(upgradeLine[2]) !== bonusLines.length) {
+    throw new Error(`Couldn't read every bonus on your ${name}.`);
+  }
+  const jewelLines = text.filter(line => line.startsWith('◆'));
+  for (const line of jewelLines) {
+    const jewel = line.match(/^◆\s+Jewel:\s+(.+?)(?:\s+\+(\d+))?\s+\(\+([\d,.]+)(%?)\s+.+\)$/);
+    const kind = jewel && data.jewels[jewel[1].toLowerCase()];
+    if (!kind || !!kind[1] !== !!jewel[4]) throw new Error(`Couldn't read the jewel "${line}" on your ${name}.`);
+    parts.push(`j${kind[0]}+${jewel[2] ?? 0}=${meveinGearNumber(jewel[3], kind[1])}`);
+  }
+  const socketed = text.map(line => line.match(/^Jewel slot\s+(\d+)\s*\/\s*\d+$/)).find(Boolean);
+  if (socketed && Number(socketed[1]) !== jewelLines.length) throw new Error(`Couldn't read every jewel on your ${name}.`);
+  return { name, code: parts.join(':') };
+}
+
+/** The text that is copied: version 1 of the mevein-loadout format, gear in a fixed slot order. */
+function meveinLoadout(data, equipment) {
+  const order = equipment.slice().sort((a, b) => data.slots.indexOf(a.slot) - data.slots.indexOf(b.slot));
+  return JSON.stringify({ format: 'mevein-loadout', version: 1, equipment: order.map(({ slot, code }) => ({ slot, code })) });
+}

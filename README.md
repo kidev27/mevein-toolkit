@@ -51,9 +51,13 @@ Your gold comes from the wallet on screen. Material counts are read from your ba
 
 Mevein doesn't tell players the success chances, so the totals are the minimum: what the upgrade costs if every attempt succeeds. Materials are used up whether an attempt succeeds or fails. [Planner data and limits](docs/upgrade.md)
 
+## Copy your gear for Discord
+
+Open your inventory and click **Copy** in the empty square beside your tool slot. The toolkit reads the tooltips of your worn gear and copies them as text, for the MeveinX Discord bot to turn into item cards. The button turns green and says "Copied to clipboard". If any piece can't be read, it says which one and copies nothing. The game must be in English. The mount, pet and tool aren't exported yet. [Gear export format and limits](docs/gear-export.md)
+
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. It reads the HUD, your bag, and the blacksmith window. It keeps the gold session in the tab’s browser storage, and the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. It reads the HUD, your bag, the blacksmith window, and the tooltips of your worn gear when you click **Copy**. It keeps the gold session in the tab’s browser storage, and the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
 
 ## Development
 
@@ -65,6 +69,11 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [layout.js](layout.js) | Moves and resizes the desktop panel and remembers its placement. |
 | [toolkit.js](toolkit.js) | The settings panel opened with <kbd>]</kbd>, where each tool is turned on or off. |
 | [toolkit.css](toolkit.css) | Styles the settings panel. |
+| [gear-export-data.js](gear-export-data.js) | Gear names and IDs, generated from the MeveinX bot's catalog. |
+| [gear-export-code.js](gear-export-code.js) | Turns a gear tooltip into a MeveinX share code. |
+| [gear-export.js](gear-export.js) | The **Copy** button in the inventory. |
+| [gear-export.css](gear-export.css) | Styles the button and its message. |
+| [docs/gear-export.md](docs/gear-export.md) | Gear export format, limits, and manual verification. |
 | [tracker.js](tracker.js) | Reads the HUD and manages session state and controls. |
 | [tracker.css](tracker.css) | Styles the panels. |
 | [upgrade-data.js](upgrade-data.js) | Upgrade costs and the gear list, generated from the game client. |
@@ -78,4 +87,4 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 
 After editing the extension, run `node scripts/build-userscript.cjs` to regenerate the Tampermonkey file. Run the same command with `--check` to check that the generated file matches its sources.
 
-Run `node --test` to check the upgrade costs against values seen in the game (Node.js 22 or newer). To refresh the upgrade data after a game update, save the game's `main.js` and run `node scripts/import-upgrade-data.cjs path/to/main.js`. The script only accepts the reviewed client build, so a new build means reviewing its upgrade code and updating the build pinned in the script first.
+Run `node --test` to check the upgrade costs and the gear export against values seen in the game (Node.js 22 or newer). To refresh the upgrade data after a game update, save the game's `main.js` and run `node scripts/import-upgrade-data.cjs path/to/main.js`. The script only accepts the reviewed client build, so a new build means reviewing its upgrade code and updating the build pinned in the script first.

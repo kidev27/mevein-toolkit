@@ -3,7 +3,7 @@
 // @author       kidev27
 // @namespace    https://github.com/kidev27/mevein-toolkit
 // @version      0.3.1
-// @description  Track gold per hour and plan gear upgrades in Mevein.
+// @description  Track gold per hour, plan gear upgrades and export your gear in Mevein.
 // @match        https://mevein.com/play*
 // @grant        GM_addStyle
 // @run-at       document-idle
@@ -15,7 +15,7 @@
 'use strict';
 // The Gold Tracker panel shows the toolkit is already running, for example from the Chrome extension.
 if (document.getElementById('mevein-gold-tracker')) return;
-GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n\n#mevein-toolkit .mtk-tools {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px 4px;\n}\n\n#mevein-toolkit .mtk-tool {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 10px;\n  align-items: start;\n  cursor: pointer;\n}\n\n#mevein-toolkit .mtk-tool input {\n  margin-top: 3px;\n  accent-color: var(--mgt-gold);\n}\n\n#mevein-toolkit .mtk-tool span {\n  display: grid;\n  gap: 2px;\n}\n\n#mevein-toolkit .mtk-tool small,\n#mevein-toolkit .mtk-hint {\n  color: var(--mgt-muted);\n}\n\n#mevein-toolkit .mtk-hint {\n  margin: 8px 12px 12px;\n  font-size: 12px;\n}\n\n#mevein-toolkit kbd {\n  padding: 0 5px;\n  border: 1px solid var(--mgt-muted);\n  border-radius: 3px;\n  font: inherit;\n}\n\n#mevein-upgrade-planner { --mup-short: #ff7a6b; }\n#mevein-upgrade-planner #mup-details {\n  padding: 10px 12px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }\n#mevein-upgrade-planner .mup-icon {\n  position: relative;\n  flex: none;\n  width: 46px;\n  height: 46px;\n  display: grid;\n  place-items: center;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }\n#mevein-upgrade-planner [data-role=\"plus\"] {\n  position: absolute;\n  top: 0;\n  right: 2px;\n  color: #fff;\n  font: bold 11px system-ui, sans-serif;\n  text-shadow: 0 0 2px #000;\n}\n#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }\n#mevein-upgrade-planner input,\n#mevein-upgrade-planner select {\n  box-sizing: border-box;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  padding: 2px 6px;\n  color: #eee7d4;\n  background: #0c1813;\n  font: inherit;\n}\n#mevein-upgrade-planner [data-role=\"item\"] { width: 100%; font: 16px/1.3 Georgia, serif; }\n#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }\n#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }\n#mevein-upgrade-planner h3 {\n  margin: 12px 0 6px;\n  color: var(--mgt-gold);\n  font: 600 11.5px system-ui, sans-serif;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n}\n#mevein-upgrade-planner .mup-step {\n  margin-bottom: 7px;\n  padding: 7px 8px;\n  border: 1px solid #b49a5630;\n  border-radius: 4px;\n  background: #0b17123a;\n}\n#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }\n#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }\n#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }\n#mevein-upgrade-planner .mup-coin {\n  display: inline-block;\n  width: 13px;\n  height: 13px;\n  margin-right: 5px;\n  vertical-align: -2px;\n  border-radius: 50%;\n  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);\n  box-shadow: inset 0 0 0 1px #8a5a08;\n}\n#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }\n#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }\n#mevein-upgrade-planner .mup-tile {\n  box-sizing: border-box;\n  width: 84px;\n  padding: 6px 4px 5px;\n  border: 1px solid #b49a5640;\n  border-radius: 4px;\n  background: #0c1712;\n  text-align: center;\n}\n#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }\n#mevein-upgrade-planner .mup-ci {\n  width: 34px;\n  height: 34px;\n  margin: 0 auto;\n  display: grid;\n  place-items: center;\n  border: 1px solid #b49a5655;\n  border-radius: 3px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }\n#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }\n#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }\n#mevein-upgrade-planner .mup-n input {\n  min-width: 1.4em;\n  max-width: 4em;\n  field-sizing: content;\n  padding: 0 2px;\n  border-color: transparent;\n  background: transparent;\n  font-weight: 700;\n  text-align: right;\n  -moz-appearance: textfield;\n}\n#mevein-upgrade-planner .mup-n input:hover,\n#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }\n#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }\n#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }\n#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n,\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }\n#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }\n#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }\n#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }\n#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }\n#mevein-upgrade-planner .mup-notice { color: #ffcf9e; }\n");
+GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n\n#mevein-toolkit .mtk-tools {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px 4px;\n}\n\n#mevein-toolkit .mtk-tool {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 10px;\n  align-items: start;\n  cursor: pointer;\n}\n\n#mevein-toolkit .mtk-tool input {\n  margin-top: 3px;\n  accent-color: var(--mgt-gold);\n}\n\n#mevein-toolkit .mtk-tool span {\n  display: grid;\n  gap: 2px;\n}\n\n#mevein-toolkit .mtk-tool small,\n#mevein-toolkit .mtk-hint {\n  color: var(--mgt-muted);\n}\n\n#mevein-toolkit .mtk-hint {\n  margin: 8px 12px 12px;\n  font-size: 12px;\n}\n\n#mevein-toolkit kbd {\n  padding: 0 5px;\n  border: 1px solid var(--mgt-muted);\n  border-radius: 3px;\n  font: inherit;\n}\n\n#mevein-upgrade-planner { --mup-short: #ff7a6b; }\n#mevein-upgrade-planner #mup-details {\n  padding: 10px 12px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }\n#mevein-upgrade-planner .mup-icon {\n  position: relative;\n  flex: none;\n  width: 46px;\n  height: 46px;\n  display: grid;\n  place-items: center;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }\n#mevein-upgrade-planner [data-role=\"plus\"] {\n  position: absolute;\n  top: 0;\n  right: 2px;\n  color: #fff;\n  font: bold 11px system-ui, sans-serif;\n  text-shadow: 0 0 2px #000;\n}\n#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }\n#mevein-upgrade-planner input,\n#mevein-upgrade-planner select {\n  box-sizing: border-box;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  padding: 2px 6px;\n  color: #eee7d4;\n  background: #0c1813;\n  font: inherit;\n}\n#mevein-upgrade-planner [data-role=\"item\"] { width: 100%; font: 16px/1.3 Georgia, serif; }\n#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }\n#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }\n#mevein-upgrade-planner h3 {\n  margin: 12px 0 6px;\n  color: var(--mgt-gold);\n  font: 600 11.5px system-ui, sans-serif;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n}\n#mevein-upgrade-planner .mup-step {\n  margin-bottom: 7px;\n  padding: 7px 8px;\n  border: 1px solid #b49a5630;\n  border-radius: 4px;\n  background: #0b17123a;\n}\n#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }\n#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }\n#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }\n#mevein-upgrade-planner .mup-coin {\n  display: inline-block;\n  width: 13px;\n  height: 13px;\n  margin-right: 5px;\n  vertical-align: -2px;\n  border-radius: 50%;\n  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);\n  box-shadow: inset 0 0 0 1px #8a5a08;\n}\n#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }\n#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }\n#mevein-upgrade-planner .mup-tile {\n  box-sizing: border-box;\n  width: 84px;\n  padding: 6px 4px 5px;\n  border: 1px solid #b49a5640;\n  border-radius: 4px;\n  background: #0c1712;\n  text-align: center;\n}\n#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }\n#mevein-upgrade-planner .mup-ci {\n  width: 34px;\n  height: 34px;\n  margin: 0 auto;\n  display: grid;\n  place-items: center;\n  border: 1px solid #b49a5655;\n  border-radius: 3px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }\n#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }\n#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }\n#mevein-upgrade-planner .mup-n input {\n  min-width: 1.4em;\n  max-width: 4em;\n  field-sizing: content;\n  padding: 0 2px;\n  border-color: transparent;\n  background: transparent;\n  font-weight: 700;\n  text-align: right;\n  -moz-appearance: textfield;\n}\n#mevein-upgrade-planner .mup-n input:hover,\n#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }\n#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }\n#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }\n#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n,\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }\n#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }\n#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }\n#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }\n#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }\n#mevein-upgrade-planner .mup-notice { color: #ffcf9e; }\n\n#mevein-gear-export {\n  width: 100%;\n  height: 100%;\n  display: grid;\n  place-items: center;\n  align-content: center;\n  gap: 1px;\n  padding: 0;\n  border: 1px solid rgba(214, 180, 108, 0.45);\n  border-radius: 4px;\n  background: rgba(13, 23, 20, 0.85);\n  color: #e2c88a;\n  font: 600 9px/1 Inter, system-ui, sans-serif;\n  cursor: pointer;\n}\n\n#mevein-gear-export[hidden] { display: none; }\n#mevein-gear-export:hover { background: #10201b; box-shadow: inset 0 0 0 1px #e2c88a; }\n#mevein-gear-export:focus-visible { outline: 2px solid #e2c88a; outline-offset: 1px; }\n#mevein-gear-export.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n#mevein-gear-export.mtk-bad { color: #ff7a6b; border-color: #ff7a6b88; }\n\n#mevein-gear-export svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.mtk-gear-note {\n  position: fixed;\n  z-index: 2147483000;\n  max-width: 220px;\n  padding: 5px 8px;\n  border: 1px solid;\n  border-radius: 4px;\n  background: rgba(6, 13, 11, 0.97);\n  font: 600 11px/1.35 Inter, system-ui, sans-serif;\n  pointer-events: none;\n  transition: opacity 0.4s;\n}\n\n.mtk-gear-note[hidden] { display: none; }\n.mtk-gear-note.mtk-fade { opacity: 0; }\n.mtk-gear-note.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n.mtk-gear-note.mtk-bad { color: #ff9a8a; border-color: #ff7a6b88; }\n.mtk-gear-note:has(textarea) { pointer-events: auto; }\n\n.mtk-gear-note textarea {\n  display: block;\n  width: 200px;\n  height: 60px;\n  margin-top: 4px;\n  font: 10px ui-monospace, monospace;\n}\n");
 /* A panel's desktop geometry is independent of what the panel shows. */
 function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, align = 'center' }) {
   const header = panel.querySelector('header');
@@ -894,7 +894,7 @@ function meveinUpgradePlan(data, id, from, to, smith) {
     pressed = { x: event.clientX, y: event.clientY };
   }, true);
   document.addEventListener('click', event => {
-    const square = event.target.closest?.('#inv .islot');
+    const square = event.target.closest?.('#inv .islot[data-ref]');
     if (!square || event.button !== 0 || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
     if (!isOn() || panel.hidden || minimized) return;
     // A press that moved was a drag, not a click.
@@ -910,5 +910,205 @@ function meveinUpgradePlan(data, id, from, to, smith) {
   if (nameElement) new MutationObserver(() => render()).observe(nameElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
   render();
   layout.fit();
+})();
+
+// Generated by scripts/import-gear-catalog.cjs from the MeveinX bot's catalog. Do not edit.
+const MEVEIN_GEAR_DATA = {"source":{"catalog":"mevein-item-bot data/catalog.json","sha256":"e92bfb9b9c950d4d49ac108827655fdf3cfbc43e4b5434bd8f49dc282f068104","client":"3bab18485f8b"},"slots":["weapon","helmet","armor","boots","ring","necklace","cape"],"items":{"sword":["sword_1","weapon"],"long sword":["sword_2","weapon"],"crescent sword":["sword_3","weapon"],"broad sword":["sword_5","weapon"],"icebound sword":["sword_7","weapon"],"moonsilver sword":["sword_9","weapon"],"black leaf sword":["sword_11","weapon"],"crimson dragon blade":["sword_15","weapon"],"jade wyrm blade":["sword_16","weapon"],"abyssal soulreaver":["sigilsword_17","weapon"],"iron greatsword":["greatsword_1","weapon"],"steel greatsword":["greatsword_2","weapon"],"crescent greatsword":["greatsword_3","weapon"],"broad greatsword":["greatsword_5","weapon"],"icebound claymore":["greatsword_7","weapon"],"moonsilver greatsword":["greatsword_9","weapon"],"black leaf greatsword":["greatsword_11","weapon"],"crimson dragon greatsword":["greatsword_15","weapon"],"jade wyrm greatsword":["greatsword_16","weapon"],"abyssal dragon greatsword":["greatsword_17","weapon"],"short bow":["bow_1","weapon"],"hunting bow":["bow_2","weapon"],"composite bow":["bow_3","weapon"],"horned bow":["bow_5","weapon"],"snowdrift bow":["bow_7","weapon"],"golden wing bow":["bow_9","weapon"],"blossom wind bow":["bow_11","weapon"],"bloodmoon dragon bow":["bow_15","weapon"],"jade wyrm bow":["bow_16","weapon"],"abyssal wyrmstring bow":["bow_17","weapon"],"hexed sabre":["blade_1","weapon"],"cursed scimitar":["blade_2","weapon"],"bloodthirst edge":["blade_3","weapon"],"shadeglass kris":["blade_5","weapon"],"rimefang sabre":["blade_7","weapon"],"plague saber":["blade_9","weapon"],"thornheart blade":["blade_11","weapon"],"crimson maw":["blade_15","weapon"],"jade maw":["blade_16","weapon"],"abyssal nightblade":["blade_17","weapon"],"oak horn":["staff_1","weapon"],"ashwood horn":["staff_2","weapon"],"sunstone horn":["staff_3","weapon"],"amethyst horn":["staff_5","weapon"],"glacier horn":["staff_7","weapon"],"solar horn":["staff_9","weapon"],"lotus throne horn":["staff_11","weapon"],"phoenix heart horn":["staff_15","weapon"],"jadeheart horn":["staff_16","weapon"],"abyssal dragon horn":["staff_17","weapon"],"bone sickle":["scythe_1","weapon"],"grave scythe":["scythe_2","weapon"],"crescent scythe":["scythe_3","weapon"],"gloom reaper":["scythe_5","weapon"],"frostbite scythe":["scythe_7","weapon"],"moonsilver scythe":["scythe_9","weapon"],"black lotus scythe":["scythe_11","weapon"],"crimson dragon scythe":["scythe_15","weapon"],"jade wyrm scythe":["scythe_16","weapon"],"abyssal soulharvester":["scythe_17","weapon"],"iron dagger":["dagger_1","weapon"],"steel kunai":["dagger_2","weapon"],"gilded kunai":["dagger_3","weapon"],"dusk tanto":["dagger_5","weapon"],"frosthook tanto":["dagger_7","weapon"],"sunwing dagger":["dagger_9","weapon"],"blossom fang":["dagger_11","weapon"],"crimson fang":["dagger_15","weapon"],"jade fang":["dagger_16","weapon"],"abyssal nightfang":["dagger_17","weapon"],"apprentice staff":["rod_1","weapon"],"ashwood staff":["rod_2","weapon"],"moonstone staff":["rod_3","weapon"],"starfall staff":["rod_5","weapon"],"frostspire staff":["rod_7","weapon"],"sunflare staff":["rod_9","weapon"],"arcane lotus staff":["rod_11","weapon"],"crimson phoenix staff":["rod_15","weapon"],"jade sage staff":["rod_16","weapon"],"abyssal voidcaller staff":["rod_17","weapon"],"padded vest":["armor_1","armor"],"scale armor":["armor_3","armor"],"amethyst mail":["armor_5","armor"],"frostguard mail":["armor_7","armor"],"gilded cuirass":["armor_9","armor"],"rosewood armor":["armor_11","armor"],"crimson aegis":["armor_15","armor"],"jade aegis":["armor_16","armor"],"leather cap":["helmet_1","helmet"],"horned helm":["helmet_3","helmet"],"violet visor":["helmet_5","helmet"],"rime helm":["helmet_7","helmet"],"golden warhelm":["helmet_9","helmet"],"rose helm":["helmet_11","helmet"],"crimson warhelm":["helmet_15","helmet"],"jade warhelm":["helmet_16","helmet"],"worn boots":["boots_1","boots"],"swift greaves":["boots_3","boots"],"violet striders":["boots_5","boots"],"snowstriders":["boots_7","boots"],"sunrunners":["boots_9","boots"],"blossom boots":["boots_11","boots"],"crimson sabatons":["boots_15","boots"],"jade sabatons":["boots_16","boots"],"copper ring":["ring_1","ring"],"golden ring":["ring_3","ring"],"amethyst ring":["ring_5","ring"],"icestone ring":["ring_7","ring"],"topaz ring":["ring_9","ring"],"rose quartz ring":["ring_11","ring"],"bloodstone ring":["ring_15","ring"],"jade ring":["ring_16","ring"],"bronze pendant":["necklace_1","necklace"],"gold chain":["necklace_3","necklace"],"amethyst amulet":["necklace_5","necklace"],"frost pendant":["necklace_7","necklace"],"topaz talisman":["necklace_9","necklace"],"rose pendant":["necklace_11","necklace"],"crimson heart":["necklace_15","necklace"],"jade heart":["necklace_16","necklace"],"burlap cape":["cape_1","cape"],"gilded cape":["cape_3","cape"],"violet mantle":["cape_5","cape"],"snowveil cloak":["cape_7","cape"],"sunsilk cape":["cape_9","cape"],"rose cape":["cape_11","cape"],"crimson shroud":["cape_15","cape"],"jade shroud":["cape_16","cape"],"abyssal dragonscale plate":["warrior_armor_17","armor"],"abyssal horned warhelm":["warrior_helmet_17","helmet"],"abyssal shadowweave suit":["ninja_armor_17","armor"],"abyssal night mask":["ninja_helmet_17","helmet"],"abyssal hexplate":["sigil_armor_17","armor"],"abyssal demon crown":["sigil_helmet_17","helmet"],"abyssal sky robe":["shaman_armor_17","armor"],"abyssal spirit diadem":["shaman_helmet_17","helmet"],"abyssal grave shroud":["necromancer_armor_17","armor"],"abyssal bone cowl":["necromancer_helmet_17","helmet"],"abyssal nightshroud garb":["shinobi_armor_17","armor"],"abyssal crescent hood":["shinobi_helmet_17","helmet"],"abyssal starweave robe":["wizard_armor_17","armor"],"abyssal astral hood":["wizard_helmet_17","helmet"],"abyssal wyrmsteps":["abyss_boots_17","boots"],"abyssal eye ring":["abyss_ring_17","ring"],"abyssal dragonheart":["abyss_necklace_17","necklace"],"seraphic wings":["angel_wings_17","cape"],"fallen angel wings":["fallen_wings_17","cape"],"reaper's cloak":["reaper_cloak","cape"],"abyssal wing cloak":["abyss_cape_17","cape"],"wings of the abyss":["abyss_wings_17","cape"],"abyssal reaper's cloak":["reaper_cloak_17","cape"]},"stats":{"str":["str",0],"sta":["sta",0],"dex":["dex",0],"int":["int",0],"wis":["wis",0],"luck":["luck",0],"max hp":["hp",0],"max mp":["mp",0],"hp regen per second":["hpreg",0],"mp regen per second":["mpreg",0],"min damage":["mindmg",0],"max damage":["maxdmg",0],"defense":["defense",0],"critical chance":["crit",1],"item find":["find",1]},"jewels":{"jade":["jade",1],"amber":["amber",0],"topaz":["topaz",0],"sapphire":["sapphire",0],"amethyst":["amethyst",0],"ruby":["ruby",0],"onyx":["onyx",0],"diamond":["diamond",0]}};
+
+/* Turns an equipped item's tooltip lines into a MeveinX share code, and a set of them into the export. */
+
+// The bot's own units: percent bonuses as fractions, e.g. "+1.4%" is 0.014. toPrecision drops float noise.
+function meveinGearNumber(text, percent) {
+  const value = Number(text.replace(/,/g, ''));
+  return percent ? Number((value / 100).toPrecision(12)) : value;
+}
+
+/**
+ * Reads one tooltip (its lines of text, title first) for the given equipment slot and returns
+ * { name, code }. Throws an Error with a player-facing message when anything can't be read for sure.
+ */
+function meveinGearCode(data, slot, lines) {
+  const text = lines.map(line => line.replace(/ /g, ' ').trim());
+  const upgradeLine = text.map(line => line.match(/^Upgrade level\s+\+(\d+)\s*\/\s*\+\d+(?:\s+Bonuses\s+(\d+)\s*\/\s*\d+)?/)).find(Boolean);
+  const name = (text[0] ?? '').replace(/\s+\+\d+$/, '');
+  const item = data.items[name.toLowerCase()];
+  if (!upgradeLine) throw new Error(item ? `Couldn't find the upgrade level of your ${name}.`
+    : 'The tooltip isn\'t in English. Switch the game to English to export.');
+  if (!item) throw new Error(`${name} isn't in the toolkit's item list yet.`);
+  if (item[1] !== slot) throw new Error(`${name} isn't a ${slot} item.`);
+
+  const quality = text.map(line => line.match(/^\S+\s+(\d+(?:\.\d+)?)%\s+·\s+.+\s+tier\s+·/)).find(Boolean);
+  if (!quality) throw new Error(`Couldn't find the quality of your ${name}.`);
+  const upgrade = Number(upgradeLine[1]);
+  const titlePlus = Number((text[0].match(/\s\+(\d+)$/) ?? [, 0])[1]);
+  if (titlePlus !== upgrade) throw new Error(`Your ${name}'s tooltip shows two different upgrade levels.`);
+  const corruption = Number((text.map(line => line.match(/^Corruption:\s*(\d+)$/)).find(Boolean) ?? [, 0])[1]);
+
+  const parts = ['mv1', item[0], `q${quality[1]}`, `u${upgrade}`];
+  if (corruption) parts.push(`c${corruption}`);
+  const bonusLines = text.filter(line => /^[✦✸]/.test(line));
+  for (const line of bonusLines) {
+    const bonus = line.match(/^[✦✸]\s+(.+?)\s+\+([\d,.]+)(%?)\s+(\d+(?:\.\d+)?)%(?:\s+\(off\))?$/);
+    const stat = bonus && data.stats[bonus[1].toLowerCase()];
+    if (!stat || !!stat[1] !== !!bonus[3]) throw new Error(`Couldn't read the bonus "${line}" on your ${name}.`);
+    parts.push(`b${stat[0]}@${bonus[4]}=${meveinGearNumber(bonus[2], stat[1])}`);
+  }
+  // The tooltip states how many bonuses and jewels the item holds, so a line that was missed shows up.
+  if (upgradeLine[2] !== undefined && Number(upgradeLine[2]) !== bonusLines.length) {
+    throw new Error(`Couldn't read every bonus on your ${name}.`);
+  }
+  const jewelLines = text.filter(line => line.startsWith('◆'));
+  for (const line of jewelLines) {
+    const jewel = line.match(/^◆\s+Jewel:\s+(.+?)(?:\s+\+(\d+))?\s+\(\+([\d,.]+)(%?)\s+.+\)$/);
+    const kind = jewel && data.jewels[jewel[1].toLowerCase()];
+    if (!kind || !!kind[1] !== !!jewel[4]) throw new Error(`Couldn't read the jewel "${line}" on your ${name}.`);
+    parts.push(`j${kind[0]}+${jewel[2] ?? 0}=${meveinGearNumber(jewel[3], kind[1])}`);
+  }
+  const socketed = text.map(line => line.match(/^Jewel slot\s+(\d+)\s*\/\s*\d+$/)).find(Boolean);
+  if (socketed && Number(socketed[1]) !== jewelLines.length) throw new Error(`Couldn't read every jewel on your ${name}.`);
+  return { name, code: parts.join(':') };
+}
+
+/** The text that is copied: version 1 of the mevein-loadout format, gear in a fixed slot order. */
+function meveinLoadout(data, equipment) {
+  const order = equipment.slice().sort((a, b) => data.slots.indexOf(a.slot) - data.slots.indexOf(b.slot));
+  return JSON.stringify({ format: 'mevein-loadout', version: 1, equipment: order.map(({ slot, code }) => ({ slot, code })) });
+}
+
+(() => {
+  'use strict';
+
+  const data = MEVEIN_GEAR_DATA;
+  const names = { weapon: 'Weapon', helmet: 'Helmet', armor: 'Armor', boots: 'Boots', ring: 'Ring', necklace: 'Necklace', cape: 'Cape' };
+  const icons = {
+    copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>',
+    done: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
+  };
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = 'mevein-gear-export';
+  button.title = 'Copy equipped gear for MeveinX';
+  const note = document.createElement('div');
+  note.className = 'mtk-gear-note';
+  note.setAttribute('role', 'status');
+  note.hidden = true;
+  let timer = 0;
+
+  const isOn = meveinToolkit.register({
+    id: 'gear-export',
+    name: 'Gear Export',
+    description: 'A Copy button in your inventory that copies your equipped gear for the MeveinX Discord bot.',
+    onChange: place
+  });
+
+  function show(state, message, keep = false) {
+    clearTimeout(timer);
+    button.className = state ? `mtk-${state}` : '';
+    button.innerHTML = `${state === 'ok' ? icons.done : icons.copy}<span>${state === 'ok' ? 'Copied' : 'Copy'}</span>`;
+    if (!message) {
+      note.hidden = true;
+      return;
+    }
+    note.className = `mtk-gear-note mtk-${state}`;
+    note.replaceChildren(...[].concat(message));
+    note.hidden = false;
+    // Beside the button, or to its left when the inventory is at the screen's right edge.
+    const box = button.getBoundingClientRect();
+    const right = box.right + 6 + note.offsetWidth <= document.documentElement.clientWidth - 4;
+    note.style.left = `${right ? box.right + 6 : Math.max(4, box.left - 6 - note.offsetWidth)}px`;
+    note.style.top = `${box.top}px`;
+    note.classList.remove('mtk-fade');
+    // The note covers part of the inventory, so it fades out on its own.
+    if (!keep) timer = setTimeout(() => {
+      note.classList.add('mtk-fade');
+      timer = setTimeout(() => show(''), 400);
+    }, state === 'ok' ? 1500 : 4000);
+  }
+
+  // The game fills its equipment grid with ten slots and two empty corners; the last corner, beside the
+  // tool slot, is never drawn into, so the button lives there.
+  function place() {
+    const corner = [...document.querySelectorAll('#inv-eq .islot.empty-corner')].pop();
+    if (!corner) return false;
+    if (button.parentElement !== corner) corner.append(button);
+    if (!note.isConnected) document.body.append(note);
+    button.hidden = !isOn();
+    if (button.hidden) show('');
+    return true;
+  }
+
+  // Each worn item's tooltip is shown for an instant, read, and the tooltip put back as it was.
+  function capture() {
+    const inventory = document.getElementById('inv');
+    const tip = document.getElementById('tip');
+    if (!inventory || !tip || !inventory.getClientRects().length) throw new Error('Open your inventory first.');
+    const hovered = inventory.querySelector('.islot:hover');
+    const tipShown = getComputedStyle(tip).display !== 'none';
+    const equipment = [];
+    const problems = [];
+    try {
+      for (const slot of data.slots) {
+        const square = document.querySelector(`#inv-eq .islot.eq[data-ref="${slot}"]`);
+        if (!square) throw new Error(`Couldn't find your ${names[slot]} slot.`);
+        if (!square.classList.contains('has')) continue;
+        // Mark the old tooltip, so a hover the game ignored can't pass off the last item's lines as this one's.
+        const old = tip.querySelector('.title');
+        old?.setAttribute('data-mtk-old', '');
+        inventory.dispatchEvent(new MouseEvent('mouseleave'));
+        square.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        old?.removeAttribute('data-mtk-old');
+        const title = tip.querySelector('.title');
+        if (getComputedStyle(tip).display === 'none' || !title || title === old) {
+          problems.push(`Couldn't read your ${names[slot]}.`);
+          continue;
+        }
+        try {
+          equipment.push({ slot, code: meveinGearCode(data, slot, [...tip.children].map(line => line.textContent)).code });
+        } catch (error) {
+          problems.push(error.message);
+        }
+      }
+    } finally {
+      if (hovered && tipShown) hovered.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      else inventory.dispatchEvent(new MouseEvent('mouseleave'));
+    }
+    if (problems.length) {
+      throw new Error(`${problems[0]}${problems.length > 1 ? ` (and ${problems.length - 1} more)` : ''} Nothing was copied. Try again.`);
+    }
+    if (!equipment.length) throw new Error("You aren't wearing any gear to copy.");
+    return meveinLoadout(data, equipment);
+  }
+
+  // Without clipboard access, the export is shown selected so Ctrl+C copies it.
+  function offerText(text) {
+    const field = document.createElement('textarea');
+    field.readOnly = true;
+    field.value = text;
+    field.setAttribute('aria-label', 'Gear export');
+    field.addEventListener('blur', () => show(''));
+    show('bad', ["The clipboard is blocked. Press Ctrl+C to copy:", field], true);
+    field.focus();
+    field.select();
+  }
+
+  button.addEventListener('click', event => {
+    event.stopPropagation();
+    let text;
+    try {
+      text = capture();
+    } catch (error) {
+      show('bad', error.message);
+      return;
+    }
+    if (!navigator.clipboard?.writeText) return offerText(text);
+    navigator.clipboard.writeText(text).then(() => show('ok', 'Copied to clipboard'), () => offerText(text));
+  });
+
+  show('');
+  if (!place()) {
+    const observer = new MutationObserver(() => place() && observer.disconnect());
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
 })();
 })();

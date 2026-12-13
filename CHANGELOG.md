@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added Gear Export: a **Copy** button in the inventory copies your equipped gear as MeveinX share codes, for the Discord bot.
+- The Upgrade Planner no longer reacts to clicks on the inventory's empty corner squares.
+
 ## 0.3.1
 
 - Fixed missing Upgrade Planner icons for Jade and Abyssal gear, which the item wiki doesn't list.
