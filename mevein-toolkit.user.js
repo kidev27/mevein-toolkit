@@ -2,7 +2,7 @@
 // @name         Mevein Toolkit
 // @author       kidev27
 // @namespace    https://github.com/kidev27/mevein-toolkit
-// @version      0.3.0
+// @version      0.3.1
 // @description  Track gold per hour and plan gear upgrades in Mevein.
 // @match        https://mevein.com/play*
 // @grant        GM_addStyle

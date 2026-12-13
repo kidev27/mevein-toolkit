@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Fixed missing Upgrade Planner icons for Jade and Abyssal gear, which the item wiki doesn't list.
+
 ## 0.3.0
 
 - Renamed the project to Mevein Toolkit. The Tampermonkey script is now `mevein-toolkit.user.js`; delete the old Mevein Gold Tracker script after installing it.
