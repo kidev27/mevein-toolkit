@@ -4,6 +4,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const { version, content_scripts: [script] } = JSON.parse(read('manifest.json'));
+const rawMain = 'https://raw.githubusercontent.com/kidev27/mevein-toolkit/main/mevein-toolkit.user.js';
 const metadata = [
   '// ==UserScript==',
   '// @name         Mevein Toolkit',
@@ -12,6 +13,9 @@ const metadata = [
   `// @version      ${version}`,
   '// @description  Track gold per hour, plan gear upgrades and export your gear in Mevein.',
   ...script.matches.map(match => `// @match        ${match}`),
+  // Tampermonkey checks this URL for a higher @version; without it, it checks the tagged install URL, which never changes.
+  `// @updateURL    ${rawMain}`,
+  `// @downloadURL  ${rawMain}`,
   '// @grant        GM_addStyle',
   '// @run-at       document-idle',
   '// @noframes',
