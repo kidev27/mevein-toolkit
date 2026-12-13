@@ -11,7 +11,6 @@
   const format = new Intl.NumberFormat();
   const nameElement = document.getElementById('name');
   const itemIds = Object.keys(data.items).sort((a, b) => data.items[a].name.localeCompare(data.items[b].name));
-  const gearByName = new Map(itemIds.map(id => [data.items[id].name.toLowerCase(), id]));
   const materialByName = new Map(Object.entries(data.materials).map(([id, name]) => [name.toLowerCase(), id]));
   const failureText = step => step.failure === 'breaks' ? `If it fails: drops to +${step.from - 1} or breaks.`
     : step.failure === 'drops' ? `If it fails: drops to +${step.from - 1}.`
@@ -115,47 +114,26 @@
   }
 
   // Icons come from Mevein's own wiki page, drawn by the game's renderer, so no game art ships with this tool.
-  // The wiki leaves out the newest gear, so icons of gear seen in the bag are also copied from the game's
-  // own bag squares and kept between visits.
   const icons = new Map();
-  const iconsKey = 'mevein-toolkit.icons.v1';
-  const keptIcons = {};
-  try {
-    for (const [id, source] of Object.entries(JSON.parse(localStorage.getItem(iconsKey)) ?? {})) {
-      if (Object.hasOwn(data.items, id) && typeof source === 'string' && source.startsWith('data:image/png;base64,')) {
-        keptIcons[id] = source;
-        icons.set(id, source);
-      }
-    }
-  } catch {
-    // Icons for that gear show again once it is seen in the bag.
-  }
-  function keepIcon(id, square) {
-    if (icons.has(id)) return false;
-    const canvas = square.querySelector('canvas');
-    if (!canvas?.width) return false;
-    try {
-      keptIcons[id] = canvas.toDataURL('image/png');
-    } catch {
-      return false;
-    }
-    icons.set(id, keptIcons[id]);
-    try {
-      localStorage.setItem(iconsKey, JSON.stringify(keptIcons));
-    } catch {
-      // The icon still shows until the page is reloaded.
-    }
-    return true;
-  }
   let iconFrame = null;
-  function loadIcons() {
+  async function loadIcons() {
     if (iconFrame) return;
     iconFrame = document.createElement('iframe');
-    iconFrame.src = '/wiki/items';
     iconFrame.title = 'Item icons';
     iconFrame.setAttribute('aria-hidden', 'true');
     iconFrame.tabIndex = -1;
     iconFrame.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:600px;border:0;opacity:0;pointer-events:none';
+    try {
+      // The wiki's script draws every item canvas on its page, including gear the page doesn't list,
+      // so a canvas is added for each item the planner can show before the page runs.
+      const page = await (await fetch('/wiki/items', { credentials: 'same-origin' })).text();
+      const listed = new Set(Array.from(page.matchAll(/data-item="([^"]+)"/g), match => match[1]));
+      const extra = [...itemIds, ...Object.keys(data.materials)].filter(id => !listed.has(id))
+        .map(id => `<canvas data-item="${id}" width="48" height="48"></canvas>`).join('');
+      iconFrame.srcdoc = page.includes('</body>') ? page.replace('</body>', `${extra}</body>`) : page + extra;
+    } catch {
+      iconFrame.src = '/wiki/items';
+    }
     let tries = 0;
     const copy = () => {
       let canvases = [];
@@ -307,7 +285,7 @@
 
   ui.item.addEventListener('change', () => {
     const name = ui.item.value.trim().toLowerCase();
-    const id = gearByName.get(name);
+    const id = itemIds.find(itemId => data.items[itemId].name.toLowerCase() === name);
     if (id) choose({ item: id });
     else render();
   });
@@ -365,14 +343,11 @@
     const hovered = inventory.querySelector('.islot:hover');
     const tipShown = getComputedStyle(tip).display !== 'none';
     const { bag, have } = counts();
-    let iconAdded = false;
     for (const square of squares) {
       delete bag[square.dataset.ref];
       if (!square.classList.contains('has')) continue;
       square.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
       const name = tip.querySelector('.title')?.textContent.trim().replace(/\s+×\d+$/, '').toLowerCase() ?? '';
-      const gearId = gearByName.get(name.replace(/\s+\+\d+$/, ''));
-      if (gearId) iconAdded = keepIcon(gearId, square) || iconAdded;
       const id = materialByName.get(name);
       const count = Number(square.querySelector('.count')?.textContent.replace(/[^\d]/g, '') || 1);
       if (id && Number.isSafeInteger(count)) bag[square.dataset.ref] = [id, count];
@@ -391,8 +366,10 @@
         changed = true;
       }
     }
-    if (changed) save();
-    if (changed || iconAdded) render();
+    if (changed) {
+      save();
+      render();
+    }
   }
   if (inventory && tip) {
     // The game redraws the bag squares only when the bag's contents or page change, but rewrites other
@@ -410,13 +387,12 @@
     if (!tip || getComputedStyle(tip).display === 'none' || tip.hidden) return null;
     return tip.querySelector('.title')?.textContent.trim() || null;
   }
-  function pick(title, square) {
+  function pick(title) {
     const [, name, plus] = title.replace(/\s+×\d+$/, '').match(/^(.*?)(?:\s+\+(\d+))?$/);
-    const id = gearByName.get(name.toLowerCase());
+    const id = itemIds.find(itemId => data.items[itemId].name.toLowerCase() === name.toLowerCase());
     const level = Number(plus ?? 0);
     // Materials, potions and other items are clicked for other reasons, so they're ignored quietly.
     if (!id) return;
-    keepIcon(id, square);
     if (level >= maxPlus) {
       notice = `${name} is already +${maxPlus}.`;
       render(true);
@@ -441,7 +417,7 @@
     // With a shop, vault, trade or guild chest open, a click sells or moves the item; leave that to the game.
     if (['trade', 'vault', 'ptrade', 'hallwin'].some(shown)) return;
     const title = hoveredItem();
-    if (title) pick(title, square);
+    if (title) pick(title);
   }, true);
 
   new MutationObserver(() => render()).observe(gold, { childList: true, characterData: true, subtree: true });

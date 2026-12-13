@@ -53,7 +53,7 @@ Mevein doesn't tell players the success chances, so the totals are the minimum: 
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. It reads the HUD, your bag, and the blacksmith window. It keeps the gold session in the tab’s browser storage, and the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Icons for gear the wiki leaves out are copied from your bag. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. It reads the HUD, your bag, and the blacksmith window. It keeps the gold session in the tab’s browser storage, and the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
 
 ## Development
 
