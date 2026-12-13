@@ -409,7 +409,7 @@
     pressed = { x: event.clientX, y: event.clientY };
   }, true);
   document.addEventListener('click', event => {
-    const square = event.target.closest?.('#inv .islot');
+    const square = event.target.closest?.('#inv .islot[data-ref]');
     if (!square || event.button !== 0 || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
     if (!isOn() || panel.hidden || minimized) return;
     // A press that moved was a drag, not a click.
