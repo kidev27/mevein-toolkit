@@ -1,0 +1,118 @@
+#mevein-upgrade-planner { --mup-short: #ff7a6b; }
+#mevein-upgrade-planner #mup-details {
+  padding: 10px 12px 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }
+#mevein-upgrade-planner .mup-icon {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #9d895788;
+  border-radius: 4px;
+  background: #121e19;
+}
+#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }
+#mevein-upgrade-planner [data-role="plus"] {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  color: #fff;
+  font: bold 11px system-ui, sans-serif;
+  text-shadow: 0 0 2px #000;
+}
+#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }
+#mevein-upgrade-planner input,
+#mevein-upgrade-planner select {
+  box-sizing: border-box;
+  border: 1px solid #9d895788;
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: #eee7d4;
+  background: #0c1813;
+  font: inherit;
+}
+#mevein-upgrade-planner [data-role="item"] { width: 100%; font: 16px/1.3 Georgia, serif; }
+#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }
+#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }
+#mevein-upgrade-planner h3 {
+  margin: 12px 0 6px;
+  color: var(--mgt-gold);
+  font: 600 11.5px system-ui, sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+#mevein-upgrade-planner .mup-step {
+  margin-bottom: 7px;
+  padding: 7px 8px;
+  border: 1px solid #b49a5630;
+  border-radius: 4px;
+  background: #0b17123a;
+}
+#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
+#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }
+#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }
+#mevein-upgrade-planner .mup-coin {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);
+  box-shadow: inset 0 0 0 1px #8a5a08;
+}
+#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }
+#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }
+#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+#mevein-upgrade-planner .mup-tile {
+  box-sizing: border-box;
+  width: 84px;
+  padding: 6px 4px 5px;
+  border: 1px solid #b49a5640;
+  border-radius: 4px;
+  background: #0c1712;
+  text-align: center;
+}
+#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }
+#mevein-upgrade-planner .mup-ci {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid #b49a5655;
+  border-radius: 3px;
+  background: #121e19;
+}
+#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }
+#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }
+#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }
+#mevein-upgrade-planner .mup-n input {
+  min-width: 1.4em;
+  max-width: 4em;
+  field-sizing: content;
+  padding: 0 2px;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 700;
+  text-align: right;
+  -moz-appearance: textfield;
+}
+#mevein-upgrade-planner .mup-n input:hover,
+#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }
+#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }
+#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }
+#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }
+#mevein-upgrade-planner .mup-tile.mup-short .mup-n,
+#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }
+#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }
+#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }
+#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }
+#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }
+#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }

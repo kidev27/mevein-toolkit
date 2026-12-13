@@ -2,12 +2,12 @@
   "manifest_version": 3,
   "name": "Mevein Gold Tracker",
   "version": "0.2.1",
-  "description": "Track live wallet change per hour in Mevein.",
+  "description": "Track gold per hour and plan gear upgrades in Mevein.",
   "content_scripts": [
     {
       "matches": ["https://mevein.com/play*"],
-      "js": ["layout.js", "tracker.js"],
-      "css": ["tracker.css"],
+      "js": ["layout.js", "tracker.js", "upgrade-data.js", "upgrade-cost.js", "upgrade.js"],
+      "css": ["tracker.css", "upgrade.css"],
       "run_at": "document_idle"
     }
   ]

@@ -10,7 +10,7 @@ const metadata = [
   '// @author       kidev27',
   '// @namespace    https://github.com/kidev27/mevein-gold-tracker',
   `// @version      ${version}`,
-  '// @description  Track live wallet change per hour in Mevein.',
+  '// @description  Track gold per hour and plan gear upgrades in Mevein.',
   ...script.matches.map(match => `// @match        ${match}`),
   '// @grant        GM_addStyle',
   '// @run-at       document-idle',

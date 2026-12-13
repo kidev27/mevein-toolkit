@@ -3,7 +3,7 @@
 // @author       kidev27
 // @namespace    https://github.com/kidev27/mevein-gold-tracker
 // @version      0.2.1
-// @description  Track live wallet change per hour in Mevein.
+// @description  Track gold per hour and plan gear upgrades in Mevein.
 // @match        https://mevein.com/play*
 // @grant        GM_addStyle
 // @run-at       document-idle
@@ -14,7 +14,7 @@
 (() => {
 'use strict';
 if (document.getElementById('mevein-gold-tracker')) return;
-GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n");
+GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n\n#mevein-upgrade-planner { --mup-short: #ff7a6b; }\n#mevein-upgrade-planner #mup-details {\n  padding: 10px 12px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }\n#mevein-upgrade-planner .mup-icon {\n  position: relative;\n  flex: none;\n  width: 46px;\n  height: 46px;\n  display: grid;\n  place-items: center;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }\n#mevein-upgrade-planner [data-role=\"plus\"] {\n  position: absolute;\n  top: 0;\n  right: 2px;\n  color: #fff;\n  font: bold 11px system-ui, sans-serif;\n  text-shadow: 0 0 2px #000;\n}\n#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }\n#mevein-upgrade-planner input,\n#mevein-upgrade-planner select {\n  box-sizing: border-box;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  padding: 2px 6px;\n  color: #eee7d4;\n  background: #0c1813;\n  font: inherit;\n}\n#mevein-upgrade-planner [data-role=\"item\"] { width: 100%; font: 16px/1.3 Georgia, serif; }\n#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }\n#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }\n#mevein-upgrade-planner h3 {\n  margin: 12px 0 6px;\n  color: var(--mgt-gold);\n  font: 600 11.5px system-ui, sans-serif;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n}\n#mevein-upgrade-planner .mup-step {\n  margin-bottom: 7px;\n  padding: 7px 8px;\n  border: 1px solid #b49a5630;\n  border-radius: 4px;\n  background: #0b17123a;\n}\n#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }\n#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }\n#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }\n#mevein-upgrade-planner .mup-coin {\n  display: inline-block;\n  width: 13px;\n  height: 13px;\n  margin-right: 5px;\n  vertical-align: -2px;\n  border-radius: 50%;\n  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);\n  box-shadow: inset 0 0 0 1px #8a5a08;\n}\n#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }\n#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }\n#mevein-upgrade-planner .mup-tile {\n  box-sizing: border-box;\n  width: 84px;\n  padding: 6px 4px 5px;\n  border: 1px solid #b49a5640;\n  border-radius: 4px;\n  background: #0c1712;\n  text-align: center;\n}\n#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }\n#mevein-upgrade-planner .mup-ci {\n  width: 34px;\n  height: 34px;\n  margin: 0 auto;\n  display: grid;\n  place-items: center;\n  border: 1px solid #b49a5655;\n  border-radius: 3px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }\n#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }\n#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }\n#mevein-upgrade-planner .mup-n input {\n  min-width: 1.4em;\n  max-width: 4em;\n  field-sizing: content;\n  padding: 0 2px;\n  border-color: transparent;\n  background: transparent;\n  font-weight: 700;\n  text-align: right;\n  -moz-appearance: textfield;\n}\n#mevein-upgrade-planner .mup-n input:hover,\n#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }\n#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }\n#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }\n#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n,\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }\n#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }\n#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }\n#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }\n#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }\n");
 /* A panel's desktop geometry is independent of what the panel shows. */
 function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, align = 'center' }) {
   const header = panel.querySelector('header');
@@ -331,6 +331,363 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
     sample(now);
     if (session?.status === 'running') stop('paused', now);
   });
+  render();
+  layout.fit();
+})();
+
+// Generated by scripts/import-upgrade-data.cjs from Mevein client build 3bab18485f8b. Do not edit.
+const MEVEIN_UPGRADE_DATA = {"build":"3bab18485f8b","rules":{"gold":{"base":30,"perLevel":12,"priceShare":0.02,"steps":[1,1.2,1.5,2,3,6,11,18,28]},"stones":[1,1,1,2,2,2,3,3,3],"abyssalCores":[1,1,1,1,1,1,1,1,1],"materials":{"bronze":{"weapon":[{},{},{},{},{},{"bandit_bandana":2,"wolf_pelt":1},{"bandit_bandana":2,"thick_hide":2},{"bandit_bandana":2,"wolf_pelt":2,"chieftain_token":1},{"bandit_bandana":3,"thick_hide":2,"chieftain_token":1}],"other":[{},{},{},{},{},{"wolf_pelt":2,"thick_hide":1},{"wolf_pelt":2,"bandit_bandana":2},{"wolf_pelt":2,"thick_hide":2,"chieftain_token":1},{"wolf_pelt":3,"bandit_bandana":2,"chieftain_token":1}]},"purple":{"weapon":[{},{},{},{"scorpion_leg":2,"snake_tail":1},{"scorpion_leg":2,"spider_silk":1},{"scorpion_leg":2,"snake_tail":2},{"scorpion_leg":2,"spider_silk":2},{"scorpion_leg":3,"snake_tail":2,"venom_sac":1},{"scorpion_leg":3,"spider_silk":2,"venom_sac":1}],"other":[{},{},{},{"spider_silk":2,"snake_tail":1},{"spider_silk":2,"scorpion_leg":1},{"spider_silk":2,"snake_tail":2},{"spider_silk":2,"scorpion_leg":2},{"spider_silk":3,"snake_tail":2,"venom_sac":1},{"spider_silk":3,"scorpion_leg":2,"venom_sac":1}]},"cyan":{"weapon":[{},{},{},{"snow_wolf_fang":2,"sandstone_core":1},{"snow_wolf_fang":2,"ice_crystal":1},{"snow_wolf_fang":2,"yeti_fur":2},{"snow_wolf_fang":2,"brood_silk":2},{"snow_wolf_fang":3,"sandstone_core":2,"amber_heart":1},{"snow_wolf_fang":3,"ice_crystal":2,"amber_heart":1}],"other":[{},{},{},{"yeti_fur":2,"brood_silk":1},{"yeti_fur":2,"sandstone_core":1},{"yeti_fur":2,"snow_wolf_fang":2},{"yeti_fur":2,"ice_crystal":2},{"yeti_fur":3,"brood_silk":2,"amber_heart":1},{"yeti_fur":3,"sandstone_core":2,"amber_heart":1}]},"yellow":{"weapon":[{},{},{},{"frost_shard":2,"wisp_mote":1},{"frost_shard":2,"imp_horn":1},{"frost_shard":2,"wisp_mote":2},{"frost_shard":2,"imp_horn":2},{"frost_shard":3,"wisp_mote":2,"frozen_heart":1},{"frost_shard":3,"imp_horn":2,"frozen_heart":1}],"other":[{},{},{},{"wisp_mote":2,"imp_horn":1},{"wisp_mote":2,"frost_shard":1},{"wisp_mote":2,"imp_horn":2},{"wisp_mote":2,"frost_shard":2},{"wisp_mote":3,"imp_horn":2,"frozen_heart":1},{"wisp_mote":3,"frost_shard":2,"frozen_heart":1}]},"pink":{"weapon":[{},{},{},{"mushroom_cap":2,"toad_leg":1},{"mushroom_cap":2,"sugar_crystal":1},{"mushroom_cap":2,"void_shard":2},{"mushroom_cap":2,"toad_leg":2},{"mushroom_cap":3,"sugar_crystal":2,"corrupted_heart":1},{"mushroom_cap":3,"void_shard":2,"corrupted_heart":1}],"other":[{},{},{},{"sugar_crystal":2,"void_shard":1},{"sugar_crystal":2,"toad_leg":1},{"sugar_crystal":2,"mushroom_cap":2},{"sugar_crystal":2,"void_shard":2},{"sugar_crystal":3,"toad_leg":2,"corrupted_heart":1},{"sugar_crystal":3,"mushroom_cap":2,"corrupted_heart":1}]},"red":{"weapon":[{},{},{},{"demon_wing":2,"magma_core":1},{"demon_wing":2,"cinder_ash":1},{"demon_wing":2,"skeleton_bone":2},{"demon_wing":2,"ectoplasm":2},{"dragon_tail":3,"gargoyle_shard":2},{"dragon_tail":3,"gargoyle_shard":2,"flame_crown":1}],"other":[{},{},{},{"cinder_ash":2,"magma_core":1},{"cinder_ash":2,"demon_wing":1},{"cinder_ash":2,"ectoplasm":2},{"ectoplasm":2,"skeleton_bone":2},{"gargoyle_shard":3,"dragon_tail":2},{"gargoyle_shard":3,"dragon_tail":2,"flame_crown":1}]},"abyssal":{"weapon":[{"wraith_essence":2,"drake_scale":1},{"wraith_essence":2,"rime_core":1},{"wraith_essence":2,"drake_scale":2},{"wraith_essence":2,"rime_core":2},{"wraith_essence":2,"drake_scale":2},{"wraith_essence":2,"rime_core":2},{"wraith_essence":3,"drake_scale":2},{"wraith_essence":3,"rime_core":2,"dragon_scale":1},{"wraith_essence":3,"drake_scale":2,"dragon_scale":1}],"other":[{"drake_scale":2,"rime_core":1},{"drake_scale":2,"wraith_essence":1},{"drake_scale":2,"rime_core":2},{"drake_scale":2,"wraith_essence":2},{"drake_scale":2,"rime_core":2},{"drake_scale":2,"wraith_essence":2},{"drake_scale":3,"rime_core":2},{"drake_scale":3,"wraith_essence":2,"dragon_scale":1},{"drake_scale":3,"rime_core":2,"dragon_scale":1}]},"capes":{"other":[{},{},{},{"stardust":2,"shroud_thread":1},{"stardust":2,"horror_claw":1},{"stardust":2,"shroud_thread":2},{"stardust":2,"horror_claw":2},{"stardust":3,"shroud_thread":2,"soul_pearl":1},{"stardust":3,"horror_claw":2,"soul_pearl":1}]}},"materialsFrom":{"bronze":5,"purple":3,"cyan":3,"yellow":3,"pink":3,"red":3,"abyssal":0,"capes":3},"smiths":{"town":{"materials":1,"gold":1},"guild":{"materials":1,"gold":0.75},"spire":{"materials":0.5,"gold":1.5}},"failDropFrom":3,"riskFrom":5,"maxPlus":9},"materials":{"amber_heart":"Amber Heart","bandit_bandana":"Bandit Bandana","brood_silk":"Broodsilk","chieftain_token":"Chieftain's Token","cinder_ash":"Cinder Ash","corrupted_heart":"Corrupted Heart","demon_wing":"Fire Demon Wing","dragon_scale":"Abyssal Dragon Scale","dragon_tail":"Dragon Tail","drake_scale":"Frost Drake Scale","ectoplasm":"Ectoplasm","flame_crown":"Flame King's Crown","frost_shard":"Frost Shard","frozen_heart":"Frozen Heart","gargoyle_shard":"Gargoyle Shard","horror_claw":"Horror's Claw","ice_crystal":"Ice Crystal","imp_horn":"Imp Horn","magma_core":"Magma Core","mushroom_cap":"Mushroom","primordial_core":"Primordial Core","refine_stone":"Refinement Stone","rime_core":"Rime Core","sandstone_core":"Sandstone Core","scorpion_leg":"Scorpion Leg","shroud_thread":"Shroud Thread","skeleton_bone":"Skeleton Bone","snake_tail":"Snake's Tail","snow_wolf_fang":"Snow Wolf's Fang","soul_pearl":"Soul Pearl","spider_silk":"Spider Silk","stardust":"Stardust","sugar_crystal":"Sugar Crystal","thick_hide":"Thick Hide","toad_leg":"Toxic Toad Leg","venom_sac":"Venom Sac","void_shard":"Void Shard","wisp_mote":"Wisp Mote","wolf_pelt":"Wolf Pelt","wraith_essence":"Deep Wraith Essence","yeti_fur":"Yeti's Fur"},"items":{"sword_1":{"name":"Sword","level":1,"price":60,"weapon":true,"band":"bronze","color":"rgb(204,128,64)"},"sword_2":{"name":"Long Sword","level":5,"price":280,"weapon":true,"band":"bronze","color":"rgb(199,204,217)"},"sword_3":{"name":"Crescent Sword","level":10,"price":900,"weapon":true,"band":"bronze","color":"rgb(255,199,51)"},"sword_5":{"name":"Broad Sword","level":20,"price":5000,"weapon":true,"band":"purple","color":"rgb(153,77,242)"},"sword_7":{"name":"Icebound Sword","level":30,"price":13000,"weapon":true,"band":"cyan","color":"rgb(51,230,255)"},"sword_9":{"name":"Moonsilver Sword","level":40,"price":27000,"weapon":true,"band":"yellow","color":"rgb(255,235,26)"},"sword_11":{"name":"Black Leaf Sword","level":52,"price":54800,"weapon":true,"band":"pink","color":"rgb(255,102,191)"},"sword_15":{"name":"Crimson Dragon Blade","level":65,"price":92000,"weapon":true,"band":"red","color":"rgb(242,31,31)"},"sword_16":{"name":"Jade Wyrm Blade","level":55,"price":70000,"weapon":true,"band":"pink","color":"rgb(38,217,115)"},"sigilsword_17":{"name":"Abyssal Soulreaver","level":75,"price":150000,"weapon":true,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"greatsword_1":{"name":"Iron Greatsword","level":1,"price":60,"weapon":true,"band":"bronze","color":"rgb(204,128,64)"},"greatsword_2":{"name":"Steel Greatsword","level":5,"price":280,"weapon":true,"band":"bronze","color":"rgb(199,204,217)"},"greatsword_3":{"name":"Crescent Greatsword","level":10,"price":900,"weapon":true,"band":"bronze","color":"rgb(255,199,51)"},"greatsword_5":{"name":"Broad Greatsword","level":20,"price":5000,"weapon":true,"band":"purple","color":"rgb(153,77,242)"},"greatsword_7":{"name":"Icebound Claymore","level":30,"price":13000,"weapon":true,"band":"cyan","color":"rgb(51,230,255)"},"greatsword_9":{"name":"Moonsilver Greatsword","level":40,"price":27000,"weapon":true,"band":"yellow","color":"rgb(255,235,26)"},"greatsword_11":{"name":"Black Leaf Greatsword","level":52,"price":54800,"weapon":true,"band":"pink","color":"rgb(255,102,191)"},"greatsword_15":{"name":"Crimson Dragon Greatsword","level":65,"price":92000,"weapon":true,"band":"red","color":"rgb(242,31,31)"},"greatsword_16":{"name":"Jade Wyrm Greatsword","level":55,"price":70000,"weapon":true,"band":"pink","color":"rgb(38,217,115)"},"greatsword_17":{"name":"Abyssal Dragon Greatsword","level":75,"price":150000,"weapon":true,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"bow_1":{"name":"Short Bow","level":1,"price":60,"weapon":true,"band":"bronze","color":"rgb(204,128,64)"},"bow_2":{"name":"Hunting Bow","level":5,"price":280,"weapon":true,"band":"bronze","color":"rgb(199,204,217)"},"bow_3":{"name":"Composite Bow","level":10,"price":900,"weapon":true,"band":"bronze","color":"rgb(255,199,51)"},"bow_5":{"name":"Horned Bow","level":20,"price":5000,"weapon":true,"band":"purple","color":"rgb(153,77,242)"},"bow_7":{"name":"Snowdrift Bow","level":30,"price":13000,"weapon":true,"band":"cyan","color":"rgb(51,230,255)"},"bow_9":{"name":"Golden Wing Bow","level":40,"price":27000,"weapon":true,"band":"yellow","color":"rgb(255,235,26)"},"bow_11":{"name":"Blossom Wind Bow","level":52,"price":54800,"weapon":true,"band":"pink","color":"rgb(255,102,191)"},"bow_15":{"name":"Bloodmoon Dragon Bow","level":65,"price":92000,"weapon":true,"band":"red","color":"rgb(242,31,31)"},"bow_16":{"name":"Jade Wyrm Bow","level":55,"price":70000,"weapon":true,"band":"pink","color":"rgb(38,217,115)"},"bow_17":{"name":"Abyssal Wyrmstring Bow","level":75,"price":150000,"weapon":true,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"blade_1":{"name":"Hexed Sabre","level":1,"price":60,"weapon":true,"band":"bronze","color":"rgb(204,128,64)"},"blade_2":{"name":"Cursed Scimitar","level":5,"price":280,"weapon":true,"band":"bronze","color":"rgb(199,204,217)"},"blade_3":{"name":"Bloodthirst Edge","level":10,"price":900,"weapon":true,"band":"bronze","color":"rgb(255,199,51)"},"blade_5":{"name":"Shadeglass Kris","level":20,"price":5000,"weapon":true,"band":"purple","color":"rgb(153,77,242)"},"blade_7":{"name":"Rimefang Sabre","level":30,"price":13000,"weapon":true,"band":"cyan","color":"rgb(51,230,255)"},"blade_9":{"name":"Plague Saber","level":40,"price":27000,"weapon":true,"band":"yellow","color":"rgb(255,235,26)"},"blade_11":{"name":"Thornheart Blade","level":52,"price":54800,"weapon":true,"band":"pink","color":"rgb(255,102,191)"},"blade_15":{"name":"Crimson Maw","level":65,"price":92000,"weapon":true,"band":"red","color":"rgb(242,31,31)"},"blade_16":{"name":"Jade Maw","level":55,"price":70000,"weapon":true,"band":"pink","color":"rgb(38,217,115)"},"blade_17":{"name":"Abyssal Nightblade","level":75,"price":150000,"weapon":true,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"staff_1":{"name":"Oak Horn","level":1,"price":60,"weapon":true,"band":"bronze","color":"rgb(204,128,64)"},"staff_2":{"name":"Ashwood Horn","level":5,"price":280,"weapon":true,"band":"bronze","color":"rgb(199,204,217)"},"staff_3":{"name":"Sunstone Horn","level":10,"price":900,"weapon":true,"band":"bronze","color":"rgb(255,199,51)"},"staff_5":{"name":"Amethyst Horn","level":20,"price":5000,"weapon":true,"band":"purple","color":"rgb(153,77,242)"},"staff_7":{"name":"Glacier Horn","level":30,"price":13000,"weapon":true,"band":"cyan","color":"rgb(51,230,255)"},"staff_9":{"name":"Solar Horn","level":40,"price":27000,"weapon":true,"band":"yellow","color":"rgb(255,235,26)"},"staff_11":{"name":"Lotus Throne Horn","level":52,"price":54800,"weapon":true,"band":"pink","color":"rgb(255,102,191)"},"staff_15":{"name":"Phoenix Heart Horn","level":65,"price":92000,"weapon":true,"band":"red","color":"rgb(242,31,31)"},"staff_16":{"name":"Jadeheart Horn","level":55,"price":70000,"weapon":true,"band":"pink","color":"rgb(38,217,115)"},"staff_17":{"name":"Abyssal Dragon Horn","level":75,"price":150000,"weapon":true,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"scythe_1":{"name":"Bone Sickle","level":1,"price":60,"weapon":true,"band":"bronze","color":"rgb(204,128,64)"},"scythe_2":{"name":"Grave Scythe","level":5,"price":280,"weapon":true,"band":"bronze","color":"rgb(199,204,217)"},"scythe_3":{"name":"Crescent Scythe","level":10,"price":900,"weapon":true,"band":"bronze","color":"rgb(255,199,51)"},"scythe_5":{"name":"Gloom Reaper","level":20,"price":5000,"weapon":true,"band":"purple","color":"rgb(153,77,242)"},"scythe_7":{"name":"Frostbite Scythe","level":30,"price":13000,"weapon":true,"band":"cyan","color":"rgb(51,230,255)"},"scythe_9":{"name":"Moonsilver Scythe","level":40,"price":27000,"weapon":true,"band":"yellow","color":"rgb(255,235,26)"},"scythe_11":{"name":"Black Lotus Scythe","level":52,"price":54800,"weapon":true,"band":"pink","color":"rgb(255,102,191)"},"scythe_15":{"name":"Crimson Dragon Scythe","level":65,"price":92000,"weapon":true,"band":"red","color":"rgb(242,31,31)"},"scythe_16":{"name":"Jade Wyrm Scythe","level":55,"price":70000,"weapon":true,"band":"pink","color":"rgb(38,217,115)"},"scythe_17":{"name":"Abyssal Soulharvester","level":75,"price":150000,"weapon":true,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"dagger_1":{"name":"Iron Dagger","level":1,"price":60,"weapon":true,"band":"bronze","color":"rgb(204,128,64)"},"dagger_2":{"name":"Steel Kunai","level":5,"price":280,"weapon":true,"band":"bronze","color":"rgb(199,204,217)"},"dagger_3":{"name":"Gilded Kunai","level":10,"price":900,"weapon":true,"band":"bronze","color":"rgb(255,199,51)"},"dagger_5":{"name":"Dusk Tanto","level":20,"price":5000,"weapon":true,"band":"purple","color":"rgb(153,77,242)"},"dagger_7":{"name":"Frosthook Tanto","level":30,"price":13000,"weapon":true,"band":"cyan","color":"rgb(51,230,255)"},"dagger_9":{"name":"Sunwing Dagger","level":40,"price":27000,"weapon":true,"band":"yellow","color":"rgb(255,235,26)"},"dagger_11":{"name":"Blossom Fang","level":52,"price":54800,"weapon":true,"band":"pink","color":"rgb(255,102,191)"},"dagger_15":{"name":"Crimson Fang","level":65,"price":92000,"weapon":true,"band":"red","color":"rgb(242,31,31)"},"dagger_16":{"name":"Jade Fang","level":55,"price":70000,"weapon":true,"band":"pink","color":"rgb(38,217,115)"},"dagger_17":{"name":"Abyssal Nightfang","level":75,"price":150000,"weapon":true,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"rod_1":{"name":"Apprentice Staff","level":1,"price":60,"weapon":true,"band":"bronze","color":"rgb(204,128,64)"},"rod_2":{"name":"Ashwood Staff","level":5,"price":280,"weapon":true,"band":"bronze","color":"rgb(199,204,217)"},"rod_3":{"name":"Moonstone Staff","level":10,"price":900,"weapon":true,"band":"bronze","color":"rgb(255,199,51)"},"rod_5":{"name":"Starfall Staff","level":20,"price":5000,"weapon":true,"band":"purple","color":"rgb(153,77,242)"},"rod_7":{"name":"Frostspire Staff","level":30,"price":13000,"weapon":true,"band":"cyan","color":"rgb(51,230,255)"},"rod_9":{"name":"Sunflare Staff","level":40,"price":27000,"weapon":true,"band":"yellow","color":"rgb(255,235,26)"},"rod_11":{"name":"Arcane Lotus Staff","level":52,"price":54800,"weapon":true,"band":"pink","color":"rgb(255,102,191)"},"rod_15":{"name":"Crimson Phoenix Staff","level":65,"price":92000,"weapon":true,"band":"red","color":"rgb(242,31,31)"},"rod_16":{"name":"Jade Sage Staff","level":55,"price":70000,"weapon":true,"band":"pink","color":"rgb(38,217,115)"},"rod_17":{"name":"Abyssal Voidcaller Staff","level":75,"price":150000,"weapon":true,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"armor_1":{"name":"Padded Vest","level":1,"price":60,"band":"bronze","color":"rgb(204,128,64)"},"armor_3":{"name":"Scale Armor","level":10,"price":900,"band":"bronze","color":"rgb(255,199,51)"},"armor_5":{"name":"Amethyst Mail","level":20,"price":5000,"band":"purple","color":"rgb(153,77,242)"},"armor_7":{"name":"Frostguard Mail","level":30,"price":13000,"band":"cyan","color":"rgb(51,230,255)"},"armor_9":{"name":"Gilded Cuirass","level":40,"price":27000,"band":"yellow","color":"rgb(255,235,26)"},"armor_11":{"name":"Rosewood Armor","level":52,"price":54800,"band":"pink","color":"rgb(255,102,191)"},"armor_15":{"name":"Crimson Aegis","level":65,"price":92000,"band":"red","color":"rgb(242,31,31)"},"armor_16":{"name":"Jade Aegis","level":55,"price":70000,"band":"pink","color":"rgb(38,217,115)"},"helmet_1":{"name":"Leather Cap","level":1,"price":45,"band":"bronze","color":"rgb(204,128,64)"},"helmet_3":{"name":"Horned Helm","level":10,"price":675,"band":"bronze","color":"rgb(255,199,51)"},"helmet_5":{"name":"Violet Visor","level":20,"price":3750,"band":"purple","color":"rgb(153,77,242)"},"helmet_7":{"name":"Rime Helm","level":30,"price":9750,"band":"cyan","color":"rgb(51,230,255)"},"helmet_9":{"name":"Golden Warhelm","level":40,"price":20250,"band":"yellow","color":"rgb(255,235,26)"},"helmet_11":{"name":"Rose Helm","level":52,"price":41100,"band":"pink","color":"rgb(255,102,191)"},"helmet_15":{"name":"Crimson Warhelm","level":65,"price":69000,"band":"red","color":"rgb(242,31,31)"},"helmet_16":{"name":"Jade Warhelm","level":55,"price":52500,"band":"pink","color":"rgb(38,217,115)"},"boots_1":{"name":"Worn Boots","level":1,"price":45,"band":"bronze","color":"rgb(204,128,64)"},"boots_3":{"name":"Swift Greaves","level":10,"price":675,"band":"bronze","color":"rgb(255,199,51)"},"boots_5":{"name":"Violet Striders","level":20,"price":3750,"band":"purple","color":"rgb(153,77,242)"},"boots_7":{"name":"Snowstriders","level":30,"price":9750,"band":"cyan","color":"rgb(51,230,255)"},"boots_9":{"name":"Sunrunners","level":40,"price":20250,"band":"yellow","color":"rgb(255,235,26)"},"boots_11":{"name":"Blossom Boots","level":52,"price":41100,"band":"pink","color":"rgb(255,102,191)"},"boots_15":{"name":"Crimson Sabatons","level":65,"price":69000,"band":"red","color":"rgb(242,31,31)"},"boots_16":{"name":"Jade Sabatons","level":55,"price":52500,"band":"pink","color":"rgb(38,217,115)"},"ring_1":{"name":"Copper Ring","level":1,"price":45,"band":"bronze","color":"rgb(204,128,64)"},"ring_3":{"name":"Golden Ring","level":10,"price":675,"band":"bronze","color":"rgb(255,199,51)"},"ring_5":{"name":"Amethyst Ring","level":20,"price":3750,"band":"purple","color":"rgb(153,77,242)"},"ring_7":{"name":"Icestone Ring","level":30,"price":9750,"band":"cyan","color":"rgb(51,230,255)"},"ring_9":{"name":"Topaz Ring","level":40,"price":20250,"band":"yellow","color":"rgb(255,235,26)"},"ring_11":{"name":"Rose Quartz Ring","level":52,"price":41100,"band":"pink","color":"rgb(255,102,191)"},"ring_15":{"name":"Bloodstone Ring","level":65,"price":69000,"band":"red","color":"rgb(242,31,31)"},"ring_16":{"name":"Jade Ring","level":55,"price":52500,"band":"pink","color":"rgb(38,217,115)"},"necklace_1":{"name":"Bronze Pendant","level":1,"price":45,"band":"bronze","color":"rgb(204,128,64)"},"necklace_3":{"name":"Gold Chain","level":10,"price":675,"band":"bronze","color":"rgb(255,199,51)"},"necklace_5":{"name":"Amethyst Amulet","level":20,"price":3750,"band":"purple","color":"rgb(153,77,242)"},"necklace_7":{"name":"Frost Pendant","level":30,"price":9750,"band":"cyan","color":"rgb(51,230,255)"},"necklace_9":{"name":"Topaz Talisman","level":40,"price":20250,"band":"yellow","color":"rgb(255,235,26)"},"necklace_11":{"name":"Rose Pendant","level":52,"price":41100,"band":"pink","color":"rgb(255,102,191)"},"necklace_15":{"name":"Crimson Heart","level":65,"price":69000,"band":"red","color":"rgb(242,31,31)"},"necklace_16":{"name":"Jade Heart","level":55,"price":52500,"band":"pink","color":"rgb(38,217,115)"},"cape_1":{"name":"Burlap Cape","level":1,"price":45,"band":"bronze","color":"rgb(204,128,64)"},"cape_3":{"name":"Gilded Cape","level":10,"price":675,"band":"bronze","color":"rgb(255,199,51)"},"cape_5":{"name":"Violet Mantle","level":20,"price":3750,"band":"purple","color":"rgb(153,77,242)"},"cape_7":{"name":"Snowveil Cloak","level":30,"price":9750,"band":"cyan","color":"rgb(51,230,255)"},"cape_9":{"name":"Sunsilk Cape","level":40,"price":20250,"band":"yellow","color":"rgb(255,235,26)"},"cape_11":{"name":"Rose Cape","level":52,"price":41100,"band":"pink","color":"rgb(255,102,191)"},"cape_15":{"name":"Crimson Shroud","level":65,"price":69000,"band":"red","color":"rgb(242,31,31)"},"cape_16":{"name":"Jade Shroud","level":55,"price":52500,"band":"pink","color":"rgb(38,217,115)"},"warrior_armor_17":{"name":"Abyssal Dragonscale Plate","level":75,"price":150000,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"warrior_helmet_17":{"name":"Abyssal Horned Warhelm","level":75,"price":112500,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"ninja_armor_17":{"name":"Abyssal Shadowweave Suit","level":75,"price":150000,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"ninja_helmet_17":{"name":"Abyssal Night Mask","level":75,"price":112500,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"sigil_armor_17":{"name":"Abyssal Hexplate","level":75,"price":150000,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"sigil_helmet_17":{"name":"Abyssal Demon Crown","level":75,"price":112500,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"shaman_armor_17":{"name":"Abyssal Sky Robe","level":75,"price":150000,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"shaman_helmet_17":{"name":"Abyssal Spirit Diadem","level":75,"price":112500,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"necromancer_armor_17":{"name":"Abyssal Grave Shroud","level":75,"price":150000,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"necromancer_helmet_17":{"name":"Abyssal Bone Cowl","level":75,"price":112500,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"shinobi_armor_17":{"name":"Abyssal Nightshroud Garb","level":75,"price":150000,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"shinobi_helmet_17":{"name":"Abyssal Crescent Hood","level":75,"price":112500,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"wizard_armor_17":{"name":"Abyssal Starweave Robe","level":75,"price":150000,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"wizard_helmet_17":{"name":"Abyssal Astral Hood","level":75,"price":112500,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"abyss_boots_17":{"name":"Abyssal Wyrmsteps","level":75,"price":112500,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"abyss_ring_17":{"name":"Abyssal Eye Ring","level":75,"price":112500,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"abyss_necklace_17":{"name":"Abyssal Dragonheart","level":75,"price":112500,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"angel_wings_17":{"name":"Seraphic Wings","level":75,"price":250000,"band":"capes","color":"rgb(38,102,255)"},"fallen_wings_17":{"name":"Fallen Angel Wings","level":75,"price":250000,"band":"capes","color":"rgb(38,102,255)"},"reaper_cloak":{"name":"Reaper's Cloak","level":75,"price":250000,"band":"capes","color":"rgb(38,102,255)"},"abyss_cape_17":{"name":"Abyssal Wing Cloak","level":75,"price":112500,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"abyss_wings_17":{"name":"Wings of the Abyss","level":75,"price":300000,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"},"reaper_cloak_17":{"name":"Abyssal Reaper's Cloak","level":75,"price":300000,"band":"abyssal","abyssal":true,"color":"rgb(38,102,255)"}}};
+
+/* Upgrade costs from the game's own rules in upgrade-data.js, as the blacksmith window calculates them. */
+function meveinUpgradeStep(data, id, plus, smith = 'town') {
+  const { rules } = data;
+  const item = data.items[id];
+  const step = Math.max(0, Math.min(rules.gold.steps.length - 1, plus));
+  const rate = rules.smiths[smith] ?? rules.smiths.town;
+  const base = rules.gold.base + item.level * rules.gold.perLevel + item.price * rules.gold.priceShare;
+  const materials = [{ id: 'refine_stone', count: rules.stones[step] }];
+  const band = item.band && rules.materials[item.band];
+  if (band && step >= rules.materialsFrom[item.band]) {
+    const table = (item.weapon && band.weapon) || band.other;
+    for (const [material, count] of Object.entries(table[step] ?? {})) {
+      // The Spire smith's share is rounded up, so a single material stays one.
+      const needed = Math.ceil(count * rate.materials - 1e-9);
+      if (needed > 0) materials.push({ id: material, count: needed });
+    }
+  }
+  if (item.abyssal && rules.abyssalCores[step] > 0) {
+    materials.push({ id: 'primordial_core', count: rules.abyssalCores[step] });
+  }
+  return {
+    from: plus,
+    to: plus + 1,
+    gold: Math.round(base * rules.gold.steps[step] * rate.gold / 10) * 10,
+    materials,
+    // What a failed attempt does without Smith's Wisdom. Materials are used up either way.
+    failure: plus >= rules.riskFrom ? 'breaks' : plus >= rules.failDropFrom ? 'drops' : 'safe'
+  };
+}
+
+/* Every step from one + to another, and their total if every attempt succeeds. */
+function meveinUpgradePlan(data, id, from, to, smith) {
+  const steps = [];
+  for (let plus = from; plus < to; plus++) steps.push(meveinUpgradeStep(data, id, plus, smith));
+  const totals = new Map();
+  for (const step of steps) {
+    for (const { id: material, count } of step.materials) totals.set(material, (totals.get(material) ?? 0) + count);
+  }
+  return {
+    steps,
+    gold: steps.reduce((sum, step) => sum + step.gold, 0),
+    materials: [...totals].map(([material, count]) => ({ id: material, count }))
+  };
+}
+
+(() => {
+  'use strict';
+
+  const hud = document.getElementById('hud');
+  const gold = document.getElementById('gold');
+  if (!hud || !gold || document.getElementById('mevein-upgrade-planner')) return;
+
+  const data = MEVEIN_UPGRADE_DATA;
+  const { maxPlus } = data.rules;
+  const storageKey = 'mevein-toolkit.upgrade.v1';
+  const format = new Intl.NumberFormat();
+  const itemIds = Object.keys(data.items).sort((a, b) => data.items[a].name.localeCompare(data.items[b].name));
+  const materialByName = new Map(Object.entries(data.materials).map(([id, name]) => [name.toLowerCase(), id]));
+  const failureText = step => step.failure === 'breaks' ? `If it fails: drops to +${step.from - 1} or breaks.`
+    : step.failure === 'drops' ? `If it fails: drops to +${step.from - 1}.`
+    : 'If it fails: the materials are lost, the item is unharmed.';
+
+  const panel = document.createElement('aside');
+  panel.id = 'mevein-upgrade-planner';
+  panel.className = 'mgt-panel';
+  panel.setAttribute('aria-label', 'Mevein Upgrade Planner');
+  panel.innerHTML = `
+    <header tabindex="0" aria-label="Move Upgrade Planner with arrow keys" title="Drag to move">
+      <strong>Upgrade Planner</strong>
+      <button type="button" data-role="toggle" aria-expanded="true" aria-controls="mup-details">Minimize</button>
+    </header>
+    <div id="mup-details">
+      <div class="mup-item">
+        <div class="mup-icon"><img alt="" data-role="icon"><span data-role="plus"></span></div>
+        <div class="mup-choose">
+          <input data-role="item" list="mup-items" placeholder="Type an item name" aria-label="Item" autocomplete="off">
+          <datalist id="mup-items"></datalist>
+          <div class="mup-levels">
+            <select data-role="from" aria-label="Current upgrade level"></select>
+            <span>to</span>
+            <select data-role="to" aria-label="Target upgrade level"></select>
+            <select data-role="smith" aria-label="Blacksmith">
+              <option value="town">Town smith</option>
+              <option value="guild">Guild smith</option>
+              <option value="spire">Spire smith</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div data-role="plan"></div>
+    </div>
+    <span data-role="compact" hidden></span>
+    <button class="mgt-resize" type="button" aria-label="Resize Upgrade Planner with arrow keys" title="Drag to resize"></button>
+  `;
+  const ui = Object.fromEntries(
+    Array.from(panel.querySelectorAll('[data-role]'), element => [element.dataset.role, element])
+  );
+  const details = panel.querySelector('#mup-details');
+  panel.querySelector('#mup-items').append(...itemIds.map(id => new Option(data.items[id].name)));
+  for (let plus = 0; plus < maxPlus; plus++) ui.from.append(new Option(`+${plus}`, plus));
+  document.body.append(panel);
+  const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.upgrade-layout.v1', width: 420, align: 'right' });
+
+  let state = load();
+  let minimized = false;
+  let levelsFor = null;
+
+  function load() {
+    const fallback = { item: '', from: 0, to: 1, smith: 'town', have: {} };
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (!saved || typeof saved !== 'object') return fallback;
+      const from = Number.isInteger(saved.from) ? Math.max(0, Math.min(maxPlus - 1, saved.from)) : 0;
+      return {
+        item: Object.hasOwn(data.items, saved.item) ? saved.item : '',
+        from,
+        to: Number.isInteger(saved.to) ? Math.max(from + 1, Math.min(maxPlus, saved.to)) : from + 1,
+        smith: Object.hasOwn(data.rules.smiths, saved.smith) ? saved.smith : 'town',
+        have: Object.fromEntries(Object.entries(saved.have ?? {})
+          .filter(([id, count]) => Object.hasOwn(data.materials, id) && Number.isSafeInteger(count) && count >= 0))
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch {
+      // Planning still works for this page without storage.
+    }
+  }
+
+  function wallet() {
+    if (hud.hidden || getComputedStyle(hud).display === 'none') return null;
+    const label = gold.textContent.trim();
+    if (!/^\d[\d,.   '’]*$/.test(label)) return null;
+    const value = Number(label.replace(/[^\d]/g, ''));
+    return Number.isSafeInteger(value) ? value : null;
+  }
+
+  // Icons come from Mevein's own wiki page, drawn by the game's renderer, so no game art ships with this tool.
+  const icons = new Map();
+  let iconFrame = null;
+  function loadIcons() {
+    if (iconFrame) return;
+    iconFrame = document.createElement('iframe');
+    iconFrame.src = '/wiki/items';
+    iconFrame.title = 'Item icons';
+    iconFrame.setAttribute('aria-hidden', 'true');
+    iconFrame.tabIndex = -1;
+    iconFrame.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:600px;border:0;opacity:0;pointer-events:none';
+    let tries = 0;
+    const copy = () => {
+      let canvases = [];
+      try {
+        canvases = [...iconFrame.contentDocument.querySelectorAll('canvas[data-item]')];
+      } catch {
+        // The wiki page is unavailable. Tiles keep their empty icon frame.
+      }
+      const drawn = canvases.filter(canvas => {
+        const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+        return pixels.some((value, index) => index % 4 === 3 && value > 0);
+      });
+      if (!drawn.length && ++tries < 20) return setTimeout(copy, 500);
+      for (const canvas of drawn) icons.set(canvas.dataset.item, canvas.toDataURL('image/png'));
+      iconFrame.remove();
+      render();
+    };
+    iconFrame.addEventListener('load', () => setTimeout(copy, 300));
+    document.body.append(iconFrame);
+  }
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function icon(id) {
+    const frame = element('div', 'mup-ci');
+    const source = icons.get(id);
+    if (source) {
+      const image = element('img');
+      image.src = source;
+      image.alt = '';
+      frame.append(image);
+    }
+    return frame;
+  }
+
+  function goldLine(amount, have) {
+    const line = element('div', 'mup-gold');
+    const cost = element('span');
+    cost.append(element('i', 'mup-coin'), element('b', '', `${format.format(amount)} gold`));
+    line.append(cost);
+    if (have !== undefined) {
+      const short = have === null ? null : Math.max(0, amount - have);
+      line.append(element('span', short ? 'mup-have mup-short' : 'mup-have',
+        have === null ? 'wallet not visible'
+          : short ? `you have ${format.format(have)} · need ${format.format(short)} more`
+          : `you have ${format.format(have)}`));
+    }
+    return line;
+  }
+
+  function stepTile({ id, count }) {
+    const tile = element('div', 'mup-tile mup-small');
+    tile.title = `${count} × ${data.materials[id]}`;
+    tile.append(icon(id), element('div', 'mup-n', format.format(count)), element('div', 'mup-name', data.materials[id]));
+    return tile;
+  }
+
+  function haveTile({ id, count }) {
+    const have = state.have[id] ?? 0;
+    const tile = element('div', have < count ? 'mup-tile mup-short' : 'mup-tile');
+    const amount = element('div', 'mup-n');
+    const input = element('input');
+    input.type = 'number';
+    input.min = '0';
+    input.value = String(have);
+    input.setAttribute('aria-label', `${data.materials[id]} you have`);
+    input.title = 'How many you have. Opening the blacksmith fills this in.';
+    input.addEventListener('change', () => {
+      const value = Math.floor(Number(input.value));
+      if (Number.isSafeInteger(value) && value >= 0) state.have[id] = value;
+      save();
+      render(true);
+    });
+    amount.append(input, ` / ${format.format(count)}`);
+    tile.append(icon(id), amount, element('div', 'mup-name', data.materials[id]));
+    return tile;
+  }
+
+  function missingText(step, have) {
+    const missing = [];
+    if (have !== null && have < step.gold) missing.push(`${format.format(step.gold - have)} more gold`);
+    for (const { id, count } of step.materials) {
+      const short = count - (state.have[id] ?? 0);
+      if (short > 0) missing.push(`${short} ${data.materials[id]}`);
+    }
+    return missing;
+  }
+
+  function render(edited = false) {
+    const have = wallet();
+    const wasHidden = panel.hidden;
+    panel.hidden = have === null;
+    if (wasHidden && !panel.hidden) layout.fit();
+    details.hidden = minimized;
+    ui.compact.hidden = !minimized;
+    ui.toggle.textContent = minimized ? 'Expand' : 'Minimize';
+    ui.toggle.setAttribute('aria-expanded', String(!minimized));
+
+    const item = data.items[state.item];
+    if (document.activeElement !== ui.item) ui.item.value = item?.name ?? '';
+    ui.from.value = String(state.from);
+    if (levelsFor !== state.from) ui.to.replaceChildren(...Array.from({ length: maxPlus - state.from }, (_, index) => {
+      const plus = state.from + 1 + index;
+      return new Option(`+${plus}`, plus);
+    }));
+    levelsFor = state.from;
+    ui.to.value = String(state.to);
+    ui.smith.value = state.smith;
+    ui.icon.hidden = !item || !icons.has(state.item);
+    if (item && icons.has(state.item)) ui.icon.src = icons.get(state.item);
+    ui.plus.textContent = item ? `+${state.from}` : '';
+
+    if (!item) {
+      ui.plan.replaceChildren(element('p', 'mup-note', 'Choose an item to see what each upgrade takes.'));
+      ui.compact.textContent = 'Choose an item';
+      return;
+    }
+    loadIcons();
+    // Rebuilding the plan while a count is being typed would drop the typing.
+    if (!edited && ui.plan.contains(document.activeElement)) return;
+    const plan = meveinUpgradePlan(data, state.item, state.from, state.to, state.smith);
+    const steps = plan.steps.map(step => {
+      const box = element('div', 'mup-step');
+      const head = goldLine(step.gold);
+      head.prepend(element('b', '', `+${step.from} → +${step.to}`));
+      const tiles = element('div', 'mup-tiles');
+      tiles.append(...step.materials.map(stepTile));
+      box.append(head, tiles, element('div', 'mup-fail', failureText(step)));
+      return box;
+    });
+    const totalTiles = element('div', 'mup-tiles');
+    totalTiles.append(...plan.materials.map(haveTile));
+    const next = plan.steps[0];
+    const missing = missingText(next, have);
+    const status = element('div', missing.length ? 'mup-status mup-short' : 'mup-status mup-ready',
+      missing.length ? `Next attempt (+${next.from} → +${next.to}): need ${missing.join(', ')}.`
+        : `Ready for +${next.from} → +${next.to}.`);
+    ui.plan.replaceChildren(
+      element('h3', '', 'Steps'), ...steps,
+      element('h3', '', `Total to +${state.to} (minimum, every attempt succeeds)`),
+      goldLine(plan.gold, have), totalTiles, status
+    );
+    ui.item.style.color = item.color;
+    ui.compact.textContent = `${item.name} +${state.from} → +${state.to} · ${missing.length ? `need ${missing[0]}` : 'Ready'}`;
+  }
+
+  function choose(changes) {
+    state = { ...state, ...changes };
+    state.to = Math.max(state.from + 1, Math.min(maxPlus, state.to));
+    save();
+    render();
+  }
+
+  ui.item.addEventListener('change', () => {
+    const name = ui.item.value.trim().toLowerCase();
+    const id = itemIds.find(itemId => data.items[itemId].name.toLowerCase() === name);
+    if (id) choose({ item: id });
+    else render();
+  });
+  ui.from.addEventListener('change', () => choose({ from: Number(ui.from.value), to: Number(ui.from.value) + 1 }));
+  ui.to.addEventListener('change', () => choose({ to: Number(ui.to.value) }));
+  ui.smith.addEventListener('change', () => choose({ smith: ui.smith.value }));
+  ui.toggle.addEventListener('click', () => {
+    minimized = !minimized;
+    render();
+    layout.setMinimized(minimized);
+  });
+
+  // The blacksmith window shows "have / need" for each material of the item on its anvil: remember those counts.
+  const smithStats = document.getElementById('smith-stats');
+  function readSmith() {
+    let changed = false;
+    for (const tile of smithStats.querySelectorAll('.ctile')) {
+      const id = materialByName.get(tile.querySelector('.cname')?.textContent.trim().toLowerCase() ?? '');
+      const count = Number((tile.querySelector('.cnum')?.textContent.split('/')[0] ?? '').replace(/[^\d]/g, ''));
+      if (id && Number.isSafeInteger(count) && state.have[id] !== count) {
+        state.have[id] = count;
+        changed = true;
+      }
+    }
+    if (changed) {
+      save();
+      render();
+    }
+  }
+  if (smithStats) {
+    new MutationObserver(readSmith).observe(smithStats, { childList: true, subtree: true, characterData: true });
+  }
+
+  new MutationObserver(() => render()).observe(gold, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(() => render()).observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
+  if (smithStats) readSmith();
   render();
   layout.fit();
 })();
