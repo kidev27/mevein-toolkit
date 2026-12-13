@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Tampermonkey now finds new versions with **Check for updates**. Install this version once from the link in the README; later versions update in place.
+
 ## 0.4.0
 
 - Added Gear Export: a **Copy** button in the inventory copies your equipped gear as MeveinX share codes, for the Discord bot.
