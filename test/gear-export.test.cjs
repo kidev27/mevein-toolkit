@@ -35,6 +35,19 @@ test('keeps fractional quality, ancient and switched-off bonuses, and +0 jewels'
   assert.equal(meveinGearCode(data, 'necklace', lines).code, 'mv1:necklace_15:q99.4375:u9:bcrit@50=0.014:bsta@67=13:jjade+0=0.005');
 });
 
+test('counts empty jewel slots as read', () => {
+  // A live Crimson Aegis with two open, empty jewel slots.
+  const lines = ['Crimson Aegis +5', 'Armor', 'Legendary  99%  ·  Red tier  ·  Requires level 65', '',
+    'Defense +220', 'Max HP +180', '', '✦ DEX +36  91%', '✦ STA +37  95%', '✦ Critical Chance +3.9%  87%',
+    '✦ Min Damage +11  69%', '', '◇ Empty jewel slot', '◇ Empty jewel slot', 'Jewel slot 2 / 2', '',
+    'Upgrade level  +5 / +9      Bonuses 4 / 4', 'Corruption: 3'];
+  const code = 'mv1:armor_15:q99:u5:c3:bdex@91=36:bsta@95=37:bcrit@87=0.039:bmindmg@69=11';
+  assert.equal(meveinGearCode(data, 'armor', lines).code, code);
+  const oneFilled = lines.with(12, '◆ Jewel: Sapphire +4 (+27 INT)');
+  assert.equal(meveinGearCode(data, 'armor', oneFilled).code, `${code}:jsapphire+4=27`);
+  assert.throws(() => meveinGearCode(data, 'armor', lines.filter((line, index) => index !== 13)), /every jewel/);
+});
+
 test('refuses tooltips it cannot read for sure', () => {
   const helmet = tooltips.helmet;
   const without = drop => helmet.filter(line => !line.startsWith(drop));

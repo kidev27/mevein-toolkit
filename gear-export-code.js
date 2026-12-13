@@ -47,8 +47,10 @@ function meveinGearCode(data, slot, lines) {
     if (!kind || !!kind[1] !== !!jewel[4]) throw new Error(`Couldn't read the jewel "${line}" on your ${name}.`);
     parts.push(`j${kind[0]}+${jewel[2] ?? 0}=${meveinGearNumber(jewel[3], kind[1])}`);
   }
+  // "Jewel slot N / M" counts open slots; each has a line, "◆ Jewel: …" when filled or "◇ Empty jewel slot".
+  const emptySlots = text.filter(line => line.startsWith('◇')).length;
   const socketed = text.map(line => line.match(/^Jewel slot\s+(\d+)\s*\/\s*\d+$/)).find(Boolean);
-  if (socketed && Number(socketed[1]) !== jewelLines.length) throw new Error(`Couldn't read every jewel on your ${name}.`);
+  if (socketed && Number(socketed[1]) !== jewelLines.length + emptySlots) throw new Error(`Couldn't read every jewel on your ${name}.`);
   return { name, code: parts.join(':') };
 }
 
