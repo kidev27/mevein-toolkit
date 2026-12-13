@@ -51,7 +51,7 @@ node --test
 ## Manual verification
 
 1. Open your inventory. Check that a **Copy** button sits in the empty square to the right of the tool slot.
-2. Click it. Check that it turns green, says "Copied to clipboard", and that the message fades after a moment.
+2. Click it. Check that it turns green, says "Copied", and turns back to "Copy" after a moment.
 3. Paste into a text editor. Check that each worn gear item is listed, and that its code matches its tooltip.
 4. Hover an item, click **Copy**, and check that the item's tooltip still behaves normally afterwards and nothing moved.
 5. Take off a piece of gear and copy again. Check that its slot is left out.

@@ -12,6 +12,8 @@
   button.type = 'button';
   button.id = 'mevein-gear-export';
   button.title = 'Copy equipped gear for MeveinX';
+  // Screen readers announce "Copied" when the label changes.
+  button.setAttribute('aria-live', 'polite');
   const note = document.createElement('div');
   note.className = 'mtk-gear-note';
   note.setAttribute('role', 'status');
@@ -31,12 +33,16 @@
     button.innerHTML = `${state === 'ok' ? icons.done : icons.copy}<span>${state === 'ok' ? 'Copied' : 'Copy'}</span>`;
     if (!message) {
       note.hidden = true;
+      // "Copied" on the button is the whole success message; it turns back to "Copy" after a moment.
+      if (state === 'ok') timer = setTimeout(() => show(''), 1500);
       return;
     }
     note.className = `mtk-gear-note mtk-${state}`;
     note.replaceChildren(...[].concat(message));
     note.hidden = false;
     // Beside the button, or to its left when the inventory is at the screen's right edge.
+    // Measured at the left edge first, so the screen edge can't squeeze it into a narrow column.
+    note.style.left = '0px';
     const box = button.getBoundingClientRect();
     const right = box.right + 6 + note.offsetWidth <= document.documentElement.clientWidth - 4;
     note.style.left = `${right ? box.right + 6 : Math.max(4, box.left - 6 - note.offsetWidth)}px`;
@@ -46,7 +52,7 @@
     if (!keep) timer = setTimeout(() => {
       note.classList.add('mtk-fade');
       timer = setTimeout(() => show(''), 400);
-    }, state === 'ok' ? 1500 : 4000);
+    }, 4000);
   }
 
   // The game fills its equipment grid with ten slots and two empty corners; the last corner, beside the
@@ -125,7 +131,7 @@
       return;
     }
     if (!navigator.clipboard?.writeText) return offerText(text);
-    navigator.clipboard.writeText(text).then(() => show('ok', 'Copied to clipboard'), () => offerText(text));
+    navigator.clipboard.writeText(text).then(() => show('ok'), () => offerText(text));
   });
 
   show('');
