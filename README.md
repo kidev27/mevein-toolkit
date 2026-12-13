@@ -77,6 +77,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [tracker.js](tracker.js) | Reads the HUD and manages session state and controls. |
 | [tracker.css](tracker.css) | Styles the panels. |
 | [upgrade-data.js](upgrade-data.js) | Upgrade costs and the gear list, generated from the game client. |
+| [upgrade-live.js](upgrade-live.js) | Upgrade rules the live server changes, copied from its `tune` message. See [docs/upgrade.md](docs/upgrade.md). |
 | [upgrade-cost.js](upgrade-cost.js) | Works out each upgrade step's gold and materials. |
 | [upgrade.js](upgrade.js) | The Upgrade Planner panel. |
 | [upgrade.css](upgrade.css) | Styles the planner. |

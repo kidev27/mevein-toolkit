@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Upgrade Planner uses the live server's Refinement Stone and Primordial Core counts, so it matches the blacksmith window. For example, +6 to +7 takes 2 stones, and Abyssal gear takes 2 cores a step from +6.
+
 ## 0.4.1
 
 - Tampermonkey now finds new versions with **Check for updates**. Install this version once from the link in the README; later versions update in place.

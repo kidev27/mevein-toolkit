@@ -6,12 +6,13 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const context = {};
-for (const file of ['upgrade-data.js', 'upgrade-cost.js']) {
+for (const file of ['upgrade-data.js', 'upgrade-live.js', 'upgrade-cost.js']) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context);
 }
-const { meveinUpgradeStep, meveinUpgradePlan } = vm.runInNewContext(
-  '({ meveinUpgradeStep, meveinUpgradePlan })', context);
+const { meveinUpgradeStep, meveinUpgradePlan, meveinLiveUpgradeData } = vm.runInNewContext(
+  '({ meveinUpgradeStep, meveinUpgradePlan, meveinLiveUpgradeData })', context);
 const data = vm.runInNewContext('MEVEIN_UPGRADE_DATA', context);
+const live = meveinLiveUpgradeData(data, vm.runInNewContext('MEVEIN_UPGRADE_LIVE', context));
 const plain = value => JSON.parse(JSON.stringify(value));
 
 test('matches the Guild Blacksmith window for a Crimson Warhelm +7', () => {
@@ -58,4 +59,29 @@ test('low steps take only gold and stones, and a failure there is harmless', () 
   assert.deepEqual(step.materials, [{ id: 'refine_stone', count: 1 }]);
   assert.equal(step.failure, 'safe');
   assert.equal(meveinUpgradeStep(data, 'helmet_15', 3).failure, 'drops');
+});
+
+test('live rules match the Guild Blacksmith window for an Abyssal Wyrmstring Bow +6', () => {
+  // Seen in game: 32,420 gold, 2 Refinement Stone, 3 Deep Wraith Essence, 2 Frost Drake Scale, 2 Primordial Core.
+  assert.deepEqual(plain(meveinUpgradeStep(live, 'bow_17', 6, 'guild')), {
+    from: 6, to: 7, gold: 32420, failure: 'breaks',
+    materials: [
+      { id: 'refine_stone', count: 2 }, { id: 'wraith_essence', count: 3 },
+      { id: 'drake_scale', count: 2 }, { id: 'primordial_core', count: 2 }
+    ]
+  });
+});
+
+test('live rules change only what the server lists', () => {
+  const rules = meveinLiveUpgradeData(data, {
+    'rule.smith.gold.2': 4, 'rule.smith.guild.gold': 0.5, 'rule.smith.band.red.from': 4,
+    'rule.smith.band.red.gear.7.dragon_tail': 0, 'rule.smith.unknown.rule': 9, 'mob.wolf.hp': 1
+  }).rules;
+  assert.equal(rules.gold.steps[2], 4);
+  assert.equal(rules.smiths.guild.gold, 0.5);
+  assert.equal(rules.materialsFrom.red, 4);
+  assert.equal(plain(meveinUpgradeStep({ ...data, rules }, 'helmet_15', 7)).materials
+    .some(material => material.id === 'dragon_tail'), false);
+  assert.deepEqual(rules.stones, data.rules.stones);
+  assert.equal(data.rules.gold.steps[2], 1.5, 'the client defaults are left unchanged');
 });

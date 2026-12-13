@@ -11,7 +11,21 @@
 - **Blacksmiths:** a Guild Blacksmith asks 0.75 times the gold. The Demon Spire's smith asks half the monster materials, rounded up, for 1.5 times the gold. Stones and Primordial Cores are the same at every smith.
 - **Failures:** from +3 a failed attempt drops the item one level. From +5 it can also break the item, unless Smith's Wisdom is used. The client's default is +7. The live game shows +5, so the import script uses that.
 
-The tests in [test/upgrade-cost.test.cjs](../test/upgrade-cost.test.cjs) check the calculation against a Guild Blacksmith window seen in the game: a Crimson Warhelm +7 took 29,570 gold, 3 Refinement Stone, 3 Gargoyle Shard and 2 Dragon Tail.
+### Live server changes
+
+The live server changes some of these rules after the game loads. It sends the changed ones to the game in a `tune` message when you connect, as keys such as `rule.smith.stones.6`. A rule it leaves out is at the client's default. [upgrade-live.js](../upgrade-live.js) holds a copy of those keys, and the planner applies them on top of the client's rules. The copy from 2026-12-13 sets:
+
+- **Refinement Stones:** 1, 1, 1, 1, 1, 1, 2, 3 and 4 for the steps from +0 to +8.
+- **Primordial Cores:** 2 per step from +6 for Abyssal gear.
+
+The toolkit doesn't read the game's connection, so this copy is refreshed by hand after a game update:
+
+1. In Mevein, press <kbd>F12</kbd>, open **Network**, and choose the **Socket** filter.
+2. Reload the page and enter the game. Click the connection, open **Messages**, and copy the first message from the server. It holds `welcome` and `tune`.
+3. Save it to a file outside this repository, because it also holds account and guild details.
+4. Run `node scripts/import-live-rules.cjs path/to/message.json`, then `node --test`. The script keeps only the `rule.smith.*` keys.
+
+The tests in [test/upgrade-cost.test.cjs](../test/upgrade-cost.test.cjs) check the calculation against a Guild Blacksmith window seen in the game: a Crimson Warhelm +7 took 29,570 gold, 3 Refinement Stone, 3 Gargoyle Shard and 2 Dragon Tail. With the live rules, an Abyssal Wyrmstring Bow +6 took 32,420 gold, 2 Refinement Stone, 3 Deep Wraith Essence, 2 Frost Drake Scale and 2 Primordial Core.
 
 ## What the planner reads
 
@@ -27,7 +41,7 @@ The tests in [test/upgrade-cost.test.cjs](../test/upgrade-cost.test.cjs) check t
 - Smith's Blessing (better odds) and Smith's Wisdom (no breaking) are not included in the costs.
 - VIP gold discounts are not applied.
 - A stack moved to another bag page is counted on both pages until you open the page it left.
-- The live server can retune rules that the client file defines. Compare the planner with the blacksmith window after a game update, and refresh the data if they differ.
+- The live rules are a copy, so a change on the server shows up only after the copy is refreshed. Compare the planner with the blacksmith window after a game update, and refresh [upgrade-live.js](../upgrade-live.js) if they differ.
 
 ## Manual verification
 

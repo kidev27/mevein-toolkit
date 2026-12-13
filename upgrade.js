@@ -5,7 +5,7 @@
   const gold = document.getElementById('gold');
   if (!hud || !gold || document.getElementById('mevein-upgrade-planner')) return;
 
-  const data = MEVEIN_UPGRADE_DATA;
+  const data = meveinLiveUpgradeData(MEVEIN_UPGRADE_DATA, MEVEIN_UPGRADE_LIVE);
   const { maxPlus } = data.rules;
   const storageKey = 'mevein-toolkit.upgrade.v2';
   const format = new Intl.NumberFormat();

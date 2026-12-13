@@ -42,3 +42,28 @@ function meveinUpgradePlan(data, id, from, to, smith) {
     materials: [...totals].map(([material, count]) => ({ id: material, count }))
   };
 }
+
+/* The upgrade data with the live server's rule changes applied, keyed as the server names them (upgrade-live.js). */
+function meveinLiveUpgradeData(data, live) {
+  const rules = JSON.parse(JSON.stringify(data.rules));
+  const smiths = { 'spire.mats': ['spire', 'materials'], 'spire.gold': ['spire', 'gold'], 'guild.gold': ['guild', 'gold'] };
+  for (const [key, value] of Object.entries(live ?? {})) {
+    if (!key.startsWith('rule.smith.') || !Number.isFinite(value)) continue;
+    const name = key.slice('rule.smith.'.length);
+    const [kind, a, b, c, d] = name.split('.');
+    const step = Number(a);
+    if (kind === 'gold' && step in rules.gold.steps) rules.gold.steps[step] = value;
+    else if (kind === 'stones' && step in rules.stones) rules.stones[step] = Math.round(value);
+    else if (kind === 'abyss' && step in rules.abyssalCores) rules.abyssalCores[step] = Math.round(value);
+    else if (kind === 'riskFrom' || kind === 'failDropFrom') rules[kind] = value;
+    else if (smiths[name]) rules.smiths[smiths[name][0]][smiths[name][1]] = value;
+    else if (kind === 'band' && b === 'from' && a in rules.materialsFrom) rules.materialsFrom[a] = value;
+    else if (kind === 'band') {
+      // A count of 0 takes the material out of the step.
+      const table = rules.materials[a]?.[b === 'gear' ? 'other' : b]?.[c];
+      if (table && d) table[d] = value;
+    }
+    // Rules this toolkit doesn't know are ignored, so a new server rule can't break the planner.
+  }
+  return { ...data, rules };
+}
