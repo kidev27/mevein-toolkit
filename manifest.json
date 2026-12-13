@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Mevein Toolkit",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Track gold per hour, plan gear upgrades and export your gear in Mevein.",
   "content_scripts": [
     {
