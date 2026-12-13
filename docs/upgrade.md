@@ -17,6 +17,7 @@ The tests in [test/upgrade-cost.test.cjs](../test/upgrade-cost.test.cjs) check t
 
 - **Gold:** the wallet in the HUD, the same element the Gold Tracker uses.
 - **Material counts:** the blacksmith window lists each material for the item on its anvil as "have / need". The planner saves the "have" numbers it sees there. It only learns the materials that window shows, so a count stays at its last value, or 0, until you open the blacksmith with an item that needs that material, or type the count yourself.
+- **Dragged gear:** the game's bag squares don't say which item they hold, but its tooltip shows the item's name and level, such as "Crimson Warhelm +7", while you hover it. The planner reads that tooltip when you press on an item. If you then drag the item and release it over the planner, the planner picks that item, sets its current level, and sets the target to the next level. The game ignores a drop outside its own slots and the game world, so the item stays where it was. This needs the tooltip, so it doesn't work on touch screens.
 - **Icons:** Mevein's item wiki page draws every item and material icon with the game's own renderer. The planner loads that page from mevein.com in a hidden frame once, copies the icons, and removes the frame. If the page can't be loaded, tiles keep an empty icon frame.
 
 ## Limits
@@ -34,5 +35,6 @@ The tests in [test/upgrade-cost.test.cjs](../test/upgrade-cost.test.cjs) check t
 4. Change a count in the planner. Check that the tile turns red when the count is too low and that the bar at the bottom updates.
 5. Earn or spend gold and check that the gold line follows the wallet.
 6. Reload the game and check that the item, levels, smith and counts are kept.
-7. Move, resize and minimize the planner, then reload, and check that it keeps its place apart from the Gold Tracker.
-8. Repeat steps 1 to 4 with the Tampermonkey script and the unpacked extension disabled.
+7. Open your bag, hover a piece of gear until its tooltip shows, and drag it onto the planner. Check that the planner's border lights up while you drag over it, that it picks the item and its level, and that the item is still in your bag. Drag a potion onto it and check that it says the potion isn't upgradeable gear.
+8. Move, resize and minimize the planner, then reload, and check that it keeps its place apart from the Gold Tracker.
+9. Repeat steps 1 to 4 and 7 with the Tampermonkey script and the unpacked extension disabled.

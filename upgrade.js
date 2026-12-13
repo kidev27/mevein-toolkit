@@ -59,6 +59,7 @@
   let state = load();
   let minimized = false;
   let levelsFor = null;
+  let notice = '';
 
   function load() {
     const fallback = { item: '', from: 0, to: 1, smith: 'town', have: {} };
@@ -224,7 +225,8 @@
     ui.plus.textContent = item ? `+${state.from}` : '';
 
     if (!item) {
-      ui.plan.replaceChildren(element('p', 'mup-note', 'Choose an item to see what each upgrade takes.'));
+      ui.plan.replaceChildren(element('p', 'mup-note',
+        notice || 'Choose an item, or drag gear from your bag onto this panel, to see what each upgrade takes.'));
       ui.compact.textContent = 'Choose an item';
       return;
     }
@@ -249,6 +251,7 @@
       missing.length ? `Next attempt (+${next.from} → +${next.to}): need ${missing.join(', ')}.`
         : `Ready for +${next.from} → +${next.to}.`);
     ui.plan.replaceChildren(
+      ...notice ? [element('p', 'mup-note mup-notice', notice)] : [],
       element('h3', '', 'Steps'), ...steps,
       element('h3', '', `Total to +${state.to} (minimum, every attempt succeeds)`),
       goldLine(plan.gold, have), totalTiles, status
@@ -258,6 +261,7 @@
   }
 
   function choose(changes) {
+    notice = '';
     state = { ...state, ...changes };
     state.to = Math.max(state.from + 1, Math.min(maxPlus, state.to));
     save();
@@ -303,6 +307,50 @@
   new MutationObserver(() => render()).observe(gold, { childList: true, characterData: true, subtree: true });
   new MutationObserver(() => render()).observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
   if (smithStats) readSmith();
+
+  // Gear dragged from the bag onto the panel is picked with its level. The game's squares don't name their
+  // item, but its tooltip (#tip) shows the name, such as "Crimson Warhelm +7", while the item is hovered.
+  let dragged = null;
+  function hoveredItem() {
+    const tip = document.getElementById('tip');
+    if (!tip || getComputedStyle(tip).display === 'none' || tip.hidden) return null;
+    return tip.querySelector('.title')?.textContent.trim() || null;
+  }
+  function pick(title) {
+    const [, name, plus] = title.replace(/\s+×\d+$/, '').match(/^(.*?)(?:\s+\+(\d+))?$/);
+    const id = itemIds.find(itemId => data.items[itemId].name.toLowerCase() === name.toLowerCase());
+    const level = Number(plus ?? 0);
+    if (!id) {
+      notice = `${name} isn't upgradeable gear.`;
+    } else if (level >= maxPlus) {
+      notice = `${name} is already +${maxPlus}.`;
+    } else {
+      choose({ item: id, from: level, to: level + 1 });
+      return;
+    }
+    render(true);
+  }
+  document.addEventListener('pointerdown', event => {
+    dragged = event.button === 0 && event.target.closest?.('.islot') ? { title: hoveredItem(), moved: false } : null;
+  }, true);
+  document.addEventListener('pointermove', event => {
+    if (!dragged) return;
+    // The game shows a drag ghost once the press moves far enough to count as a drag.
+    dragged.moved ||= !!document.querySelector('.drag-ghost');
+    panel.classList.toggle('mup-drop', dragged.moved && panel.contains(event.target));
+  }, true);
+  document.addEventListener('pointerup', event => {
+    const drop = dragged;
+    dragged = null;
+    panel.classList.remove('mup-drop');
+    // The game ignores a drop that isn't on one of its own slots or the world, so the item stays where it was.
+    if (!drop?.moved || !panel.contains(event.target)) return;
+    if (drop.title) pick(drop.title);
+    else {
+      notice = 'Hover the item until its tooltip shows, then drag it here.';
+      render(true);
+    }
+  }, true);
   render();
   layout.fit();
 })();

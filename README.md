@@ -41,7 +41,7 @@ For a farming-only total, compare **Character → Statistics → More → Gold f
 
 ## Plan an upgrade
 
-1. In **Upgrade Planner**, type an item name and pick it from the list.
+1. In **Upgrade Planner**, type an item name and pick it from the list. Or open your bag, hover a piece of gear until its tooltip shows, and drag it onto the planner. That picks the item and its current level. The item stays in your bag.
 2. Choose the item's current upgrade level, the target level, and the blacksmith you use: a town smith, a Guild Blacksmith (less gold), or the Demon Spire's smith (half the materials, more gold).
 3. Each step lists its gold and materials and what a failure does. **Total** adds up every step.
 
