@@ -16,8 +16,9 @@ The tests in [test/upgrade-cost.test.cjs](../test/upgrade-cost.test.cjs) check t
 ## What the planner reads
 
 - **Gold:** the wallet in the HUD, the same element the Gold Tracker uses.
-- **Material counts:** the blacksmith window lists each material for the item on its anvil as "have / need". The planner saves the "have" numbers it sees there. It only learns the materials that window shows, so a count stays at its last value, or 0, until you open the blacksmith with an item that needs that material, or type the count yourself.
-- **Dragged gear:** the game's bag squares don't say which item they hold, but its tooltip shows the item's name and level, such as "Crimson Warhelm +7", while you hover it. The planner reads that tooltip when you press on an item. If you then drag the item and release it over the planner, the planner picks that item, sets its current level, and sets the target to the next level. The game ignores a drop outside its own slots and the game world, so the item stays where it was. This needs the tooltip, so it doesn't work on touch screens.
+- **Bag:** the game's bag squares don't say which item they hold; its tooltip does. While your bag is open and its contents change, the planner hovers each filled square for an instant, reads the item name from the tooltip and the stack size from the square, then puts the tooltip back as you had it. Counts are kept per character. The bag shows one page at a time, so a page's counts are updated only while that page is on screen; the planner keeps the last counts it saw for the others.
+- **Blacksmith window:** it lists each material for the item on its anvil as "have / need" over your whole bag. The planner takes those numbers too. A count you type is replaced the next time the bag or blacksmith shows that material.
+- **Dragged gear:** the game's bag squares don't say which item they hold, but its tooltip shows the item's name and level, such as "Crimson Warhelm +7", while you hover it. The planner reads that tooltip when you press on an item. If you then drag the item and release it over the planner, the planner picks that item, and sets its current level. The game ignores a drop outside its own slots and the game world, so the item stays where it was. This needs the tooltip, so it doesn't work on touch screens.
 - **Icons:** Mevein's item wiki page draws every item and material icon with the game's own renderer. The planner loads that page from mevein.com in a hidden frame once, copies the icons, and removes the frame. If the page can't be loaded, tiles keep an empty icon frame.
 
 ## Limits
@@ -25,16 +26,19 @@ The tests in [test/upgrade-cost.test.cjs](../test/upgrade-cost.test.cjs) check t
 - Success chances are decided by the server and not shown to players. Totals assume every attempt succeeds, so they are a minimum. Materials are used up on failures too.
 - Smith's Blessing (better odds) and Smith's Wisdom (no breaking) are not included in the costs.
 - VIP gold discounts are not applied.
+- A stack moved to another bag page is counted on both pages until you open the page it left.
 - The live server can retune rules that the client file defines. Compare the planner with the blacksmith window after a game update, and refresh the data if they differ.
 
 ## Manual verification
 
 1. Load the extension, enter Mevein, and check that **Upgrade Planner** appears on the right side of the screen.
-2. Type an item you own, choose its current level and a target, and pick the blacksmith you use.
+2. Type an item you own, choose its current level, and pick the blacksmith you use. Check that **Next upgrade** shows the step from that level and **Total to +9** the rest of the way.
 3. Open that blacksmith and place the item on the anvil. Check that the gold and materials for the first step match the blacksmith window, and that the planner's counts change to what the window shows.
 4. Change a count in the planner. Check that the tile turns red when the count is too low and that the bar at the bottom updates.
 5. Earn or spend gold and check that the gold line follows the wallet.
 6. Reload the game and check that the item, levels, smith and counts are kept.
 7. Open your bag, hover a piece of gear until its tooltip shows, and drag it onto the planner. Check that the planner's border lights up while you drag over it, that it picks the item and its level, and that the item is still in your bag. Drag a potion onto it and check that it says the potion isn't upgradeable gear.
 8. Move, resize and minimize the planner, then reload, and check that it keeps its place apart from the Gold Tracker.
-9. Repeat steps 1 to 4 and 7 with the Tampermonkey script and the unpacked extension disabled.
+9. Open your bag and every page that holds materials. Check that the planner's counts match the stacks, that the hovered item's tooltip is unchanged afterwards.
+10. Press <kbd>]</kbd>. Check that **Mevein Toolkit** opens, that turning off a tool hides its panel and a running gold session pauses, that the choice survives a reload, and that typing <kbd>]</kbd> in chat doesn't open it.
+11. Repeat steps 1 to 4, 7, 9 and 10 with the Tampermonkey script and the unpacked extension disabled.

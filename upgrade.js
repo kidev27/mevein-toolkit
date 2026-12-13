@@ -7,8 +7,9 @@
 
   const data = MEVEIN_UPGRADE_DATA;
   const { maxPlus } = data.rules;
-  const storageKey = 'mevein-toolkit.upgrade.v1';
+  const storageKey = 'mevein-toolkit.upgrade.v2';
   const format = new Intl.NumberFormat();
+  const nameElement = document.getElementById('name');
   const itemIds = Object.keys(data.items).sort((a, b) => data.items[a].name.localeCompare(data.items[b].name));
   const materialByName = new Map(Object.entries(data.materials).map(([id, name]) => [name.toLowerCase(), id]));
   const failureText = step => step.failure === 'breaks' ? `If it fails: drops to +${step.from - 1} or breaks.`
@@ -32,8 +33,6 @@
           <datalist id="mup-items"></datalist>
           <div class="mup-levels">
             <select data-role="from" aria-label="Current upgrade level"></select>
-            <span>to</span>
-            <select data-role="to" aria-label="Target upgrade level"></select>
             <select data-role="smith" aria-label="Blacksmith">
               <option value="town">Town smith</option>
               <option value="guild">Guild smith</option>
@@ -55,25 +54,36 @@
   for (let plus = 0; plus < maxPlus; plus++) ui.from.append(new Option(`+${plus}`, plus));
   document.body.append(panel);
   const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.upgrade-layout.v1', width: 420, align: 'right' });
+  const isOn = meveinToolkit.register({
+    id: 'upgrade',
+    name: 'Upgrade Planner',
+    description: 'Gold and materials for the next upgrade and up to +9.',
+    onChange: () => render()
+  });
 
   let state = load();
   let minimized = false;
-  let levelsFor = null;
   let notice = '';
 
   function load() {
-    const fallback = { item: '', from: 0, to: 1, smith: 'town', have: {} };
+    const fallback = { item: '', from: 0, smith: 'town', characters: {} };
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
       if (!saved || typeof saved !== 'object') return fallback;
-      const from = Number.isInteger(saved.from) ? Math.max(0, Math.min(maxPlus - 1, saved.from)) : 0;
+      const characters = {};
+      for (const [character, counts] of Object.entries(saved.characters ?? {})) {
+        characters[character] = {
+          have: Object.fromEntries(Object.entries(counts?.have ?? {})
+            .filter(([id, count]) => Object.hasOwn(data.materials, id) && Number.isSafeInteger(count) && count >= 0)),
+          bag: Object.fromEntries(Object.entries(counts?.bag ?? {})
+            .filter(([, [id, count] = []]) => Object.hasOwn(data.materials, id) && Number.isSafeInteger(count) && count > 0))
+        };
+      }
       return {
         item: Object.hasOwn(data.items, saved.item) ? saved.item : '',
-        from,
-        to: Number.isInteger(saved.to) ? Math.max(from + 1, Math.min(maxPlus, saved.to)) : from + 1,
+        from: Number.isInteger(saved.from) ? Math.max(0, Math.min(maxPlus - 1, saved.from)) : 0,
         smith: Object.hasOwn(data.rules.smiths, saved.smith) ? saved.smith : 'town',
-        have: Object.fromEntries(Object.entries(saved.have ?? {})
-          .filter(([id, count]) => Object.hasOwn(data.materials, id) && Number.isSafeInteger(count) && count >= 0))
+        characters
       };
     } catch {
       return fallback;
@@ -94,6 +104,13 @@
     if (!/^\d[\d,.   '’]*$/.test(label)) return null;
     const value = Number(label.replace(/[^\d]/g, ''));
     return Number.isSafeInteger(value) ? value : null;
+  }
+
+  // Each character carries its own materials.
+  function counts() {
+    const character = (nameElement?.getAttribute('title') || nameElement?.textContent || '').trim();
+    state.characters[character] ??= { have: {}, bag: {} };
+    return state.characters[character];
   }
 
   // Icons come from Mevein's own wiki page, drawn by the game's renderer, so no game art ships with this tool.
@@ -162,39 +179,37 @@
     return line;
   }
 
-  function stepTile({ id, count }) {
-    const tile = element('div', 'mup-tile mup-small');
-    tile.title = `${count} × ${data.materials[id]}`;
-    tile.append(icon(id), element('div', 'mup-n', format.format(count)), element('div', 'mup-name', data.materials[id]));
-    return tile;
-  }
-
-  function haveTile({ id, count }) {
-    const have = state.have[id] ?? 0;
-    const tile = element('div', have < count ? 'mup-tile mup-short' : 'mup-tile');
+  function tile({ id, count }, editable) {
+    const have = counts().have[id] ?? 0;
+    const node = element('div', have < count ? 'mup-tile mup-short' : 'mup-tile');
     const amount = element('div', 'mup-n');
-    const input = element('input');
-    input.type = 'number';
-    input.min = '0';
-    input.value = String(have);
-    input.setAttribute('aria-label', `${data.materials[id]} you have`);
-    input.title = 'How many you have. Opening the blacksmith fills this in.';
-    input.addEventListener('change', () => {
-      const value = Math.floor(Number(input.value));
-      if (Number.isSafeInteger(value) && value >= 0) state.have[id] = value;
-      save();
-      render(true);
-    });
-    amount.append(input, ` / ${format.format(count)}`);
-    tile.append(icon(id), amount, element('div', 'mup-name', data.materials[id]));
-    return tile;
+    if (editable) {
+      const input = element('input');
+      input.type = 'number';
+      input.min = '0';
+      input.value = String(have);
+      input.setAttribute('aria-label', `${data.materials[id]} you have`);
+      input.title = 'How many you have. Opening your bag or the blacksmith fills this in.';
+      input.addEventListener('change', () => {
+        const value = Math.floor(Number(input.value));
+        if (Number.isSafeInteger(value) && value >= 0) counts().have[id] = value;
+        save();
+        render(true);
+      });
+      amount.append(input);
+    } else {
+      amount.append(format.format(have));
+    }
+    amount.append(` / ${format.format(count)}`);
+    node.append(icon(id), amount, element('div', 'mup-name', data.materials[id]));
+    return node;
   }
 
   function missingText(step, have) {
     const missing = [];
     if (have !== null && have < step.gold) missing.push(`${format.format(step.gold - have)} more gold`);
     for (const { id, count } of step.materials) {
-      const short = count - (state.have[id] ?? 0);
+      const short = count - (counts().have[id] ?? 0);
       if (short > 0) missing.push(`${short} ${data.materials[id]}`);
     }
     return missing;
@@ -203,8 +218,9 @@
   function render(edited = false) {
     const have = wallet();
     const wasHidden = panel.hidden;
-    panel.hidden = have === null;
+    panel.hidden = have === null || !isOn();
     if (wasHidden && !panel.hidden) layout.fit();
+    if (panel.hidden) return;
     details.hidden = minimized;
     ui.compact.hidden = !minimized;
     ui.toggle.textContent = minimized ? 'Expand' : 'Minimize';
@@ -212,13 +228,8 @@
 
     const item = data.items[state.item];
     if (document.activeElement !== ui.item) ui.item.value = item?.name ?? '';
+    ui.item.style.color = item?.color ?? '';
     ui.from.value = String(state.from);
-    if (levelsFor !== state.from) ui.to.replaceChildren(...Array.from({ length: maxPlus - state.from }, (_, index) => {
-      const plus = state.from + 1 + index;
-      return new Option(`+${plus}`, plus);
-    }));
-    levelsFor = state.from;
-    ui.to.value = String(state.to);
     ui.smith.value = state.smith;
     ui.icon.hidden = !item || !icons.has(state.item);
     if (item && icons.has(state.item)) ui.icon.src = icons.get(state.item);
@@ -233,37 +244,31 @@
     loadIcons();
     // Rebuilding the plan while a count is being typed would drop the typing.
     if (!edited && ui.plan.contains(document.activeElement)) return;
-    const plan = meveinUpgradePlan(data, state.item, state.from, state.to, state.smith);
-    const steps = plan.steps.map(step => {
-      const box = element('div', 'mup-step');
-      const head = goldLine(step.gold);
-      head.prepend(element('b', '', `+${step.from} → +${step.to}`));
-      const tiles = element('div', 'mup-tiles');
-      tiles.append(...step.materials.map(stepTile));
-      box.append(head, tiles, element('div', 'mup-fail', failureText(step)));
-      return box;
-    });
-    const totalTiles = element('div', 'mup-tiles');
-    totalTiles.append(...plan.materials.map(haveTile));
+    const plan = meveinUpgradePlan(data, state.item, state.from, maxPlus, state.smith);
     const next = plan.steps[0];
+    const step = element('div', 'mup-step');
+    const head = goldLine(next.gold, have);
+    head.prepend(element('b', 'mup-step-name', `+${next.from} → +${next.to}`));
+    const stepTiles = element('div', 'mup-tiles');
+    stepTiles.append(...next.materials.map(material => tile(material, true)));
+    step.append(head, stepTiles, element('div', 'mup-fail', failureText(next)));
     const missing = missingText(next, have);
     const status = element('div', missing.length ? 'mup-status mup-short' : 'mup-status mup-ready',
-      missing.length ? `Next attempt (+${next.from} → +${next.to}): need ${missing.join(', ')}.`
-        : `Ready for +${next.from} → +${next.to}.`);
+      missing.length ? `Next attempt: need ${missing.join(', ')}.` : `Ready for +${next.from} → +${next.to}.`);
+    const totalTiles = element('div', 'mup-tiles');
+    totalTiles.append(...plan.materials.map(material => tile(material, false)));
     ui.plan.replaceChildren(
       ...notice ? [element('p', 'mup-note mup-notice', notice)] : [],
-      element('h3', '', 'Steps'), ...steps,
-      element('h3', '', `Total to +${state.to} (minimum, every attempt succeeds)`),
-      goldLine(plan.gold, have), totalTiles, status
+      element('h3', '', 'Next upgrade'), step, status,
+      element('h3', '', `Total to +${maxPlus} (minimum, every attempt succeeds)`),
+      goldLine(plan.gold, have), totalTiles
     );
-    ui.item.style.color = item.color;
-    ui.compact.textContent = `${item.name} +${state.from} → +${state.to} · ${missing.length ? `need ${missing[0]}` : 'Ready'}`;
+    ui.compact.textContent = `${item.name} +${next.from} → +${next.to} · ${missing.length ? `need ${missing[0]}` : 'Ready'}`;
   }
 
   function choose(changes) {
     notice = '';
     state = { ...state, ...changes };
-    state.to = Math.max(state.from + 1, Math.min(maxPlus, state.to));
     save();
     render();
   }
@@ -274,8 +279,7 @@
     if (id) choose({ item: id });
     else render();
   });
-  ui.from.addEventListener('change', () => choose({ from: Number(ui.from.value), to: Number(ui.from.value) + 1 }));
-  ui.to.addEventListener('change', () => choose({ to: Number(ui.to.value) }));
+  ui.from.addEventListener('change', () => choose({ from: Number(ui.from.value) }));
   ui.smith.addEventListener('change', () => choose({ smith: ui.smith.value }));
   ui.toggle.addEventListener('click', () => {
     minimized = !minimized;
@@ -283,15 +287,16 @@
     layout.setMinimized(minimized);
   });
 
-  // The blacksmith window shows "have / need" for each material of the item on its anvil: remember those counts.
+  // The blacksmith window shows "have / need" for the materials of the item on its anvil, counted over the whole bag.
   const smithStats = document.getElementById('smith-stats');
   function readSmith() {
+    if (!isOn()) return;
     let changed = false;
-    for (const tile of smithStats.querySelectorAll('.ctile')) {
-      const id = materialByName.get(tile.querySelector('.cname')?.textContent.trim().toLowerCase() ?? '');
-      const count = Number((tile.querySelector('.cnum')?.textContent.split('/')[0] ?? '').replace(/[^\d]/g, ''));
-      if (id && Number.isSafeInteger(count) && state.have[id] !== count) {
-        state.have[id] = count;
+    for (const node of smithStats.querySelectorAll('.ctile')) {
+      const id = materialByName.get(node.querySelector('.cname')?.textContent.trim().toLowerCase() ?? '');
+      const count = Number((node.querySelector('.cnum')?.textContent.split('/')[0] ?? '').replace(/[^\d]/g, ''));
+      if (id && Number.isSafeInteger(count) && counts().have[id] !== count) {
+        counts().have[id] = count;
         changed = true;
       }
     }
@@ -302,17 +307,66 @@
   }
   if (smithStats) {
     new MutationObserver(readSmith).observe(smithStats, { childList: true, subtree: true, characterData: true });
+    readSmith();
   }
 
-  new MutationObserver(() => render()).observe(gold, { childList: true, characterData: true, subtree: true });
-  new MutationObserver(() => render()).observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
-  if (smithStats) readSmith();
+  // The game's bag squares don't name their items; its tooltip does. While the bag is open, each square is
+  // hovered for an instant to read the tooltip's name. Only the bag page on screen can be read, so counts
+  // from other pages are kept from when they were last open.
+  const tip = document.getElementById('tip');
+  const inventory = document.getElementById('inv');
+  let scanQueued = false;
+  let bagObserver = null;
+  function readBag() {
+    scanQueued = false;
+    if (!isOn() || !inventory.getClientRects().length) return;
+    const squares = [...inventory.querySelectorAll('.islot')].filter(square => /^\d+$/.test(square.dataset.ref ?? ''));
+    if (!squares.length) return;
+    const hovered = inventory.querySelector('.islot:hover');
+    const tipShown = getComputedStyle(tip).display !== 'none';
+    const { bag, have } = counts();
+    for (const square of squares) {
+      delete bag[square.dataset.ref];
+      if (!square.classList.contains('has')) continue;
+      square.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      const name = tip.querySelector('.title')?.textContent.trim().replace(/\s+×\d+$/, '').toLowerCase() ?? '';
+      const id = materialByName.get(name);
+      const count = Number(square.querySelector('.count')?.textContent.replace(/[^\d]/g, '') || 1);
+      if (id && Number.isSafeInteger(count)) bag[square.dataset.ref] = [id, count];
+    }
+    // Leave the tooltip as the player had it.
+    if (hovered && tipShown) hovered.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    else inventory.dispatchEvent(new MouseEvent('mouseleave'));
+    // Anything the hovering itself changed in the bag is not a new bag.
+    bagObserver?.takeRecords();
+    const totals = {};
+    for (const [id, count] of Object.values(bag)) totals[id] = (totals[id] ?? 0) + count;
+    let changed = false;
+    for (const id of Object.keys(data.materials)) {
+      if ((have[id] ?? 0) !== (totals[id] ?? 0)) {
+        have[id] = totals[id] ?? 0;
+        changed = true;
+      }
+    }
+    if (changed) {
+      save();
+      render();
+    }
+  }
+  if (inventory && tip) {
+    bagObserver = new MutationObserver(() => {
+      if (scanQueued) return;
+      scanQueued = true;
+      setTimeout(readBag, 150);
+    });
+    bagObserver.observe(inventory, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    readBag();
+  }
 
-  // Gear dragged from the bag onto the panel is picked with its level. The game's squares don't name their
-  // item, but its tooltip (#tip) shows the name, such as "Crimson Warhelm +7", while the item is hovered.
+  // Gear dragged from the bag onto the panel is picked with its level, read from the game's tooltip
+  // (such as "Crimson Warhelm +7") while the item is hovered.
   let dragged = null;
   function hoveredItem() {
-    const tip = document.getElementById('tip');
     if (!tip || getComputedStyle(tip).display === 'none' || tip.hidden) return null;
     return tip.querySelector('.title')?.textContent.trim() || null;
   }
@@ -325,13 +379,13 @@
     } else if (level >= maxPlus) {
       notice = `${name} is already +${maxPlus}.`;
     } else {
-      choose({ item: id, from: level, to: level + 1 });
+      choose({ item: id, from: level });
       return;
     }
     render(true);
   }
   document.addEventListener('pointerdown', event => {
-    dragged = event.button === 0 && event.target.closest?.('.islot') ? { title: hoveredItem(), moved: false } : null;
+    dragged = isOn() && event.button === 0 && event.target.closest?.('.islot') ? { title: hoveredItem(), moved: false } : null;
   }, true);
   document.addEventListener('pointermove', event => {
     if (!dragged) return;
@@ -351,6 +405,10 @@
       render(true);
     }
   }, true);
+
+  new MutationObserver(() => render()).observe(gold, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(() => render()).observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
+  if (nameElement) new MutationObserver(() => render()).observe(nameElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
   render();
   layout.fit();
 })();
