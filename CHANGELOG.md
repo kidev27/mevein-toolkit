@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4
+
+- Gear Export shows "Copied" on the button only, without a note beside it. Error notes no longer run off the right edge of the screen.
+
 ## 0.4.3
 
 - Gear Export no longer refuses gear with empty jewel slots.
