@@ -11,6 +11,7 @@
   const signed = new Intl.NumberFormat(undefined, { signDisplay: 'exceptZero' });
   const panel = document.createElement('aside');
   panel.id = 'mevein-gold-tracker';
+  panel.className = 'mgt-panel';
   panel.setAttribute('aria-label', 'Mevein Gold Tracker');
   panel.innerHTML = `
     <header tabindex="0" aria-label="Move Gold Tracker with arrow keys" title="Drag to move">
@@ -38,7 +39,7 @@
   );
   const details = panel.querySelector('#mgt-details');
   document.body.append(panel);
-  const layout = createMeveinTrackerLayout(panel);
+  const layout = createMeveinTrackerLayout(panel, { key: 'mevein-gold-tracker.layout.v1' });
 
   let session = load();
   let minimized = false;

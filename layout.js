@@ -1,6 +1,5 @@
-/* The overlay's desktop geometry is independent of the active tracker session. */
-function createMeveinTrackerLayout(panel) {
-  const key = 'mevein-gold-tracker.layout.v1';
+/* A panel's desktop geometry is independent of what the panel shows. */
+function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, align = 'center' }) {
   const header = panel.querySelector('header');
   const grip = panel.querySelector('.mgt-resize');
   const margin = 8;
@@ -23,7 +22,7 @@ function createMeveinTrackerLayout(panel) {
     const heightAvailable = Math.max(1, document.documentElement.clientHeight - 2 * margin);
     const width = minimized
       ? Math.min(276, widthAvailable)
-      : limited(valid(saved.width, 348), Math.min(230, widthAvailable), widthAvailable);
+      : limited(valid(saved.width, defaultWidth), Math.min(230, widthAvailable), widthAvailable);
     panel.style.width = `${width}px`;
     panel.style.maxHeight = `${heightAvailable}px`;
     panel.style.height = !minimized && Number.isFinite(saved.height)
@@ -31,9 +30,9 @@ function createMeveinTrackerLayout(panel) {
       : 'auto';
 
     const height = Math.min(panel.offsetHeight, heightAvailable);
-    const defaultLeft = margin + (widthAvailable - width) / 2;
+    const defaultLeft = margin + (align === 'right' ? widthAvailable - width : (widthAvailable - width) / 2);
     panel.style.left = `${limited(valid(saved.left, defaultLeft), margin, margin + widthAvailable - width)}px`;
-    panel.style.top = `${limited(valid(saved.top, 12), margin, margin + heightAvailable - height)}px`;
+    panel.style.top = `${limited(valid(saved.top, align === 'right' ? 80 : 12), margin, margin + heightAvailable - height)}px`;
   }
 
   function remember() {

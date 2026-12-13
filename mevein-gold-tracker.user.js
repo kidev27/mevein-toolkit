@@ -14,10 +14,9 @@
 (() => {
 'use strict';
 if (document.getElementById('mevein-gold-tracker')) return;
-GM_addStyle("#mevein-gold-tracker {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n#mevein-gold-tracker[hidden],\n#mevein-gold-tracker [hidden] { display: none !important; }\n#mevein-gold-tracker header,\n#mevein-gold-tracker .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n#mevein-gold-tracker header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n#mevein-gold-tracker header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n#mevein-gold-tracker #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-gold-tracker dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n#mevein-gold-tracker dt,\n#mevein-gold-tracker p { color: var(--mgt-muted); font-size: 11px; }\n#mevein-gold-tracker dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n#mevein-gold-tracker [data-role=\"rate\"] { color: var(--mgt-gold); }\n#mevein-gold-tracker p { margin: 0 0 9px; }\n#mevein-gold-tracker button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n#mevein-gold-tracker [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n#mevein-gold-tracker [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n#mevein-gold-tracker button:hover:not(:disabled) { filter: brightness(1.2); }\n#mevein-gold-tracker :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n#mevein-gold-tracker button:disabled { opacity: .45; cursor: default; }\n#mevein-gold-tracker [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n#mevein-gold-tracker .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  #mevein-gold-tracker dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  #mevein-gold-tracker dd { font-size: 15px; }\n}\n");
-/* The overlay's desktop geometry is independent of the active tracker session. */
-function createMeveinTrackerLayout(panel) {
-  const key = 'mevein-gold-tracker.layout.v1';
+GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n");
+/* A panel's desktop geometry is independent of what the panel shows. */
+function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, align = 'center' }) {
   const header = panel.querySelector('header');
   const grip = panel.querySelector('.mgt-resize');
   const margin = 8;
@@ -40,7 +39,7 @@ function createMeveinTrackerLayout(panel) {
     const heightAvailable = Math.max(1, document.documentElement.clientHeight - 2 * margin);
     const width = minimized
       ? Math.min(276, widthAvailable)
-      : limited(valid(saved.width, 348), Math.min(230, widthAvailable), widthAvailable);
+      : limited(valid(saved.width, defaultWidth), Math.min(230, widthAvailable), widthAvailable);
     panel.style.width = `${width}px`;
     panel.style.maxHeight = `${heightAvailable}px`;
     panel.style.height = !minimized && Number.isFinite(saved.height)
@@ -48,9 +47,9 @@ function createMeveinTrackerLayout(panel) {
       : 'auto';
 
     const height = Math.min(panel.offsetHeight, heightAvailable);
-    const defaultLeft = margin + (widthAvailable - width) / 2;
+    const defaultLeft = margin + (align === 'right' ? widthAvailable - width : (widthAvailable - width) / 2);
     panel.style.left = `${limited(valid(saved.left, defaultLeft), margin, margin + widthAvailable - width)}px`;
-    panel.style.top = `${limited(valid(saved.top, 12), margin, margin + heightAvailable - height)}px`;
+    panel.style.top = `${limited(valid(saved.top, align === 'right' ? 80 : 12), margin, margin + heightAvailable - height)}px`;
   }
 
   function remember() {
@@ -138,6 +137,7 @@ function createMeveinTrackerLayout(panel) {
   const signed = new Intl.NumberFormat(undefined, { signDisplay: 'exceptZero' });
   const panel = document.createElement('aside');
   panel.id = 'mevein-gold-tracker';
+  panel.className = 'mgt-panel';
   panel.setAttribute('aria-label', 'Mevein Gold Tracker');
   panel.innerHTML = `
     <header tabindex="0" aria-label="Move Gold Tracker with arrow keys" title="Drag to move">
@@ -165,7 +165,7 @@ function createMeveinTrackerLayout(panel) {
   );
   const details = panel.querySelector('#mgt-details');
   document.body.append(panel);
-  const layout = createMeveinTrackerLayout(panel);
+  const layout = createMeveinTrackerLayout(panel, { key: 'mevein-gold-tracker.layout.v1' });
 
   let session = load();
   let minimized = false;
