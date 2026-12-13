@@ -14,7 +14,7 @@
 (() => {
 'use strict';
 if (document.getElementById('mevein-gold-tracker')) return;
-GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n\n#mevein-upgrade-planner { --mup-short: #ff7a6b; }\n#mevein-upgrade-planner #mup-details {\n  padding: 10px 12px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }\n#mevein-upgrade-planner .mup-icon {\n  position: relative;\n  flex: none;\n  width: 46px;\n  height: 46px;\n  display: grid;\n  place-items: center;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }\n#mevein-upgrade-planner [data-role=\"plus\"] {\n  position: absolute;\n  top: 0;\n  right: 2px;\n  color: #fff;\n  font: bold 11px system-ui, sans-serif;\n  text-shadow: 0 0 2px #000;\n}\n#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }\n#mevein-upgrade-planner input,\n#mevein-upgrade-planner select {\n  box-sizing: border-box;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  padding: 2px 6px;\n  color: #eee7d4;\n  background: #0c1813;\n  font: inherit;\n}\n#mevein-upgrade-planner [data-role=\"item\"] { width: 100%; font: 16px/1.3 Georgia, serif; }\n#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }\n#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }\n#mevein-upgrade-planner h3 {\n  margin: 12px 0 6px;\n  color: var(--mgt-gold);\n  font: 600 11.5px system-ui, sans-serif;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n}\n#mevein-upgrade-planner .mup-step {\n  margin-bottom: 7px;\n  padding: 7px 8px;\n  border: 1px solid #b49a5630;\n  border-radius: 4px;\n  background: #0b17123a;\n}\n#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }\n#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }\n#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }\n#mevein-upgrade-planner .mup-coin {\n  display: inline-block;\n  width: 13px;\n  height: 13px;\n  margin-right: 5px;\n  vertical-align: -2px;\n  border-radius: 50%;\n  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);\n  box-shadow: inset 0 0 0 1px #8a5a08;\n}\n#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }\n#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }\n#mevein-upgrade-planner .mup-tile {\n  box-sizing: border-box;\n  width: 84px;\n  padding: 6px 4px 5px;\n  border: 1px solid #b49a5640;\n  border-radius: 4px;\n  background: #0c1712;\n  text-align: center;\n}\n#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }\n#mevein-upgrade-planner .mup-ci {\n  width: 34px;\n  height: 34px;\n  margin: 0 auto;\n  display: grid;\n  place-items: center;\n  border: 1px solid #b49a5655;\n  border-radius: 3px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }\n#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }\n#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }\n#mevein-upgrade-planner .mup-n input {\n  min-width: 1.4em;\n  max-width: 4em;\n  field-sizing: content;\n  padding: 0 2px;\n  border-color: transparent;\n  background: transparent;\n  font-weight: 700;\n  text-align: right;\n  -moz-appearance: textfield;\n}\n#mevein-upgrade-planner .mup-n input:hover,\n#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }\n#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }\n#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }\n#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n,\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }\n#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }\n#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }\n#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }\n#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }\n#mevein-upgrade-planner.mup-drop { border-color: var(--mgt-gold); box-shadow: inset 0 0 0 2px #111b16, 0 0 0 2px #e2c88a88, 0 5px 14px #0008; }\n#mevein-upgrade-planner .mup-notice { color: #ffcf9e; }\n");
+GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n\n#mevein-toolkit .mtk-tools {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px 4px;\n}\n\n#mevein-toolkit .mtk-tool {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 10px;\n  align-items: start;\n  cursor: pointer;\n}\n\n#mevein-toolkit .mtk-tool input {\n  margin-top: 3px;\n  accent-color: var(--mgt-gold);\n}\n\n#mevein-toolkit .mtk-tool span {\n  display: grid;\n  gap: 2px;\n}\n\n#mevein-toolkit .mtk-tool small,\n#mevein-toolkit .mtk-hint {\n  color: var(--mgt-muted);\n}\n\n#mevein-toolkit .mtk-hint {\n  margin: 8px 12px 12px;\n  font-size: 12px;\n}\n\n#mevein-toolkit kbd {\n  padding: 0 5px;\n  border: 1px solid var(--mgt-muted);\n  border-radius: 3px;\n  font: inherit;\n}\n\n#mevein-upgrade-planner { --mup-short: #ff7a6b; }\n#mevein-upgrade-planner #mup-details {\n  padding: 10px 12px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }\n#mevein-upgrade-planner .mup-icon {\n  position: relative;\n  flex: none;\n  width: 46px;\n  height: 46px;\n  display: grid;\n  place-items: center;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }\n#mevein-upgrade-planner [data-role=\"plus\"] {\n  position: absolute;\n  top: 0;\n  right: 2px;\n  color: #fff;\n  font: bold 11px system-ui, sans-serif;\n  text-shadow: 0 0 2px #000;\n}\n#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }\n#mevein-upgrade-planner input,\n#mevein-upgrade-planner select {\n  box-sizing: border-box;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  padding: 2px 6px;\n  color: #eee7d4;\n  background: #0c1813;\n  font: inherit;\n}\n#mevein-upgrade-planner [data-role=\"item\"] { width: 100%; font: 16px/1.3 Georgia, serif; }\n#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }\n#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }\n#mevein-upgrade-planner h3 {\n  margin: 12px 0 6px;\n  color: var(--mgt-gold);\n  font: 600 11.5px system-ui, sans-serif;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n}\n#mevein-upgrade-planner .mup-step {\n  margin-bottom: 7px;\n  padding: 7px 8px;\n  border: 1px solid #b49a5630;\n  border-radius: 4px;\n  background: #0b17123a;\n}\n#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }\n#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }\n#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }\n#mevein-upgrade-planner .mup-coin {\n  display: inline-block;\n  width: 13px;\n  height: 13px;\n  margin-right: 5px;\n  vertical-align: -2px;\n  border-radius: 50%;\n  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);\n  box-shadow: inset 0 0 0 1px #8a5a08;\n}\n#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }\n#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }\n#mevein-upgrade-planner .mup-tile {\n  box-sizing: border-box;\n  width: 84px;\n  padding: 6px 4px 5px;\n  border: 1px solid #b49a5640;\n  border-radius: 4px;\n  background: #0c1712;\n  text-align: center;\n}\n#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }\n#mevein-upgrade-planner .mup-ci {\n  width: 34px;\n  height: 34px;\n  margin: 0 auto;\n  display: grid;\n  place-items: center;\n  border: 1px solid #b49a5655;\n  border-radius: 3px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }\n#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }\n#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }\n#mevein-upgrade-planner .mup-n input {\n  min-width: 1.4em;\n  max-width: 4em;\n  field-sizing: content;\n  padding: 0 2px;\n  border-color: transparent;\n  background: transparent;\n  font-weight: 700;\n  text-align: right;\n  -moz-appearance: textfield;\n}\n#mevein-upgrade-planner .mup-n input:hover,\n#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }\n#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }\n#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }\n#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n,\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }\n#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }\n#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }\n#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }\n#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }\n#mevein-upgrade-planner.mup-drop { border-color: var(--mgt-gold); box-shadow: inset 0 0 0 2px #111b16, 0 0 0 2px #e2c88a88, 0 5px 14px #0008; }\n#mevein-upgrade-planner .mup-notice { color: #ffcf9e; }\n");
 /* A panel's desktop geometry is independent of what the panel shows. */
 function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, align = 'center' }) {
   const header = panel.querySelector('header');
@@ -124,6 +124,95 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
   };
 }
 
+/* The toolkit's settings: which tools are on, in a panel opened with "]". */
+const meveinToolkit = (() => {
+  const storageKey = 'mevein-toolkit.settings.v1';
+  const tools = [];
+  let enabled = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved && typeof saved.enabled === 'object') enabled = saved.enabled;
+  } catch {
+    // Every tool stays on when local storage is unavailable.
+  }
+
+  const panel = document.createElement('aside');
+  panel.id = 'mevein-toolkit';
+  panel.className = 'mgt-panel';
+  panel.hidden = true;
+  panel.setAttribute('aria-label', 'Mevein Toolkit settings');
+  panel.innerHTML = `
+    <header tabindex="0" aria-label="Move Toolkit settings with arrow keys" title="Drag to move">
+      <strong>Mevein Toolkit</strong>
+      <button type="button" data-role="close">Close</button>
+    </header>
+    <div class="mtk-tools"></div>
+    <p class="mtk-hint">Press <kbd>]</kbd> to open or close this panel.</p>
+    <button class="mgt-resize" type="button" aria-label="Resize Toolkit settings with arrow keys" title="Drag to resize"></button>
+  `;
+  const list = panel.querySelector('.mtk-tools');
+  let layout = null;
+
+  function isOn(id) {
+    return enabled[id] !== false;
+  }
+
+  function toggle(open = panel.hidden) {
+    if (!layout) {
+      document.body.append(panel);
+      layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.settings-layout.v1', width: 300 });
+    }
+    panel.hidden = !open;
+    if (open) {
+      layout.fit();
+      list.querySelector('input')?.focus();
+    }
+  }
+
+  // Each tool adds one switch and hears when it is flipped.
+  function register({ id, name, description, onChange }) {
+    tools.push(id);
+    const row = document.createElement('label');
+    row.className = 'mtk-tool';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = isOn(id);
+    const text = document.createElement('span');
+    const title = document.createElement('b');
+    title.textContent = name;
+    const about = document.createElement('small');
+    about.textContent = description;
+    text.append(title, about);
+    row.append(box, text);
+    box.addEventListener('change', () => {
+      enabled[id] = box.checked;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ enabled }));
+      } catch {
+        // The choice holds for this page.
+      }
+      onChange(box.checked);
+    });
+    list.append(row);
+    return () => isOn(id);
+  }
+
+  panel.querySelector('[data-role="close"]').addEventListener('click', () => toggle(false));
+  document.addEventListener('keydown', event => {
+    if (event.key !== ']' || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+    const target = event.target;
+    // "]" typed into chat or any other field is text, not the shortcut.
+    if (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) {
+      if (!(target.type === 'checkbox' && panel.contains(target))) return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    toggle();
+  }, true);
+
+  return { register, isOn, toggle };
+})();
+
 (() => {
   'use strict';
 
@@ -166,6 +255,16 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
   const details = panel.querySelector('#mgt-details');
   document.body.append(panel);
   const layout = createMeveinTrackerLayout(panel, { key: 'mevein-gold-tracker.layout.v1' });
+  const isOn = meveinToolkit.register({
+    id: 'gold',
+    name: 'Gold Tracker',
+    description: 'Net gold and gold per hour for a farming session.',
+    onChange: on => {
+      // A session can't count gold while the tracker is off, so it pauses.
+      if (!on && session?.status === 'running') stop('paused', Date.now());
+      render();
+    }
+  });
 
   let session = load();
   let minimized = false;
@@ -260,8 +359,8 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
     const rate = ms >= 1000 ? signed.format(Math.round(session.delta * 3600000 / ms)) : '—';
     const differentCharacter = !!reading && !!session && reading.character !== session.character;
     const wasHidden = panel.hidden;
-    panel.hidden = !reading;
-    if (wasHidden && reading) layout.fit();
+    panel.hidden = !reading || !isOn();
+    if (wasHidden && !panel.hidden) layout.fit();
     details.hidden = minimized;
     ui.toggle.textContent = minimized ? 'Expand' : 'Minimize';
     ui.toggle.setAttribute('aria-expanded', String(!minimized));
@@ -392,8 +491,9 @@ function meveinUpgradePlan(data, id, from, to, smith) {
 
   const data = MEVEIN_UPGRADE_DATA;
   const { maxPlus } = data.rules;
-  const storageKey = 'mevein-toolkit.upgrade.v1';
+  const storageKey = 'mevein-toolkit.upgrade.v2';
   const format = new Intl.NumberFormat();
+  const nameElement = document.getElementById('name');
   const itemIds = Object.keys(data.items).sort((a, b) => data.items[a].name.localeCompare(data.items[b].name));
   const materialByName = new Map(Object.entries(data.materials).map(([id, name]) => [name.toLowerCase(), id]));
   const failureText = step => step.failure === 'breaks' ? `If it fails: drops to +${step.from - 1} or breaks.`
@@ -417,8 +517,6 @@ function meveinUpgradePlan(data, id, from, to, smith) {
           <datalist id="mup-items"></datalist>
           <div class="mup-levels">
             <select data-role="from" aria-label="Current upgrade level"></select>
-            <span>to</span>
-            <select data-role="to" aria-label="Target upgrade level"></select>
             <select data-role="smith" aria-label="Blacksmith">
               <option value="town">Town smith</option>
               <option value="guild">Guild smith</option>
@@ -440,25 +538,36 @@ function meveinUpgradePlan(data, id, from, to, smith) {
   for (let plus = 0; plus < maxPlus; plus++) ui.from.append(new Option(`+${plus}`, plus));
   document.body.append(panel);
   const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.upgrade-layout.v1', width: 420, align: 'right' });
+  const isOn = meveinToolkit.register({
+    id: 'upgrade',
+    name: 'Upgrade Planner',
+    description: 'Gold and materials for the next upgrade and up to +9.',
+    onChange: () => render()
+  });
 
   let state = load();
   let minimized = false;
-  let levelsFor = null;
   let notice = '';
 
   function load() {
-    const fallback = { item: '', from: 0, to: 1, smith: 'town', have: {} };
+    const fallback = { item: '', from: 0, smith: 'town', characters: {} };
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
       if (!saved || typeof saved !== 'object') return fallback;
-      const from = Number.isInteger(saved.from) ? Math.max(0, Math.min(maxPlus - 1, saved.from)) : 0;
+      const characters = {};
+      for (const [character, counts] of Object.entries(saved.characters ?? {})) {
+        characters[character] = {
+          have: Object.fromEntries(Object.entries(counts?.have ?? {})
+            .filter(([id, count]) => Object.hasOwn(data.materials, id) && Number.isSafeInteger(count) && count >= 0)),
+          bag: Object.fromEntries(Object.entries(counts?.bag ?? {})
+            .filter(([, [id, count] = []]) => Object.hasOwn(data.materials, id) && Number.isSafeInteger(count) && count > 0))
+        };
+      }
       return {
         item: Object.hasOwn(data.items, saved.item) ? saved.item : '',
-        from,
-        to: Number.isInteger(saved.to) ? Math.max(from + 1, Math.min(maxPlus, saved.to)) : from + 1,
+        from: Number.isInteger(saved.from) ? Math.max(0, Math.min(maxPlus - 1, saved.from)) : 0,
         smith: Object.hasOwn(data.rules.smiths, saved.smith) ? saved.smith : 'town',
-        have: Object.fromEntries(Object.entries(saved.have ?? {})
-          .filter(([id, count]) => Object.hasOwn(data.materials, id) && Number.isSafeInteger(count) && count >= 0))
+        characters
       };
     } catch {
       return fallback;
@@ -479,6 +588,13 @@ function meveinUpgradePlan(data, id, from, to, smith) {
     if (!/^\d[\d,.   '’]*$/.test(label)) return null;
     const value = Number(label.replace(/[^\d]/g, ''));
     return Number.isSafeInteger(value) ? value : null;
+  }
+
+  // Each character carries its own materials.
+  function counts() {
+    const character = (nameElement?.getAttribute('title') || nameElement?.textContent || '').trim();
+    state.characters[character] ??= { have: {}, bag: {} };
+    return state.characters[character];
   }
 
   // Icons come from Mevein's own wiki page, drawn by the game's renderer, so no game art ships with this tool.
@@ -547,39 +663,37 @@ function meveinUpgradePlan(data, id, from, to, smith) {
     return line;
   }
 
-  function stepTile({ id, count }) {
-    const tile = element('div', 'mup-tile mup-small');
-    tile.title = `${count} × ${data.materials[id]}`;
-    tile.append(icon(id), element('div', 'mup-n', format.format(count)), element('div', 'mup-name', data.materials[id]));
-    return tile;
-  }
-
-  function haveTile({ id, count }) {
-    const have = state.have[id] ?? 0;
-    const tile = element('div', have < count ? 'mup-tile mup-short' : 'mup-tile');
+  function tile({ id, count }, editable) {
+    const have = counts().have[id] ?? 0;
+    const node = element('div', have < count ? 'mup-tile mup-short' : 'mup-tile');
     const amount = element('div', 'mup-n');
-    const input = element('input');
-    input.type = 'number';
-    input.min = '0';
-    input.value = String(have);
-    input.setAttribute('aria-label', `${data.materials[id]} you have`);
-    input.title = 'How many you have. Opening the blacksmith fills this in.';
-    input.addEventListener('change', () => {
-      const value = Math.floor(Number(input.value));
-      if (Number.isSafeInteger(value) && value >= 0) state.have[id] = value;
-      save();
-      render(true);
-    });
-    amount.append(input, ` / ${format.format(count)}`);
-    tile.append(icon(id), amount, element('div', 'mup-name', data.materials[id]));
-    return tile;
+    if (editable) {
+      const input = element('input');
+      input.type = 'number';
+      input.min = '0';
+      input.value = String(have);
+      input.setAttribute('aria-label', `${data.materials[id]} you have`);
+      input.title = 'How many you have. Opening your bag or the blacksmith fills this in.';
+      input.addEventListener('change', () => {
+        const value = Math.floor(Number(input.value));
+        if (Number.isSafeInteger(value) && value >= 0) counts().have[id] = value;
+        save();
+        render(true);
+      });
+      amount.append(input);
+    } else {
+      amount.append(format.format(have));
+    }
+    amount.append(` / ${format.format(count)}`);
+    node.append(icon(id), amount, element('div', 'mup-name', data.materials[id]));
+    return node;
   }
 
   function missingText(step, have) {
     const missing = [];
     if (have !== null && have < step.gold) missing.push(`${format.format(step.gold - have)} more gold`);
     for (const { id, count } of step.materials) {
-      const short = count - (state.have[id] ?? 0);
+      const short = count - (counts().have[id] ?? 0);
       if (short > 0) missing.push(`${short} ${data.materials[id]}`);
     }
     return missing;
@@ -588,8 +702,9 @@ function meveinUpgradePlan(data, id, from, to, smith) {
   function render(edited = false) {
     const have = wallet();
     const wasHidden = panel.hidden;
-    panel.hidden = have === null;
+    panel.hidden = have === null || !isOn();
     if (wasHidden && !panel.hidden) layout.fit();
+    if (panel.hidden) return;
     details.hidden = minimized;
     ui.compact.hidden = !minimized;
     ui.toggle.textContent = minimized ? 'Expand' : 'Minimize';
@@ -597,13 +712,8 @@ function meveinUpgradePlan(data, id, from, to, smith) {
 
     const item = data.items[state.item];
     if (document.activeElement !== ui.item) ui.item.value = item?.name ?? '';
+    ui.item.style.color = item?.color ?? '';
     ui.from.value = String(state.from);
-    if (levelsFor !== state.from) ui.to.replaceChildren(...Array.from({ length: maxPlus - state.from }, (_, index) => {
-      const plus = state.from + 1 + index;
-      return new Option(`+${plus}`, plus);
-    }));
-    levelsFor = state.from;
-    ui.to.value = String(state.to);
     ui.smith.value = state.smith;
     ui.icon.hidden = !item || !icons.has(state.item);
     if (item && icons.has(state.item)) ui.icon.src = icons.get(state.item);
@@ -618,37 +728,31 @@ function meveinUpgradePlan(data, id, from, to, smith) {
     loadIcons();
     // Rebuilding the plan while a count is being typed would drop the typing.
     if (!edited && ui.plan.contains(document.activeElement)) return;
-    const plan = meveinUpgradePlan(data, state.item, state.from, state.to, state.smith);
-    const steps = plan.steps.map(step => {
-      const box = element('div', 'mup-step');
-      const head = goldLine(step.gold);
-      head.prepend(element('b', '', `+${step.from} → +${step.to}`));
-      const tiles = element('div', 'mup-tiles');
-      tiles.append(...step.materials.map(stepTile));
-      box.append(head, tiles, element('div', 'mup-fail', failureText(step)));
-      return box;
-    });
-    const totalTiles = element('div', 'mup-tiles');
-    totalTiles.append(...plan.materials.map(haveTile));
+    const plan = meveinUpgradePlan(data, state.item, state.from, maxPlus, state.smith);
     const next = plan.steps[0];
+    const step = element('div', 'mup-step');
+    const head = goldLine(next.gold, have);
+    head.prepend(element('b', 'mup-step-name', `+${next.from} → +${next.to}`));
+    const stepTiles = element('div', 'mup-tiles');
+    stepTiles.append(...next.materials.map(material => tile(material, true)));
+    step.append(head, stepTiles, element('div', 'mup-fail', failureText(next)));
     const missing = missingText(next, have);
     const status = element('div', missing.length ? 'mup-status mup-short' : 'mup-status mup-ready',
-      missing.length ? `Next attempt (+${next.from} → +${next.to}): need ${missing.join(', ')}.`
-        : `Ready for +${next.from} → +${next.to}.`);
+      missing.length ? `Next attempt: need ${missing.join(', ')}.` : `Ready for +${next.from} → +${next.to}.`);
+    const totalTiles = element('div', 'mup-tiles');
+    totalTiles.append(...plan.materials.map(material => tile(material, false)));
     ui.plan.replaceChildren(
       ...notice ? [element('p', 'mup-note mup-notice', notice)] : [],
-      element('h3', '', 'Steps'), ...steps,
-      element('h3', '', `Total to +${state.to} (minimum, every attempt succeeds)`),
-      goldLine(plan.gold, have), totalTiles, status
+      element('h3', '', 'Next upgrade'), step, status,
+      element('h3', '', `Total to +${maxPlus} (minimum, every attempt succeeds)`),
+      goldLine(plan.gold, have), totalTiles
     );
-    ui.item.style.color = item.color;
-    ui.compact.textContent = `${item.name} +${state.from} → +${state.to} · ${missing.length ? `need ${missing[0]}` : 'Ready'}`;
+    ui.compact.textContent = `${item.name} +${next.from} → +${next.to} · ${missing.length ? `need ${missing[0]}` : 'Ready'}`;
   }
 
   function choose(changes) {
     notice = '';
     state = { ...state, ...changes };
-    state.to = Math.max(state.from + 1, Math.min(maxPlus, state.to));
     save();
     render();
   }
@@ -659,8 +763,7 @@ function meveinUpgradePlan(data, id, from, to, smith) {
     if (id) choose({ item: id });
     else render();
   });
-  ui.from.addEventListener('change', () => choose({ from: Number(ui.from.value), to: Number(ui.from.value) + 1 }));
-  ui.to.addEventListener('change', () => choose({ to: Number(ui.to.value) }));
+  ui.from.addEventListener('change', () => choose({ from: Number(ui.from.value) }));
   ui.smith.addEventListener('change', () => choose({ smith: ui.smith.value }));
   ui.toggle.addEventListener('click', () => {
     minimized = !minimized;
@@ -668,15 +771,16 @@ function meveinUpgradePlan(data, id, from, to, smith) {
     layout.setMinimized(minimized);
   });
 
-  // The blacksmith window shows "have / need" for each material of the item on its anvil: remember those counts.
+  // The blacksmith window shows "have / need" for the materials of the item on its anvil, counted over the whole bag.
   const smithStats = document.getElementById('smith-stats');
   function readSmith() {
+    if (!isOn()) return;
     let changed = false;
-    for (const tile of smithStats.querySelectorAll('.ctile')) {
-      const id = materialByName.get(tile.querySelector('.cname')?.textContent.trim().toLowerCase() ?? '');
-      const count = Number((tile.querySelector('.cnum')?.textContent.split('/')[0] ?? '').replace(/[^\d]/g, ''));
-      if (id && Number.isSafeInteger(count) && state.have[id] !== count) {
-        state.have[id] = count;
+    for (const node of smithStats.querySelectorAll('.ctile')) {
+      const id = materialByName.get(node.querySelector('.cname')?.textContent.trim().toLowerCase() ?? '');
+      const count = Number((node.querySelector('.cnum')?.textContent.split('/')[0] ?? '').replace(/[^\d]/g, ''));
+      if (id && Number.isSafeInteger(count) && counts().have[id] !== count) {
+        counts().have[id] = count;
         changed = true;
       }
     }
@@ -687,17 +791,66 @@ function meveinUpgradePlan(data, id, from, to, smith) {
   }
   if (smithStats) {
     new MutationObserver(readSmith).observe(smithStats, { childList: true, subtree: true, characterData: true });
+    readSmith();
   }
 
-  new MutationObserver(() => render()).observe(gold, { childList: true, characterData: true, subtree: true });
-  new MutationObserver(() => render()).observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
-  if (smithStats) readSmith();
+  // The game's bag squares don't name their items; its tooltip does. While the bag is open, each square is
+  // hovered for an instant to read the tooltip's name. Only the bag page on screen can be read, so counts
+  // from other pages are kept from when they were last open.
+  const tip = document.getElementById('tip');
+  const inventory = document.getElementById('inv');
+  let scanQueued = false;
+  let bagObserver = null;
+  function readBag() {
+    scanQueued = false;
+    if (!isOn() || !inventory.getClientRects().length) return;
+    const squares = [...inventory.querySelectorAll('.islot')].filter(square => /^\d+$/.test(square.dataset.ref ?? ''));
+    if (!squares.length) return;
+    const hovered = inventory.querySelector('.islot:hover');
+    const tipShown = getComputedStyle(tip).display !== 'none';
+    const { bag, have } = counts();
+    for (const square of squares) {
+      delete bag[square.dataset.ref];
+      if (!square.classList.contains('has')) continue;
+      square.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      const name = tip.querySelector('.title')?.textContent.trim().replace(/\s+×\d+$/, '').toLowerCase() ?? '';
+      const id = materialByName.get(name);
+      const count = Number(square.querySelector('.count')?.textContent.replace(/[^\d]/g, '') || 1);
+      if (id && Number.isSafeInteger(count)) bag[square.dataset.ref] = [id, count];
+    }
+    // Leave the tooltip as the player had it.
+    if (hovered && tipShown) hovered.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    else inventory.dispatchEvent(new MouseEvent('mouseleave'));
+    // Anything the hovering itself changed in the bag is not a new bag.
+    bagObserver?.takeRecords();
+    const totals = {};
+    for (const [id, count] of Object.values(bag)) totals[id] = (totals[id] ?? 0) + count;
+    let changed = false;
+    for (const id of Object.keys(data.materials)) {
+      if ((have[id] ?? 0) !== (totals[id] ?? 0)) {
+        have[id] = totals[id] ?? 0;
+        changed = true;
+      }
+    }
+    if (changed) {
+      save();
+      render();
+    }
+  }
+  if (inventory && tip) {
+    bagObserver = new MutationObserver(() => {
+      if (scanQueued) return;
+      scanQueued = true;
+      setTimeout(readBag, 150);
+    });
+    bagObserver.observe(inventory, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    readBag();
+  }
 
-  // Gear dragged from the bag onto the panel is picked with its level. The game's squares don't name their
-  // item, but its tooltip (#tip) shows the name, such as "Crimson Warhelm +7", while the item is hovered.
+  // Gear dragged from the bag onto the panel is picked with its level, read from the game's tooltip
+  // (such as "Crimson Warhelm +7") while the item is hovered.
   let dragged = null;
   function hoveredItem() {
-    const tip = document.getElementById('tip');
     if (!tip || getComputedStyle(tip).display === 'none' || tip.hidden) return null;
     return tip.querySelector('.title')?.textContent.trim() || null;
   }
@@ -710,13 +863,13 @@ function meveinUpgradePlan(data, id, from, to, smith) {
     } else if (level >= maxPlus) {
       notice = `${name} is already +${maxPlus}.`;
     } else {
-      choose({ item: id, from: level, to: level + 1 });
+      choose({ item: id, from: level });
       return;
     }
     render(true);
   }
   document.addEventListener('pointerdown', event => {
-    dragged = event.button === 0 && event.target.closest?.('.islot') ? { title: hoveredItem(), moved: false } : null;
+    dragged = isOn() && event.button === 0 && event.target.closest?.('.islot') ? { title: hoveredItem(), moved: false } : null;
   }, true);
   document.addEventListener('pointermove', event => {
     if (!dragged) return;
@@ -736,6 +889,10 @@ function meveinUpgradePlan(data, id, from, to, smith) {
       render(true);
     }
   }, true);
+
+  new MutationObserver(() => render()).observe(gold, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(() => render()).observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
+  if (nameElement) new MutationObserver(() => render()).observe(nameElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
   render();
   layout.fit();
 })();

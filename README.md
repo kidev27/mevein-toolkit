@@ -1,9 +1,9 @@
 # Mevein Gold Tracker
 
-A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds two panels:
+A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds two panels. Press <kbd>]</kbd> in the game to open **Mevein Toolkit**, where you can turn each panel on or off.
 
 - **Gold Tracker** measures live gold per hour. It follows your wallet while you play, so Inventory and Character can both stay closed.
-- **Upgrade Planner** shows the gold and materials each upgrade step takes, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
+- **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
 
 ## Install
 
@@ -42,16 +42,16 @@ For a farming-only total, compare **Character → Statistics → More → Gold f
 ## Plan an upgrade
 
 1. In **Upgrade Planner**, type an item name and pick it from the list. Or open your bag, hover a piece of gear until its tooltip shows, and drag it onto the planner. That picks the item and its current level. The item stays in your bag.
-2. Choose the item's current upgrade level, the target level, and the blacksmith you use: a town smith, a Guild Blacksmith (less gold), or the Demon Spire's smith (half the materials, more gold).
-3. Each step lists its gold and materials and what a failure does. **Total** adds up every step.
+2. Choose the item's current upgrade level and the blacksmith you use: a town smith, a Guild Blacksmith (less gold), or the Demon Spire's smith (half the materials, more gold).
+3. **Next upgrade** lists the gold and materials for the next attempt and what a failure does. **Total to +9** adds up every step from the current level.
 
-Your gold comes from the wallet on screen. Material counts are filled in each time you open a blacksmith window, which shows how many of each material you carry. To change a count, click its number and type. Anything you don't have enough of is shown in red, and the bar at the bottom says whether you can make the next attempt.
+Your gold comes from the wallet on screen. Material counts are read from your bag each time you open it, and from the blacksmith window. The bag shows one page at a time, so open each page that holds materials once. To change a count, click its number and type. Anything you don't have enough of is shown in red, and the bar at the bottom says whether you can make the next attempt.
 
 Mevein doesn't tell players the success chances, so the totals are the minimum: what the upgrade costs if every attempt succeeds. Materials are used up whether an attempt succeeds or fails. [Planner data and limits](docs/upgrade.md)
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. It reads the HUD and the blacksmith window. It keeps the gold session in the tab’s browser storage and the upgrade plan in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. It reads the HUD, your bag, and the blacksmith window. It keeps the gold session in the tab’s browser storage, and the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
 
 ## Development
 
@@ -61,6 +61,8 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 |---|---|
 | [manifest.json](manifest.json) | Extension metadata and page scope. |
 | [layout.js](layout.js) | Moves and resizes the desktop panel and remembers its placement. |
+| [toolkit.js](toolkit.js) | The settings panel opened with <kbd>]</kbd>, where each tool is turned on or off. |
+| [toolkit.css](toolkit.css) | Styles the settings panel. |
 | [tracker.js](tracker.js) | Reads the HUD and manages session state and controls. |
 | [tracker.css](tracker.css) | Styles the panels. |
 | [upgrade-data.js](upgrade-data.js) | Upgrade costs and the gear list, generated from the game client. |

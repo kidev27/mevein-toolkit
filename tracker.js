@@ -40,6 +40,16 @@
   const details = panel.querySelector('#mgt-details');
   document.body.append(panel);
   const layout = createMeveinTrackerLayout(panel, { key: 'mevein-gold-tracker.layout.v1' });
+  const isOn = meveinToolkit.register({
+    id: 'gold',
+    name: 'Gold Tracker',
+    description: 'Net gold and gold per hour for a farming session.',
+    onChange: on => {
+      // A session can't count gold while the tracker is off, so it pauses.
+      if (!on && session?.status === 'running') stop('paused', Date.now());
+      render();
+    }
+  });
 
   let session = load();
   let minimized = false;
@@ -134,8 +144,8 @@
     const rate = ms >= 1000 ? signed.format(Math.round(session.delta * 3600000 / ms)) : '—';
     const differentCharacter = !!reading && !!session && reading.character !== session.character;
     const wasHidden = panel.hidden;
-    panel.hidden = !reading;
-    if (wasHidden && reading) layout.fit();
+    panel.hidden = !reading || !isOn();
+    if (wasHidden && !panel.hidden) layout.fit();
     details.hidden = minimized;
     ui.toggle.textContent = minimized ? 'Expand' : 'Minimize';
     ui.toggle.setAttribute('aria-expanded', String(!minimized));
