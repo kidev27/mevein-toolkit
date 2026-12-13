@@ -237,7 +237,7 @@
 
     if (!item) {
       ui.plan.replaceChildren(element('p', 'mup-note',
-        notice || 'Choose an item, or drag gear from your bag onto this panel, to see what each upgrade takes.'));
+        notice || 'Choose an item, or click gear in your bag, to see what each upgrade takes.'));
       ui.compact.textContent = 'Choose an item';
       return;
     }
@@ -371,9 +371,8 @@
     readBag();
   }
 
-  // Gear dragged from the bag onto the panel is picked with its level, read from the game's tooltip
-  // (such as "Crimson Warhelm +7") while the item is hovered.
-  let dragged = null;
+  // Clicking gear in the bag or worn gear picks it with its level, read from the game's tooltip
+  // (such as "Crimson Warhelm +7") while the item is hovered. Clicking never stops the game's own click.
   function hoveredItem() {
     if (!tip || getComputedStyle(tip).display === 'none' || tip.hidden) return null;
     return tip.querySelector('.title')?.textContent.trim() || null;
@@ -382,36 +381,33 @@
     const [, name, plus] = title.replace(/\s+×\d+$/, '').match(/^(.*?)(?:\s+\+(\d+))?$/);
     const id = itemIds.find(itemId => data.items[itemId].name.toLowerCase() === name.toLowerCase());
     const level = Number(plus ?? 0);
-    if (!id) {
-      notice = `${name} isn't upgradeable gear.`;
-    } else if (level >= maxPlus) {
+    // Materials, potions and other items are clicked for other reasons, so they're ignored quietly.
+    if (!id) return;
+    if (level >= maxPlus) {
       notice = `${name} is already +${maxPlus}.`;
-    } else {
-      choose({ item: id, from: level });
+      render(true);
       return;
     }
-    render(true);
+    choose({ item: id, from: level });
   }
+  const shown = id => {
+    const node = document.getElementById(id);
+    return !!node && node.style.display !== 'none' && !!node.getClientRects().length;
+  };
+  let pressed = null;
   document.addEventListener('pointerdown', event => {
-    dragged = isOn() && event.button === 0 && event.target.closest?.('.islot') ? { title: hoveredItem(), moved: false } : null;
+    pressed = { x: event.clientX, y: event.clientY };
   }, true);
-  document.addEventListener('pointermove', event => {
-    if (!dragged) return;
-    // The game shows a drag ghost once the press moves far enough to count as a drag.
-    dragged.moved ||= !!document.querySelector('.drag-ghost');
-    panel.classList.toggle('mup-drop', dragged.moved && panel.contains(event.target));
-  }, true);
-  document.addEventListener('pointerup', event => {
-    const drop = dragged;
-    dragged = null;
-    panel.classList.remove('mup-drop');
-    // The game ignores a drop that isn't on one of its own slots or the world, so the item stays where it was.
-    if (!drop?.moved || !panel.contains(event.target)) return;
-    if (drop.title) pick(drop.title);
-    else {
-      notice = 'Hover the item until its tooltip shows, then drag it here.';
-      render(true);
-    }
+  document.addEventListener('click', event => {
+    const square = event.target.closest?.('#inv .islot');
+    if (!square || event.button !== 0 || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (!isOn() || panel.hidden || minimized) return;
+    // A press that moved was a drag, not a click.
+    if (pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 4) return;
+    // With a shop, vault, trade or guild chest open, a click sells or moves the item; leave that to the game.
+    if (['trade', 'vault', 'ptrade', 'hallwin'].some(shown)) return;
+    const title = hoveredItem();
+    if (title) pick(title);
   }, true);
 
   new MutationObserver(() => render()).observe(gold, { childList: true, characterData: true, subtree: true });

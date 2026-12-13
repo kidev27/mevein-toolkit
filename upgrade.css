@@ -116,5 +116,4 @@
 #mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }
 #mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }
 #mevein-upgrade-planner .mup-note { margin: 10px 0 0; }
-#mevein-upgrade-planner.mup-drop { border-color: var(--mgt-gold); box-shadow: inset 0 0 0 2px #111b16, 0 0 0 2px #e2c88a88, 0 5px 14px #0008; }
 #mevein-upgrade-planner .mup-notice { color: #ffcf9e; }

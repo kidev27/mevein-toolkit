@@ -4,7 +4,7 @@
 
 - Added the Upgrade Planner panel: pick an item, its upgrade level and the blacksmith, and see the next upgrade's gold and materials, the total to +9, what you have, and what is missing.
 - The planner reads gold from the HUD and material counts from your bag and the blacksmith window, and shows the game's own item icons.
-- Drag gear from your bag onto the planner to pick that item and its level.
+- Click gear in your bag or worn gear to pick that item and its level in the planner.
 - Gave each panel its own saved position.
 - Added the Mevein Toolkit settings panel, opened with `]`, to turn each tool on or off.
 
