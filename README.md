@@ -87,4 +87,4 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 
 After editing the extension, run `node scripts/build-userscript.cjs` to regenerate the Tampermonkey file. Run the same command with `--check` to check that the generated file matches its sources.
 
-Run `node --test` to check the upgrade costs and the gear export against values seen in the game (Node.js 22 or newer). To refresh the upgrade data after a game update, save the game's `main.js` and run `node scripts/import-upgrade-data.cjs path/to/main.js`. The script only accepts the reviewed client build, so a new build means reviewing its upgrade code and updating the build pinned in the script first.
+Run `node --test` to check the upgrade costs and the gear export against values seen in the game (Node.js 22 or newer). To refresh the upgrade data after a game update, save the game's `main.js` and run `node scripts/import-upgrade-data.cjs path/to/main.js`. The script only accepts the reviewed client build, so a new build means reviewing its upgrade code and updating the build pinned in the script first. To publish a new version, follow [docs/releasing.md](docs/releasing.md).
