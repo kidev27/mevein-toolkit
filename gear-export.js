@@ -2,7 +2,7 @@
   'use strict';
 
   const data = MEVEIN_GEAR_DATA;
-  const names = { weapon: 'Weapon', helmet: 'Helmet', armor: 'Armor', boots: 'Boots', ring: 'Ring', necklace: 'Necklace', cape: 'Cape' };
+  const names = { weapon: 'Weapon', helmet: 'Helmet', armor: 'Armor', boots: 'Boots', ring: 'Ring', necklace: 'Necklace', cape: 'Cape', mount: 'Mount', pet: 'Pet' };
   const icons = {
     copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>',
     done: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
@@ -11,7 +11,7 @@
   const button = document.createElement('button');
   button.type = 'button';
   button.id = 'mevein-gear-export';
-  button.title = 'Copy equipped gear for MeveinX';
+  button.title = 'Copy equipped gear, mount and pet for MeveinX';
   // Screen readers announce "Copied" when the label changes.
   button.setAttribute('aria-live', 'polite');
   const note = document.createElement('div');

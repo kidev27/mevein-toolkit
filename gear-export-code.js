@@ -12,6 +12,7 @@ function meveinGearNumber(text, percent) {
  */
 function meveinGearCode(data, slot, lines) {
   const text = lines.map(line => line.replace(/ /g, ' ').trim());
+  if (slot === 'mount' || slot === 'pet') return meveinCompanionCode(data, slot, text);
   const upgradeLine = text.map(line => line.match(/^Upgrade level\s+\+(\d+)\s*\/\s*\+\d+(?:\s+Bonuses\s+(\d+)\s*\/\s*\d+)?/)).find(Boolean);
   const name = (text[0] ?? '').replace(/\s+\+\d+$/, '');
   const item = data.items[name.toLowerCase()];
@@ -29,15 +30,9 @@ function meveinGearCode(data, slot, lines) {
 
   const parts = ['mv1', item[0], `q${quality[1]}`, `u${upgrade}`];
   if (corruption) parts.push(`c${corruption}`);
-  const bonusLines = text.filter(line => /^[✦✸]/.test(line));
-  for (const line of bonusLines) {
-    const bonus = line.match(/^[✦✸]\s+(.+?)\s+\+([\d,.]+)(%?)\s+(\d+(?:\.\d+)?)%(?:\s+\(off\))?$/);
-    const stat = bonus && data.stats[bonus[1].toLowerCase()];
-    if (!stat || !!stat[1] !== !!bonus[3]) throw new Error(`Couldn't read the bonus "${line}" on your ${name}.`);
-    parts.push(`b${stat[0]}@${bonus[4]}=${meveinGearNumber(bonus[2], stat[1])}`);
-  }
+  const bonusLines = meveinBonusParts(data, name, text, parts);
   // The tooltip states how many bonuses and jewels the item holds, so a line that was missed shows up.
-  if (upgradeLine[2] !== undefined && Number(upgradeLine[2]) !== bonusLines.length) {
+  if (upgradeLine[2] !== undefined && Number(upgradeLine[2]) !== bonusLines) {
     throw new Error(`Couldn't read every bonus on your ${name}.`);
   }
   const jewelLines = text.filter(line => line.startsWith('◆'));
@@ -54,8 +49,50 @@ function meveinGearCode(data, slot, lines) {
   return { name, code: parts.join(':') };
 }
 
-/** The text that is copied: version 1 of the mevein-loadout format, gear in a fixed slot order. */
+// Bonus lines start with a star: ✦ on gear, ✸ for ancient bonuses, and other star dingbats on mounts and pets.
+const meveinBonusMark = /^[\u2726\u2727\u2731-\u274B]/;
+
+/** Adds a `b<stat>@<roll>=<value>` part per bonus line to `parts`, and returns how many lines it read. */
+function meveinBonusParts(data, name, text, parts) {
+  const bonusLines = text.filter(line => meveinBonusMark.test(line));
+  for (const line of bonusLines) {
+    const bonus = line.match(/^\S\s+(.+?)\s+\+([\d,.]+)(%?)\s+(\d+(?:\.\d+)?)%(?:\s+\(off\))?$/);
+    const stat = bonus && data.stats[bonus[1].toLowerCase()];
+    if (!stat || !!stat[1] !== !!bonus[3]) throw new Error(`Couldn't read the bonus "${line}" on your ${name}.`);
+    parts.push(`b${stat[0]}@${bonus[4]}=${meveinGearNumber(bonus[2], stat[1])}`);
+  }
+  return bonusLines.length;
+}
+
+/**
+ * Reads a mount's or pet's tooltip. They have no quality or base stats, only bonus lines, and a pet can't be upgraded.
+ * A pet can carry a name its owner gave it; the item's own name is then on the second line.
+ */
+function meveinCompanionCode(data, slot, text) {
+  const what = slot === 'mount' ? 'mount' : 'pet';
+  const count = text.map(line => line.match(/^Bonuses\s+(\d+)\s*\/\s*\d+/)).find(Boolean);
+  const candidates = [text[1], text[0]].map(line => (line ?? '').replace(/\s+\+\d+$/, ''));
+  const name = candidates.find(candidate => data.items[candidate.toLowerCase()]?.[1] === slot);
+  if (!name) {
+    if (!count) throw new Error('The tooltip isn\'t in English. Switch the game to English to export.');
+    const known = candidates.find(candidate => data.items[candidate.toLowerCase()]);
+    throw new Error(known ? `${known} isn't a ${what}.` : `Your ${what} isn't in the toolkit's item list yet.`);
+  }
+  const parts = ['mv1', data.items[name.toLowerCase()][0]];
+  if (slot === 'mount') {
+    const level = text.map(line => line.match(/^Level\s+\+(\d+)\s*\/\s*\+\d+/)).find(Boolean);
+    if (!level) throw new Error(`Couldn't find the upgrade level of your ${name}.`);
+    const titlePlus = Number((text[0].match(/\s\+(\d+)$/) ?? [, 0])[1]);
+    if (titlePlus !== Number(level[1])) throw new Error(`Your ${name}'s tooltip shows two different upgrade levels.`);
+    parts.push(`u${level[1]}`);
+  }
+  const read = meveinBonusParts(data, name, text, parts);
+  if (!count || Number(count[1]) !== read) throw new Error(`Couldn't read every bonus on your ${name}.`);
+  return { name, code: parts.join(':') };
+}
+
+/** The text that is copied: version 2 of the mevein-loadout format, gear in a fixed slot order. */
 function meveinLoadout(data, equipment) {
   const order = equipment.slice().sort((a, b) => data.slots.indexOf(a.slot) - data.slots.indexOf(b.slot));
-  return JSON.stringify({ format: 'mevein-loadout', version: 1, equipment: order.map(({ slot, code }) => ({ slot, code })) });
+  return JSON.stringify({ format: 'mevein-loadout', version: 2, equipment: order.map(({ slot, code }) => ({ slot, code })) });
 }

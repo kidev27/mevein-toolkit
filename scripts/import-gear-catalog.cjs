@@ -10,14 +10,14 @@ if (!bot) throw new Error('Usage: node scripts/import-gear-catalog.cjs path/to/m
 const raw = fs.readFileSync(path.join(bot, 'data/catalog.json'));
 const catalog = JSON.parse(raw);
 const { rules } = catalog;
-const slots = ['weapon', 'helmet', 'armor', 'boots', 'ring', 'necklace', 'cape'];
+const slots = ['weapon', 'helmet', 'armor', 'boots', 'ring', 'necklace', 'cape', 'mount', 'pet'];
 
 const items = {};
 for (const item of catalog.items) {
-  // shortcut: only ordinary gear is exported; wedding wear, mounts, pets and tools wait for bot support.
-  if (item.kind !== 'equipment' || !slots.includes(item.slot)) continue;
+  // shortcut: wedding wear and tools aren't exported yet; add them when the bot's sheet needs them.
+  if (!['equipment', 'mount', 'pet'].includes(item.kind) || !slots.includes(item.slot)) continue;
   const name = item.name.toLowerCase();
-  if (items[name]) throw new Error(`Two gear items are named ${item.name}`);
+  if (items[name]) throw new Error(`Two items are named ${item.name}`);
   items[name] = [item.id, item.slot];
 }
 const stats = {};

@@ -13,9 +13,11 @@ const { meveinGearCode, meveinLoadout } = vm.runInNewContext('({ meveinGearCode,
 const data = vm.runInNewContext('MEVEIN_GEAR_DATA', context);
 const read = file => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', file), 'utf8'));
 const { _about, ...tooltips } = read('equipped-tooltips.json');
-const expected = read('loadout-v1.json');
-// The bot accepted and rendered each of these codes; they are the shared example payload.
+const companions = read('companion-tooltips.json');
+const expected = read('loadout-v2.json');
+// The shared example payload: the gear codes were accepted and rendered by the bot.
 const codes = Object.fromEntries(expected.equipment.map(({ slot, code }) => [slot, code]));
+const allTooltips = { ...tooltips, mount: companions.mount, pet: companions.pet };
 
 test('turns each live tooltip into the share code the bot accepted', () => {
   for (const [slot, lines] of Object.entries(tooltips)) {
@@ -23,8 +25,8 @@ test('turns each live tooltip into the share code the bot accepted', () => {
   }
 });
 
-test('builds the version 1 export in slot order, whatever order the slots were read in', () => {
-  const equipment = Object.entries(tooltips).map(([slot, lines]) => ({ slot, code: meveinGearCode(data, slot, lines).code }));
+test('builds the version 2 export in slot order, whatever order the slots were read in', () => {
+  const equipment = Object.entries(allTooltips).reverse().map(([slot, lines]) => ({ slot, code: meveinGearCode(data, slot, lines).code }));
   assert.deepEqual(JSON.parse(meveinLoadout(data, equipment)), expected);
 });
 
@@ -58,4 +60,30 @@ test('refuses tooltips it cannot read for sure', () => {
   assert.throws(() => meveinGearCode(data, 'helmet', helmet.map(line => line.replace('Min Damage', 'Mana Burn'))), /Couldn't read the bonus/);
   assert.throws(() => meveinGearCode(data, 'helmet', ['Casque de Crimson +5', 'Casque', 'Niveau +5']), /isn't in English/);
   assert.throws(() => meveinGearCode(data, 'helmet', ['Unknown Hat +1', 'Helmet', 'Upgrade level  +1 / +9']), /isn't in the toolkit's item list/);
+});
+
+test('reads mounts and pets: upgrade level, bonus lines, and a pet with its own name', () => {
+  assert.equal(meveinGearCode(data, 'mount', companions.mount).code, codes.mount);
+  assert.equal(meveinGearCode(data, 'pet', companions.pet).code, codes.pet);
+  // A pet without a name of its own shows the item name as its title.
+  const unnamed = companions.pet.slice(1);
+  assert.equal(meveinGearCode(data, 'pet', unnamed).code, codes.pet);
+  // The pet's own name can match another item; the item name on the next line wins.
+  assert.equal(meveinGearCode(data, 'pet', companions.pet.with(0, 'Fire Wolf Pup')).code, codes.pet);
+  // Any star dingbat marks a bonus line.
+  assert.equal(meveinGearCode(data, 'mount', companions.mount.map(line => line.replace('✸', '✦'))).code, codes.mount);
+  const bare = ['Mule', 'Level +0 / +9', 'Bonuses 0 / 4 (like level 20 gear)'];
+  assert.equal(meveinGearCode(data, 'mount', bare).code, 'mv1:mount_pony:u0');
+});
+
+test('refuses mount and pet tooltips it cannot read for sure', () => {
+  const { mount, pet } = companions;
+  assert.throws(() => meveinGearCode(data, 'mount', mount.filter(line => !line.includes('STA'))), /every bonus/);
+  assert.throws(() => meveinGearCode(data, 'mount', mount.filter(line => !line.startsWith('Bonuses'))), /every bonus/);
+  assert.throws(() => meveinGearCode(data, 'mount', mount.with(0, 'Fire Wolf +6')), /two different upgrade levels/);
+  assert.throws(() => meveinGearCode(data, 'mount', mount.filter(line => !line.startsWith('Level'))), /upgrade level/);
+  assert.throws(() => meveinGearCode(data, 'pet', mount), /Fire Wolf isn't a pet/);
+  assert.throws(() => meveinGearCode(data, 'pet', pet.with(1, 'Shadow Pup')), /isn't in the toolkit's item list/);
+  assert.throws(() => meveinGearCode(data, 'pet', ['loup', 'Louveteau', 'Bonus 4 / 4']), /isn't in English/);
+  assert.throws(() => meveinGearCode(data, 'pet', pet.map(line => line.replace('INT', 'Mana'))), /Couldn't read the bonus/);
 });
