@@ -1,13 +1,13 @@
-# Mevein Gold Tracker
+# Mevein Toolkit
 
-A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds two panels. Press <kbd>]</kbd> in the game to open **Mevein Toolkit**, where you can turn each panel on or off.
+A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds two panels. Press <kbd>]</kbd> in the game to open the toolkit's settings, where you can turn each panel on or off.
 
 - **Gold Tracker** measures live gold per hour. It follows your wallet while you play, so Inventory and Character can both stay closed.
 - **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
 
 ## Install
 
-Choose either installation method. The tracker currently supports desktop browsers.
+Choose either installation method. The toolkit currently supports desktop browsers.
 
 ### Chrome extension
 
@@ -22,8 +22,10 @@ Chrome loads the extension from that folder. If you move it, remove the old entr
 ### Tampermonkey
 
 1. Install Tampermonkey from its official browser store if you do not already have it.
-2. Open the [v0.2.1 userscript](https://raw.githubusercontent.com/kidev27/mevein-gold-tracker/v0.2.1/mevein-gold-tracker.user.js), then click **Install** in Tampermonkey.
-3. Reload Mevein. If the link opens as plain text, use Tampermonkey’s **Utilities → Import from file** with `mevein-gold-tracker.user.js` from the release ZIP.
+2. Open the [v0.3.0 userscript](https://raw.githubusercontent.com/kidev27/mevein-toolkit/v0.3.0/mevein-toolkit.user.js), then click **Install** in Tampermonkey.
+3. Reload Mevein. If the link opens as plain text, use Tampermonkey’s **Utilities → Import from file** with `mevein-toolkit.user.js` from the release ZIP.
+
+Upgrading from Mevein Gold Tracker 0.2.x: the script was renamed, so Tampermonkey installs it as a new script. Delete the old **Mevein Gold Tracker** script in Tampermonkey’s dashboard. Your gold session and panel position are kept.
 
 ## Use the tracker
 
@@ -71,6 +73,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [upgrade.css](upgrade.css) | Styles the planner. |
 | [docs/upgrade.md](docs/upgrade.md) | Planner data source, limits, and manual verification. |
 | [docs/tracker.md](docs/tracker.md) | Data source, edge cases, and manual verification. |
+| [mevein-toolkit.user.js](mevein-toolkit.user.js) | The Tampermonkey script, generated from the files above. |
 | [CHANGELOG.md](CHANGELOG.md) | Version history. |
 
 After editing the extension, run `node scripts/build-userscript.cjs` to regenerate the Tampermonkey file. Run the same command with `--check` to check that the generated file matches its sources.

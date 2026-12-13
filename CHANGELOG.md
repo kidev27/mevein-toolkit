@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
+- Renamed the project to Mevein Toolkit. The Tampermonkey script is now `mevein-toolkit.user.js`; delete the old Mevein Gold Tracker script after installing it.
 - Added the Upgrade Planner panel: pick an item, its upgrade level and the blacksmith, and see the next upgrade's gold and materials, the total to +9, what you have, and what is missing.
 - The planner reads gold from the HUD and material counts from your bag and the blacksmith window, and shows the game's own item icons.
 - Click gear in your bag or worn gear to pick that item and its level in the planner.

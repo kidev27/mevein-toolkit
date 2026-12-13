@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Mevein Gold Tracker",
-  "version": "0.2.1",
+  "name": "Mevein Toolkit",
+  "version": "0.3.0",
   "description": "Track gold per hour and plan gear upgrades in Mevein.",
   "content_scripts": [
     {
