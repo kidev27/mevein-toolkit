@@ -22,7 +22,7 @@ Chrome loads the extension from that folder. If you move it, remove the old entr
 ### Tampermonkey
 
 1. Install Tampermonkey from its official browser store if you do not already have it.
-2. Open the [v0.4.2 userscript](https://raw.githubusercontent.com/kidev27/mevein-toolkit/v0.4.2/mevein-toolkit.user.js), then click **Install** in Tampermonkey.
+2. Open the [v0.4.3 userscript](https://raw.githubusercontent.com/kidev27/mevein-toolkit/v0.4.3/mevein-toolkit.user.js), then click **Install** in Tampermonkey.
 3. Reload Mevein. If the link opens as plain text, use Tampermonkey’s **Utilities → Import from file** with `mevein-toolkit.user.js` from the release ZIP.
 
 Upgrading from Mevein Gold Tracker 0.2.x: the script was renamed, so Tampermonkey installs it as a new script. Delete the old **Mevein Gold Tracker** script in Tampermonkey’s dashboard. Your gold session and panel position are kept.
