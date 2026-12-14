@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
 
 - Boss Timers tracks your personal Werewolf hunt cooldown and estimates the Crypt reopening time after a Demonic Reaper defeat. Set or reset a countdown and optionally enable alerts at five minutes, one minute and expiry.
 
