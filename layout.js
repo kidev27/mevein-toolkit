@@ -1,3 +1,21 @@
+// Snap the edge under the pointer in screen pixels, even at a custom game UI scale.
+const meveinGrid = (() => {
+  const grid = document.createElement('div');
+  grid.id = 'mtk-grid';
+  grid.setAttribute('aria-hidden', 'true');
+  const step = 16;
+  grid.style.setProperty('--mtk-step', step + 'px');
+  function begin() {
+    if (document.documentElement.hasAttribute('data-mtk-snap')) document.body.append(grid);
+  }
+  function end() { grid.remove(); }
+  function snap(value, scale = 1) {
+    return grid.isConnected ? Math.round(value * scale / step) * step / scale : value;
+  }
+  window.addEventListener('blur', end);
+  return { begin, end, snap };
+})();
+
 /* A panel's desktop geometry is independent of what the panel shows. */
 function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, align = 'center' }) {
   const header = panel.querySelector('header');
@@ -17,9 +35,14 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
   const limited = (value, min, max) => Math.max(min, Math.min(max, value));
   const valid = (value, fallback) => Number.isFinite(value) ? value : fallback;
 
+  function scale() {
+    return panel.getBoundingClientRect().width / panel.offsetWidth || 1;
+  }
+
   function fit() {
-    const widthAvailable = Math.max(1, document.documentElement.clientWidth - 2 * margin);
-    const heightAvailable = Math.max(1, document.documentElement.clientHeight - 2 * margin);
+    const zoom = scale();
+    const widthAvailable = Math.max(1, document.documentElement.clientWidth / zoom - 2 * margin);
+    const heightAvailable = Math.max(1, document.documentElement.clientHeight / zoom - 2 * margin);
     const width = minimized
       ? Math.min(276, widthAvailable)
       : limited(valid(saved.width, defaultWidth), Math.min(230, widthAvailable), widthAvailable);
@@ -44,16 +67,19 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
   }
 
   function change(resize, rect, dx, dy) {
+    const zoom = scale();
+    const x = meveinGrid.snap((rect.left + dx + (resize ? rect.width : 0)) / zoom, zoom);
+    const y = meveinGrid.snap((rect.top + dy + (resize ? rect.height : 0)) / zoom, zoom);
     if (resize) {
-      const maxWidth = Math.max(1, document.documentElement.clientWidth - rect.left - margin);
-      const maxHeight = Math.max(1, document.documentElement.clientHeight - rect.top - margin);
-      saved.width = limited(rect.width + dx, Math.min(230, maxWidth), maxWidth);
-      saved.height = limited(rect.height + dy, Math.min(168, maxHeight), maxHeight);
-      saved.left = rect.left;
-      saved.top = rect.top;
+      saved.left = rect.left / zoom;
+      saved.top = rect.top / zoom;
+      const maxWidth = Math.max(1, document.documentElement.clientWidth / zoom - saved.left - margin);
+      const maxHeight = Math.max(1, document.documentElement.clientHeight / zoom - saved.top - margin);
+      saved.width = limited(x - saved.left, Math.min(230, maxWidth), maxWidth);
+      saved.height = limited(y - saved.top, Math.min(168, maxHeight), maxHeight);
     } else {
-      saved.left = rect.left + dx;
-      saved.top = rect.top + dy;
+      saved.left = x;
+      saved.top = y;
     }
     fit();
   }
@@ -69,6 +95,7 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
         rect: panel.getBoundingClientRect()
       };
       handle.setPointerCapture(event.pointerId);
+      meveinGrid.begin();
     });
     handle.addEventListener('pointermove', event => {
       if (gesture?.id !== event.pointerId) return;
@@ -77,6 +104,7 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
     const finish = event => {
       if (gesture?.id !== event.pointerId) return;
       gesture = null;
+      meveinGrid.end();
       remember();
     };
     handle.addEventListener('pointerup', finish);

@@ -123,3 +123,13 @@ html[data-mtk-locked] .mgt-panel:not(#mevein-toolkit) .mgt-resize { display: non
 #mevein-toolkit .mtk-reset { width: 100%; margin: 10px 0 4px; padding: 7px; }
 #mevein-toolkit footer { border-top: 1px solid #cbd9ce1f; padding: 11px 16px; color: var(--mgt-muted); font-size: 11px; }
 #mevein-toolkit kbd { border: 1px solid #91af9e55; border-radius: 4px; padding: 1px 5px; margin-right: 3px; }
+
+#mtk-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  zoom: 1 !important;
+  pointer-events: none;
+  background-image: linear-gradient(#d6f2ff26 1px, transparent 1px), linear-gradient(90deg, #d6f2ff26 1px, transparent 1px);
+  background-size: var(--mtk-step) var(--mtk-step);
+}

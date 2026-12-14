@@ -31,10 +31,19 @@ Upgrading from Mevein Gold Tracker 0.2.x: the script was renamed, so Tampermonke
 ## Customize the Toolkit
 
 - **Tools** turns Gold Tracker, Boss Timers, Upgrade Planner and Gear Export on or off individually. Turning off Gold Tracker pauses a running session.
-- **Layout** chooses which panels start minimized on the next load. Adjust background opacity, lock the three game panels in place or reset their positions and sizes. Settings can still be moved while locked.
+- **Layout** chooses which panels start minimized on the next load. **Snap to grid** shows a 16-pixel grid while dragging or resizing panels and customized chat. **Lock panel positions** also hides the chat handles. Settings can still be moved while locked.
+- **Chat** customizes the existing desktop chat window. Enable **Customize chat** to get started.
 - **Alerts** controls Boss Timers reminders and optional sound.
 
 Drag a header to move a panel. Use the lower-right corner to resize it. The minus and plus buttons minimize and expand a panel. Press <kbd>Esc</kbd> to close settings. Your preferences stay in this browser.
+
+## Customize chat
+
+Press <kbd>]</kbd> and open **Chat**. Turn on **Customize chat**, then close settings. Move chat by dragging the four-way arrow or an empty area of the tab bar. Drag any edge or corner to resize it. If the handles are hidden, turn off **Layout → Lock panel positions**. With either handle focused, use the arrow keys for fine adjustments or hold Shift for larger steps.
+
+Turn on **Always show chat** to keep messages visible when chat is idle. Choose font size, spacing, background color and opacity. Set separate colors for zone, party, guild, whispers, global, loot and system messages. Click **×** beside a color to restore the game’s colors. Item links retain their original colors. Optional timestamps show local arrival times for new lines observed while customization is enabled. Existing history stays undated. Scroll up to read older messages and click **↓ Latest** to return to the bottom.
+
+**Reset layout** resets chat position and dimensions while keeping appearance preferences. **Reset all chat** also clears these preferences and turns customization off. Temporarily turn off **Customize chat** to use native chat without losing your changes. The Toolkit leaves chat alone during Mevein’s layout editor and on touch layouts.
 
 ## Use the tracker
 
@@ -72,11 +81,11 @@ Open your Character window (<kbd>C</kbd>) and your inventory, then click **Copy*
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and the Character window and the tooltips of your worn gear when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and the Character window and the tooltips of your worn gear when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
 
 ## Development
 
-With Playwright and Chromium available, run `node scripts/check-ui.cjs` to check the login, character selection and settings transitions for both builds against a local fixture. Set `CHROMIUM_PATH` to use a system browser.
+With Playwright and Chromium available, run `node scripts/check-ui.cjs` to check login, character selection, settings, chat resizing and message styling for both builds against a local fixture. Set `CHROMIUM_PATH` to use a system browser.
 
 The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome extension needs no build step or dependencies. Load this directory as an unpacked extension during development. After edits, reload it at `chrome://extensions`, then reload the game tab.
 
@@ -84,6 +93,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 |---|---|
 | [manifest.json](manifest.json) | Extension metadata and page scope. |
 | [layout.js](layout.js) | Moves and resizes the desktop panel and remembers its placement. |
+| [chat.js](chat.js), [chat-model.js](chat-model.js), [chat.css](chat.css) | Optional desktop chat controls, preferences and presentation. |
 | [toolkit.js](toolkit.js) | The settings panel opened with <kbd>]</kbd>, where each tool is turned on or off and panels can start minimized. |
 | [toolkit.css](toolkit.css) | Styles the settings panel. |
 | [gear-export-data.js](gear-export-data.js) | Gear names and IDs, generated from the MeveinX bot's catalog. |
