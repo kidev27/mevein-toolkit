@@ -21,9 +21,10 @@
   const labels = { size: 'Font size', gap: 'Message spacing', opacity: 'Background opacity' };
   section.innerHTML = `
     <label class="mtk-setting"><b>Customize chat</b><input type="checkbox" role="switch" name="enabled"></label>
-    <small>Drag the arrows at the top right of chat to move or resize it. Close settings if they cover the arrows.</small>
+    <small>Drag the four-way arrow or blank tab bar to move. Resize from any edge or corner. Unlock panel positions in Layout first if locked.</small>
     <fieldset>
       <legend>Appearance</legend>
+      <label class="mtk-setting">Always show chat<input type="checkbox" role="switch" name="alwaysShow"></label>
       <label class="mtk-setting">Background<input type="color" name="background"></label>
       <div class="mtc-ranges"></div>
       <label class="mtk-setting">Local timestamps<input type="checkbox" role="switch" name="timestamps"></label>
@@ -109,6 +110,16 @@
     <button aria-label="Move chat" title="Move chat · Drag or use arrow keys"><svg viewBox="0 0 20 20"><path d="M2 10h16M10 2v16M5 7l-3 3 3 3m10-6 3 3-3 3M7 5l3-3 3 3M7 15l3 3 3-3"/></svg></button>
     <button aria-label="Resize chat" title="Resize chat · Drag up and right to enlarge"><svg viewBox="0 0 20 20"><path d="M3 17 17 3M3 10v7h7M10 3h7v7"/></svg></button>`;
 
+  handles.lastElementChild.dataset.edge = 'ne';
+  const edges = document.createElement('div');
+  edges.className = 'mtc-edges';
+  for (const edge of ['n', 's', 'e', 'w', 'nw', 'ne', 'se', 'sw']) {
+    const grip = document.createElement('div');
+    grip.dataset.edge = edge;
+    grip.style.cursor = edge + '-resize';
+    edges.append(grip);
+  }
+
   function measure() {
     const box = chat.getBoundingClientRect();
     const scale = box.width / chat.offsetWidth || 1;
@@ -131,16 +142,19 @@
       !document.body.matches('.touch, .phone') && !editor?.getClientRects().length;
     const following = atBottom();
     if (!next && !active) return;
+    chat.toggleAttribute('data-mtc-always', next && prefs.alwaysShow);
+    if (gesture && (!next || root.hasAttribute('data-mtk-locked'))) finish();
     if (next !== active) {
       active = next;
       gesture = null;
       if (active) {
-        chat.append(handles, latest);
+        chat.append(handles, edges, latest);
         lines.addEventListener('scroll', updateScroll);
         observer.observe(lines, { childList: true });
       } else {
         if (handles.contains(document.activeElement)) document.activeElement.blur();
         handles.remove();
+        edges.remove();
         latest.remove();
         lines.removeEventListener('scroll', updateScroll);
         meveinGrid.end();
@@ -185,41 +199,55 @@
   };
   section.querySelector('.mtc-actions button:last-child').onclick = () => { prefs = model.settings(); change(); };
 
-  function adjust(start, resize, dx, dy) {
+  function adjust(start, edge, dx, dy) {
     const { scale, extra } = start;
     const w = innerWidth / scale, h = innerHeight / scale;
     if (gesture) {
-      const x = start.left + (resize ? start.width : 0);
-      const y = h - start.bottom - start.height - extra;
+      const x = start.left + (edge.includes('e') ? start.width : 0);
+      const y = h - start.bottom - (edge.includes('s') ? 0 : start.height + extra);
       dx = meveinGrid.snap(x + dx, scale) - x;
       dy = meveinGrid.snap(y + dy, scale) - y;
     }
-    const next = resize
-      ? model.fit({ ...start, width: start.width + dx, height: start.height - dy }, w - start.left, h - start.bottom, extra)
+    const next = edge
+      ? model.resize(start, edge, dx, dy, w, h)
       : model.fit({ ...start, left: start.left + dx, bottom: start.bottom - dy }, w, h, extra);
-    Object.assign(prefs, next, resize ? { left: start.left, bottom: start.bottom } : {});
+    Object.assign(prefs, next);
     const following = atBottom();
     position();
     if (following) lines.scrollTop = lines.scrollHeight;
   }
 
+  function finish(event) {
+    if (!gesture || (event?.pointerId != null && event.pointerId !== gesture.id)) return;
+    gesture = null;
+    chat.removeAttribute('data-mtc-dragging');
+    meveinGrid.end();
+    persist();
+  }
+
+  // Capture on the panel so leaving a small grip or crossing another HUD element
+  // during a fast drag does not interrupt it. Leave tabs and links to the game.
+  chat.addEventListener('pointerdown', event => {
+    if (!active || gesture || event.button !== 0 || root.hasAttribute('data-mtk-locked')) return;
+    const grip = event.target.closest('.mtc-handles button, .mtc-edges [data-edge], #chat-tabs');
+    if (!grip || event.target.closest('.tab')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    chat.setPointerCapture(event.pointerId);
+    gesture = { start: measure(), edge: grip.dataset.edge || '', x: event.clientX, y: event.clientY, id: event.pointerId };
+    chat.setAttribute('data-mtc-dragging', '');
+    meveinGrid.begin();
+  }, true);
+  chat.addEventListener('pointermove', event => {
+    if (gesture?.id !== event.pointerId) return;
+    const { start, edge, x, y } = gesture;
+    adjust(start, edge, (event.clientX - x) / start.scale, (event.clientY - y) / start.scale);
+  }, true);
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) chat.addEventListener(type, finish);
+  window.addEventListener('blur', finish);
+
   for (const button of handles.children) {
-    const resize = button === handles.lastElementChild;
     button.type = 'button';
-    button.onpointerdown = event => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      event.stopPropagation();
-      gesture = { start: measure(), x: event.clientX, y: event.clientY, id: event.pointerId };
-      button.setPointerCapture(event.pointerId);
-      meveinGrid.begin();
-    };
-    button.onpointermove = event => {
-      if (gesture?.id !== event.pointerId) return;
-      const { start, x, y } = gesture;
-      adjust(start, resize, (event.clientX - x) / start.scale, (event.clientY - y) / start.scale);
-    };
-    button.onlostpointercapture = () => { gesture = null; meveinGrid.end(); persist(); };
     button.onclick = event => event.stopPropagation();
     button.onkeydown = event => {
       const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
@@ -227,7 +255,7 @@
       event.preventDefault();
       event.stopPropagation();
       const step = event.shiftKey ? 25 : 5;
-      adjust(measure(), resize, delta[0] * step, delta[1] * step);
+      adjust(measure(), button.dataset.edge || '', delta[0] * step, delta[1] * step);
       persist();
     };
   }

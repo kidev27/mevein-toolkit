@@ -16,6 +16,7 @@ async function check(browser, userscript) {
       <div id="inv-eq"><div class="islot empty-corner"></div></div>
       <style>
         #chat { position:fixed; bottom:14px; left:12px; width:400px; padding:8px; }
+        #chat.faded { opacity: 0; }
         #chat-lines { height:200px; overflow:auto; }
       </style>
       <div id="layedit" hidden>Editing</div>
@@ -59,6 +60,11 @@ async function check(browser, userscript) {
   assert.equal(await handles.count(), 0);
   await page.locator('[data-view="chat"]').click();
   await page.getByRole('switch', { name: 'Customize chat' }).click();
+  await chat.evaluate(el => el.classList.add('faded'));
+  const opacity = () => chat.evaluate(el => getComputedStyle(el).opacity);
+  assert.equal(await opacity(), '0');
+  await page.getByRole('switch', { name: 'Always show chat' }).click();
+  assert.equal(await opacity(), '1');
   await page.getByRole('switch', { name: 'Local timestamps' }).click();
   await page.locator('[name="clan"]').fill('#00ddff');
   await page.evaluate(() => {
@@ -102,6 +108,29 @@ async function check(browser, userscript) {
   assert.equal(larger.height, before.height + 40);
   await page.getByRole('button', { name: 'Move chat' }).press('ArrowRight');
   assert.equal((await chat.boundingBox()).x, before.x + 5);
+  const drag = async (locator, dx, dy) => {
+    const box = await locator.boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 3 });
+    await page.mouse.up();
+  };
+  await page.locator('#mevein-timers [data-role="toggle"]').click();
+  await drag(page.locator('#chat-tabs'), 80, -60);
+  const moved = await chat.boundingBox();
+  assert.equal(moved.x, before.x + 85);
+  assert.equal(moved.y, larger.y - 60);
+  for (const edge of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) {
+    const grip = page.locator('.mtc-edges [data-edge="' + edge + '"]');
+    await drag(grip, 20, 20);
+    const box = await chat.boundingBox();
+    assert.equal(box.x, moved.x + (edge.includes('w') ? 20 : 0), edge);
+    assert.equal(box.y, moved.y + (edge.includes('n') ? 20 : 0), edge);
+    assert.equal(box.width, moved.width + (edge.includes('e') ? 20 : edge.includes('w') ? -20 : 0), edge);
+    assert.equal(box.height, moved.height + (edge.includes('s') ? 20 : edge.includes('n') ? -20 : 0), edge);
+    await drag(grip, -20, -20);
+  }
   await page.evaluate(() => { document.getElementById('layedit').hidden = false; });
   assert.equal(await handles.count(), 0);
   assert.equal(await line.evaluate(el => getComputedStyle(el).color), 'rgb(255, 0, 0)');
@@ -124,6 +153,7 @@ async function check(browser, userscript) {
   await page.locator('[data-view="layout"]').click();
   await page.getByRole('switch', { name: 'Lock panel positions' }).click();
   assert.equal(await handles.isVisible(), false);
+  assert.equal(await page.locator('.mtc-edges').isVisible(), false);
   assert.equal(await page.locator('#mevein-timers .mgt-resize').isVisible(), false);
   await page.evaluate(() => { document.getElementById('login').hidden = false; });
   assert.equal(await visible(), 0);
@@ -139,7 +169,9 @@ async function check(browser, userscript) {
   assert.equal((await chat.boundingBox()).width, larger.width);
   await page.keyboard.press(']');
   await page.locator('[data-view="chat"]').click();
+  assert.ok(await page.locator('[name=alwaysShow]').isChecked());
   await page.getByRole('button', { name: 'Reset all chat' }).click();
+  assert.equal(await chat.getAttribute('data-mtc-always'), null);
   assert.equal(await handles.count(), 0);
   assert.equal((await chat.boundingBox()).width, 416);
   assert.deepEqual(errors, []);

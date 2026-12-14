@@ -92,3 +92,29 @@ html[data-mtk-locked] #chat[data-mtc] #chat-tabs { margin-right: 0; }
 }
 #chat[data-mtc].typing .mtc-latest { bottom: 46px; }
 #chat[data-mtc] .mtc-latest[hidden] { display: none; }
+
+#chat[data-mtc][data-mtc-always],
+#chat[data-mtc][data-mtc-dragging] { opacity: 1; transition: none; }
+#chat[data-mtc][data-mtc-dragging] { user-select: none; z-index: 10001; }
+html:not([data-mtk-locked]) #chat[data-mtc] #chat-tabs { cursor: move; touch-action: none; }
+#chat[data-mtc] .mtc-handles { z-index: 2; pointer-events: auto; }
+#chat[data-mtc] .mtc-handles svg { pointer-events: none; }
+html[data-mtk-locked] #chat[data-mtc] .mtc-edges { display: none; }
+#chat[data-mtc] .mtc-edges {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.mtc-edges [data-edge] { position: absolute; pointer-events: auto; touch-action: none; }
+.mtc-edges [data-edge]:hover { background: #efd19038; }
+.mtc-edges [data-edge="n"], .mtc-edges [data-edge="s"] { left: 13px; right: 13px; height: 7px; }
+.mtc-edges [data-edge="e"], .mtc-edges [data-edge="w"] { top: 13px; bottom: 13px; width: 7px; }
+.mtc-edges [data-edge^="n"] { top: 0; }
+.mtc-edges [data-edge^="s"] { bottom: 0; }
+.mtc-edges [data-edge$="e"] { right: 0; }
+.mtc-edges [data-edge$="w"] { left: 0; }
+.mtc-edges :is([data-edge="nw"], [data-edge="ne"], [data-edge="se"], [data-edge="sw"]) {
+  width: 13px;
+  height: 13px;
+}

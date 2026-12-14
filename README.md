@@ -39,9 +39,9 @@ Drag a header to move a panel. Use the lower-right corner to resize it. The minu
 
 ## Customize chat
 
-Press <kbd>]</kbd> and open **Chat**. Turn on **Customize chat**, then close settings. Drag the four-way arrow in the upper-right corner of chat to move it. Drag the diagonal arrow up and right to enlarge it. With either handle focused, use the arrow keys for fine adjustments or hold Shift for larger steps.
+Press <kbd>]</kbd> and open **Chat**. Turn on **Customize chat**, then close settings. Move chat by dragging the four-way arrow or an empty area of the tab bar. Drag any edge or corner to resize it. If the handles are hidden, turn off **Layout → Lock panel positions**. With either handle focused, use the arrow keys for fine adjustments or hold Shift for larger steps.
 
-Choose font size, spacing, background color and opacity. Set separate colors for zone, party, guild, whispers, global, loot and system messages. Click **×** beside a color to restore the game’s colors. Item links retain their original colors. Optional timestamps show local arrival times for new lines observed while customization is enabled. Existing history stays undated. Scroll up to read older messages and click **↓ Latest** to return to the bottom.
+Turn on **Always show chat** to keep messages visible when chat is idle. Choose font size, spacing, background color and opacity. Set separate colors for zone, party, guild, whispers, global, loot and system messages. Click **×** beside a color to restore the game’s colors. Item links retain their original colors. Optional timestamps show local arrival times for new lines observed while customization is enabled. Existing history stays undated. Scroll up to read older messages and click **↓ Latest** to return to the bottom.
 
 **Reset layout** resets chat position and dimensions while keeping appearance preferences. **Reset all chat** also clears these preferences and turns customization off. Temporarily turn off **Customize chat** to use native chat without losing your changes. The Toolkit leaves chat alone during Mevein’s layout editor and on touch layouts.
 

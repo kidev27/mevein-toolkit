@@ -31,3 +31,12 @@ test('fit includes tabs and typing row and bounds offscreen saved positions', ()
   assert.deepEqual({ ...chat.fit(rect, 240, 120, 80) }, { width: 240, height: 40, left: 0, bottom: 0 });
   assert.equal(rect.width, 600);
 });
+
+test('chat resizing stops at the minimum size and the viewport without moving the opposite corner', () => {
+  const start = { left: 80, bottom: 40, width: 500, height: 200, extra: 50 };
+  const resize = (edge, dx, dy) => ({ ...chat.resize(start, edge, dx, dy, 900, 600) });
+  assert.deepEqual(resize('sw', 900, -600), { left: 320, bottom: 168, width: 260, height: 72 });
+  assert.deepEqual(resize('sw', -900, 600), { left: 0, bottom: 0, width: 580, height: 240 });
+  assert.deepEqual(resize('ne', 900, -600), { left: 80, bottom: 40, width: 820, height: 510 });
+  assert.deepEqual(resize('ne', -900, 600), { left: 80, bottom: 40, width: 260, height: 72 });
+});
