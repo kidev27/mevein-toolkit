@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0
 
 - Enable grid snapping under **Settings → Layout**. Locking panels also locks customized chat. Scroll up in customized chat to reveal **↓ Latest**.
 - Open **Settings → Chat** to keep desktop chat visible when idle, move it by the tab bar, resize it from any edge or corner, adjust text and background, choose channel colors and show local timestamps on new messages. Customization is off by default.
