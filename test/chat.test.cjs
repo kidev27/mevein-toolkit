@@ -13,7 +13,7 @@ test('chat is opt-in and validates local preferences', () => {
   assert.equal(prefs.size, 24);
   assert.equal(prefs.gap, 0);
   assert.equal(prefs.opacity, 0);
-  assert.equal(prefs.background, '#0a1613');
+  assert.equal(prefs.background, null);
   assert.deepEqual({ ...prefs.colors }, { zone: '#abcdef' });
   assert.equal(chat.settings(JSON.stringify(prefs)).colors.zone, '#abcdef');
 });

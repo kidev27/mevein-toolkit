@@ -6,6 +6,8 @@ const meveinToolkit = (() => {
   try { saved = JSON.parse(localStorage.getItem(storageKey)) ?? {}; } catch { /* Use defaults. */ }
   const enabled = { ...saved.enabled };
   const minimized = { ...saved.minimized };
+  let slate = saved.slate === true;
+  let snap = saved.snap === true;
   let locked = saved.locked === true;
   let opacity = Number.isInteger(saved.opacity) ? Math.max(50, Math.min(100, saved.opacity)) : 98;
   const startMinimized = id => minimized[id] ?? (saved.startMinimized === true);
@@ -48,9 +50,12 @@ const meveinToolkit = (() => {
         <h3>On game launch</h3>
         <div class="mtk-launch"></div>
         <h3>Panel appearance</h3>
+        <label class="mtk-setting">Theme<select name="theme"><option value="classic">Mevein</option><option value="slate">Slate</option></select></label>
         <label class="mtk-setting">Background opacity <output></output></label>
         <input type="range" min="50" max="100" aria-label="Background opacity">
         <label class="mtk-setting">Lock panel positions<input type="checkbox" role="switch"></label>
+        <label class="mtk-setting">Snap to grid<input type="checkbox" name="snap" role="switch"></label>
+        <small>Align panels and chat while dragging. Use arrow keys for finer adjustments.</small>
         <button type="button" class="mtk-reset">Reset panel positions &amp; sizes</button>
       </section>
       <section data-section="chat" hidden></section>
@@ -69,22 +74,36 @@ const meveinToolkit = (() => {
   const tabs = [...panel.querySelectorAll('nav button')];
   const lock = panel.querySelector('[data-section="layout"] input[type="checkbox"]');
   const range = panel.querySelector('input[type="range"]');
+  const theme = panel.querySelector('[name="theme"]');
+  const grid = panel.querySelector('[name="snap"]');
+  theme.value = slate ? 'slate' : 'classic';
+  grid.checked = snap;
   lock.checked = locked;
   range.value = String(opacity);
   function apply() {
     root.toggleAttribute('data-mtk-locked', locked);
+    root.toggleAttribute('data-mtk-slate', slate);
+    root.toggleAttribute('data-mtk-snap', snap);
     root.style.setProperty('--mtk-opacity', String(opacity / 100));
     panel.querySelector('output').textContent = opacity + '%';
   }
   apply();
   function save() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ enabled, minimized, locked, opacity }));
+      localStorage.setItem(storageKey, JSON.stringify({ enabled, minimized, locked, opacity, slate, snap }));
     } catch {
       panel.querySelector('footer span').textContent = 'Session only';
     }
   }
   range.oninput = () => { opacity = Number(range.value); apply(); save(); };
+  theme.onchange = () => {
+    slate = theme.value === 'slate';
+    apply();
+    for (const tool of tools.values()) tool.layout?.fit();
+    layout.fit();
+    save();
+  };
+  grid.onchange = () => { snap = grid.checked; apply(); save(); };
   lock.onchange = () => { locked = lock.checked; apply(); save(); };
   panel.querySelector('.mtk-reset').onclick = () => {
     for (const tool of tools.values()) tool.layout?.reset();
@@ -169,7 +188,7 @@ const meveinToolkit = (() => {
     if (playing === next) return;
     playing = next;
     root.toggleAttribute('data-mtk-playing', playing);
-    if (!playing) panel.hidden = true;
+    if (!playing) { panel.hidden = true; meveinGrid.end(); }
     for (const [id, tool] of tools) tool.onChange(isOn(id));
   }
   const observer = new MutationObserver(checkGame);

@@ -18,6 +18,7 @@
   const root = document.documentElement;
   const clock = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const times = new WeakMap();
+  const background = () => prefs.background ?? (root.hasAttribute('data-mtk-slate') ? '#121923' : '#0a1613');
   const labels = { size: 'Font size', gap: 'Message spacing', opacity: 'Background opacity' };
   section.innerHTML = `
     <label class="mtk-setting"><b>Customize chat</b><input type="checkbox" role="switch" name="enabled"></label>
@@ -55,7 +56,7 @@
         input.value = prefs.colors[id] ?? '#e2c88a';
         input.closest('div').querySelector('button').disabled = !prefs.colors[id];
       } else {
-        input.value = prefs[id];
+        input.value = id === 'background' ? background() : prefs[id];
         if (input.type === 'range') input.parentElement.querySelector('output').textContent =
           prefs[id] + (id === 'opacity' ? '%' : 'px');
       }
@@ -80,11 +81,27 @@
   }
 
   const atBottom = () => lines.scrollHeight - lines.scrollTop - lines.clientHeight <= 2;
+  const latest = document.createElement('button');
+  latest.type = 'button';
+  latest.className = 'mtc-latest';
+  latest.textContent = '↓ Latest';
+  latest.title = 'Jump to latest message';
+  latest.hidden = true;
+  latest.onclick = event => {
+    event.stopPropagation();
+    lines.scrollTop = lines.scrollHeight;
+    updateScroll();
+  };
+  function updateScroll() {
+    latest.hidden = !active || atBottom();
+    chat.toggleAttribute('data-mtc-reading', !latest.hidden);
+  }
   const observer = new MutationObserver(records => {
     // A timestamp can wrap the newest line after the game has scrolled to it.
     const following = atBottom();
     for (const record of records) for (const node of record.addedNodes) decorate(node, true);
     if (following) lines.scrollTop = lines.scrollHeight;
+    updateScroll();
   });
 
   const handles = document.createElement('div');
@@ -119,10 +136,15 @@
       active = next;
       gesture = null;
       if (active) {
-        chat.append(handles);
+        chat.append(handles, latest);
+        lines.addEventListener('scroll', updateScroll);
         observer.observe(lines, { childList: true });
       } else {
+        if (handles.contains(document.activeElement)) document.activeElement.blur();
         handles.remove();
+        latest.remove();
+        lines.removeEventListener('scroll', updateScroll);
+        meveinGrid.end();
         observer.disconnect();
       }
     }
@@ -133,14 +155,20 @@
       chat.style.setProperty('--mtc-size', prefs.size + 'px');
       chat.style.setProperty('--mtc-gap', prefs.gap + 'px');
       const alpha = Math.round(prefs.opacity * 255 / 100).toString(16).padStart(2, '0');
-      chat.style.setProperty('--mtc-bg', prefs.background + alpha);
+      chat.style.setProperty('--mtc-bg', background() + alpha);
       position();
     } else {
       chat.removeAttribute('data-mtc');
       for (const prop of ['size', 'gap', 'bg', 'left', 'bottom', 'width', 'height']) chat.style.removeProperty('--mtc-' + prop);
     }
+    for (const tab of chat.querySelectorAll('#chat-tabs [data-tab]')) {
+      const color = active && prefs.colors[tab.dataset.tab];
+      if (color) tab.style.setProperty('--mtc-tab', color);
+      else tab.style.removeProperty('--mtc-tab');
+    }
     for (const line of lines.children) decorate(line, false);
     if (following) lines.scrollTop = lines.scrollHeight;
+    updateScroll();
   }
 
   function change() { controls(); apply(); persist(); }
@@ -161,6 +189,12 @@
   function adjust(start, resize, dx, dy) {
     const { scale, extra } = start;
     const w = innerWidth / scale, h = innerHeight / scale;
+    if (gesture) {
+      const x = start.left + (resize ? start.width : 0);
+      const y = h - start.bottom - start.height - extra;
+      dx = meveinGrid.snap(x + dx, scale) - x;
+      dy = meveinGrid.snap(y + dy, scale) - y;
+    }
     const next = resize
       ? model.fit({ ...start, width: start.width + dx, height: start.height - dy }, w - start.left, h - start.bottom, extra)
       : model.fit({ ...start, left: start.left + dx, bottom: start.bottom - dy }, w, h, extra);
@@ -179,13 +213,14 @@
       event.stopPropagation();
       gesture = { start: measure(), x: event.clientX, y: event.clientY, id: event.pointerId };
       button.setPointerCapture(event.pointerId);
+      meveinGrid.begin();
     };
     button.onpointermove = event => {
       if (gesture?.id !== event.pointerId) return;
       const { start, x, y } = gesture;
       adjust(start, resize, (event.clientX - x) / start.scale, (event.clientY - y) / start.scale);
     };
-    button.onlostpointercapture = () => { gesture = null; persist(); };
+    button.onlostpointercapture = () => { gesture = null; meveinGrid.end(); persist(); };
     button.onclick = event => event.stopPropagation();
     button.onkeydown = event => {
       const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
@@ -199,10 +234,11 @@
   }
 
   const lifecycle = new MutationObserver(apply);
-  lifecycle.observe(root, { attributes: true, attributeFilter: ['data-mtk-playing'] });
+  lifecycle.observe(root, { attributes: true, attributeFilter: ['data-mtk-playing', 'data-mtk-slate', 'data-mtk-locked'] });
+  new MutationObserver(controls).observe(root, { attributes: true, attributeFilter: ['data-mtk-slate'] });
   lifecycle.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   if (editor) lifecycle.observe(editor, { attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
-  new ResizeObserver(position).observe(chat);
+  new ResizeObserver(() => { position(); updateScroll(); }).observe(chat);
   window.addEventListener('resize', position);
   controls();
   apply();

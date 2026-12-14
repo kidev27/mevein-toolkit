@@ -31,7 +31,7 @@ Upgrading from Mevein Gold Tracker 0.2.x: the script was renamed, so Tampermonke
 ## Customize the Toolkit
 
 - **Tools** turns Gold Tracker, Boss Timers, Upgrade Planner and Gear Export on or off individually. Turning off Gold Tracker pauses a running session.
-- **Layout** chooses which panels start minimized on the next load. Adjust background opacity, lock the three game panels in place or reset their positions and sizes. Settings can still be moved while locked.
+- **Layout** chooses which panels start minimized on the next load. Keep the default **Mevein** theme or choose **Slate** for compact dark panels with distinct header colors. **Snap to grid** shows a 16-pixel grid while dragging or resizing panels and customized chat. **Lock panel positions** also hides the chat handles. Settings can still be moved while locked.
 - **Chat** customizes the existing desktop chat window. Enable **Customize chat** to get started.
 - **Alerts** controls Boss Timers reminders and optional sound.
 
@@ -41,7 +41,7 @@ Drag a header to move a panel. Use the lower-right corner to resize it. The minu
 
 Press <kbd>]</kbd> and open **Chat**. Turn on **Customize chat**, then close settings. Drag the four-way arrow in the upper-right corner of chat to move it. Drag the diagonal arrow up and right to enlarge it. With either handle focused, use the arrow keys for fine adjustments or hold Shift for larger steps.
 
-Choose font size, spacing, background color and opacity. Set separate colors for zone, party, guild, whispers, global, loot and system messages. Click **×** beside a color to restore the game’s colors. Item links retain their original colors. Optional timestamps show local arrival times for new lines observed while customization is enabled. Existing history stays undated.
+Choose font size, spacing, background color and opacity. Set separate colors for zone, party, guild, whispers, global, loot and system messages. Click **×** beside a color to restore the game’s colors. Item links retain their original colors. Optional timestamps show local arrival times for new lines observed while customization is enabled. Existing history stays undated. Scroll up to read older messages and click **↓ Latest** to return to the bottom.
 
 **Reset layout** resets chat position and dimensions while keeping appearance preferences. **Reset all chat** also clears these preferences and turns customization off. Temporarily turn off **Customize chat** to use native chat without losing your changes. The Toolkit leaves chat alone during Mevein’s layout editor and on touch layouts.
 

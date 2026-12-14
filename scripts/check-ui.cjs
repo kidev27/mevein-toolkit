@@ -77,6 +77,20 @@ async function check(browser, userscript) {
   await page.keyboard.press('Escape');
   await page.locator('#chat .ilink').click();
   assert.equal(await line.getAttribute('data-clicked'), 'yes');
+  await page.evaluate(() => {
+    const lines = document.getElementById('chat-lines');
+    for (let i = 0; i < 30; i++) {
+      const row = document.createElement('div');
+      row.className = 'line';
+      row.textContent = 'Message ' + i;
+      lines.append(row);
+    }
+    lines.scrollTop = 0;
+  });
+  const latest = page.locator('.mtc-latest');
+  await latest.click({ timeout: 2500 });
+  await latest.waitFor({ state: 'hidden', timeout: 1000 });
+  assert.ok(await page.locator('#chat-lines').evaluate(el => el.scrollTop > 0));
   const before = await chat.boundingBox();
   const grip = await page.getByRole('button', { name: 'Resize chat' }).boundingBox();
   await page.mouse.move(grip.x + 6, grip.y + 6);
@@ -95,7 +109,24 @@ async function check(browser, userscript) {
   await page.keyboard.press(']');
   await page.locator('[data-view="layout"]').click();
   await page.getByRole('combobox', { name: 'Boss Timers' }).selectOption('mini');
+  await page.locator('[name=theme]').selectOption('slate');
+  const accents = await page.locator('.mgt-panel header').evaluateAll(headers => headers.map(el => getComputedStyle(el).borderLeftColor));
+  assert.equal(new Set(accents).size, 4);
+  await page.getByRole('switch', { name: 'Snap to grid' }).click();
+  await page.keyboard.press('Escape');
+  const move = await page.getByRole('button', { name: 'Move chat' }).boundingBox();
+  await page.mouse.move(move.x + 6, move.y + 6);
+  await page.mouse.down();
+  assert.ok(await page.locator('#mtk-grid').isVisible());
+  await page.mouse.move(move.x + 30, move.y - 27);
+  await page.mouse.up();
+  assert.equal(await page.locator('#mtk-grid').count(), 0);
+  const snapped = await chat.boundingBox();
+  for (const edge of [snapped.x, snapped.y]) assert.ok(Math.abs(edge - Math.round(edge / 16) * 16) <= 1);
+  await page.keyboard.press(']');
+  await page.locator('[data-view="layout"]').click();
   await page.getByRole('switch', { name: 'Lock panel positions' }).click();
+  assert.equal(await handles.isVisible(), false);
   assert.equal(await page.locator('#mevein-timers .mgt-resize').isVisible(), false);
   await page.evaluate(() => { document.getElementById('login').hidden = false; });
   assert.equal(await visible(), 0);
@@ -107,6 +138,7 @@ async function check(browser, userscript) {
   assert.equal(await page.locator('#mbt-details').isVisible(), false);
   await page.getByRole('button', { name: 'Expand', exact: true }).click();
   assert.equal(await page.locator('#mbt-details').isVisible(), true);
+  assert.ok(await page.locator('html[data-mtk-slate][data-mtk-snap]').count());
   assert.equal((await chat.boundingBox()).width, larger.width);
   await page.keyboard.press(']');
   await page.locator('[data-view="chat"]').click();

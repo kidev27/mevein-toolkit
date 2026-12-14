@@ -15,7 +15,7 @@ const meveinChatModel = (() => {
       size: number('size', 14, 10, 24),
       gap: number('gap', 2, 0, 10),
       opacity: number('opacity', 84, 0, 100),
-      background: hex(value?.background) ? value.background : '#0a1613',
+      background: hex(value?.background) ? value.background : null,
       colors: Object.fromEntries(Object.keys(channels).filter(id => hex(value?.colors?.[id]))
         .map(id => [id, value.colors[id]])),
       width: number('width', 500, 260, 10000),

@@ -7,7 +7,7 @@
     {
       "matches": ["https://mevein.com/play*"],
       "js": ["layout.js", "toolkit.js", "chat-model.js", "chat.js", "tracker.js", "timer-model.js", "timers.js", "upgrade-data.js", "upgrade-live.js", "upgrade-cost.js", "upgrade-bag.js", "upgrade.js", "gear-export-data.js", "gear-export-code.js", "gear-export.js"],
-      "css": ["tracker.css", "timers.css", "toolkit.css", "chat.css", "upgrade.css", "gear-export.css"],
+      "css": ["tracker.css", "timers.css", "toolkit.css", "chat.css", "upgrade.css", "gear-export.css", "slate.css"],
       "run_at": "document_idle"
     }
   ]

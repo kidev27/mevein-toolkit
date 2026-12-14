@@ -1,0 +1,70 @@
+/* Opt-in compact palette. Scoped to the Toolkit and customized chat. */
+html[data-mtk-slate] .mgt-panel,
+html[data-mtk-slate] #chat[data-mtc] {
+  --mtc-accent: #8dcaff;
+  --mtc-surface: #172333;
+  --mgt-muted: #adbed0;
+  --mgt-gold: var(--mtc-accent);
+  color: #e5edf5;
+  font-family: system-ui, sans-serif;
+  scrollbar-color: #51647d #101721;
+  scrollbar-width: thin;
+}
+html[data-mtk-slate] .mgt-panel {
+  background: rgb(18 25 35 / var(--mtk-opacity, .98));
+  border-color: #425265;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px #04081066;
+}
+html[data-mtk-slate] #mevein-gold-tracker { --mtc-accent: #ffcf75; }
+html[data-mtk-slate] #mevein-timers { --mtc-accent: #bea8ff; }
+html[data-mtk-slate] #mevein-upgrade-planner { --mtc-accent: #78e0c1; }
+html[data-mtk-slate] .mgt-panel header {
+  padding: 4px 8px 4px 10px;
+  background: #658eb017;
+  border-left: 3px solid var(--mtc-accent);
+  border-bottom: 1px solid #334151;
+}
+html[data-mtk-slate] .mgt-panel header strong {
+  font: 650 14px/1.3 system-ui, sans-serif;
+  color: #eef5fd;
+  text-shadow: none;
+}
+html[data-mtk-slate] .mgt-panel header button { color: #bed0e1; }
+html[data-mtk-slate] .mgt-panel :is(div,section) { scrollbar-color: #51647d #101721; }
+html[data-mtk-slate] .mgt-panel .mgt-resize {
+  background: linear-gradient(135deg, transparent 54%, #73879b 55% 60%, transparent 61% 69%, #73879b 70% 75%, transparent 76%);
+}
+html[data-mtk-slate] .mgt-panel :is(.mgt-actions, form, .mtc-actions, .mtc-colors, .mtk-content) button,
+html[data-mtk-slate] #mevein-upgrade-planner :is(input, select),
+html[data-mtk-slate] #mevein-toolkit select,
+html[data-mtk-slate] #mbt-details :is(select, input, button) {
+  background: #1e2b3c;
+  border-color: #46566b;
+  border-radius: 3px;
+  color: #e5edf5;
+  font-family: inherit;
+}
+html[data-mtk-slate] #mevein-gold-tracker [data-role="start"] { background: #ffcf75; color: #151c26; }
+html[data-mtk-slate] #mevein-gold-tracker dl { margin: 9px 0; }
+html[data-mtk-slate] .mbt-row { padding: 6px 0; border-color: #334151; }
+html[data-mtk-slate] .mbt-row span { background: #0c111a; font-variant-numeric: tabular-nums; }
+html[data-mtk-slate] #mevein-upgrade-planner :is(.mup-step, .mup-tile, .mup-icon) { background: #101620; }
+html[data-mtk-slate] #mevein-toolkit .mtk-tool { padding: 10px 0; border-color: #334151; }
+html[data-mtk-slate] #mevein-toolkit .mtk-tool .mtk-icon { border-color: #354d68; background: #182536; border-radius: 4px; }
+html[data-mtk-slate] #mevein-toolkit nav button[aria-pressed="true"] { background: #599bd518; }
+html[data-mtk-slate] #mevein-toolkit input[role="switch"] { background: #18202c; border-color: #526175; }
+html[data-mtk-slate] #mevein-toolkit input[role="switch"]:checked { background: #346eaa; border-color: var(--mtc-accent); }
+html[data-mtk-slate] #mevein-toolkit input[type="range"] { accent-color: var(--mtc-accent); }
+
+html[data-mtk-slate] #chat[data-mtc] { --cut: 0px; --gold: var(--mtc-accent); }
+html[data-mtk-slate] #chat[data-mtc]::before { inset: 0; height: auto; box-shadow: inset 0 0 0 1px #637589; }
+html[data-mtk-slate] #chat[data-mtc] #chat-tabs { border-color: #3e5168; gap: 5px; }
+html[data-mtk-slate] #chat[data-mtc] #chat-tabs .tab { color: #b4c4d6; padding: 3px 6px; }
+html[data-mtk-slate] #chat[data-mtc] #chat-tabs .tab:is(.on, :hover) {
+  background: #a1d2ff16;
+  color: var(--mtc-tab, var(--mtc-accent));
+}
+html[data-mtk-slate] #chat[data-mtc] #chat-lines { scrollbar-width: thin; text-shadow: none; }
+html[data-mtk-slate] #chat[data-mtc] #chat-lines [data-mtc-time]::before { color: #9db1cd; }
+html[data-mtk-slate] #chat[data-mtc] #chat-input { background: #101620; color: #eef5fd; border-color: #44566d; }

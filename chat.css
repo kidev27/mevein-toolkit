@@ -71,3 +71,24 @@
   .mtc-colors { grid-template-columns: 1fr; }
   #mevein-toolkit nav { padding: 0 5px; gap: 3px; font-size: 12px; }
 }
+
+#chat[data-mtc] #chat-tabs .tab.on { border-bottom-color: var(--mtc-tab, var(--gold)); }
+#chat[data-mtc] #chat-tabs .tab.unread::after { background: var(--mtc-tab, var(--gold)); }
+html[data-mtk-locked] #chat[data-mtc] .mtc-handles { display: none; }
+html[data-mtk-locked] #chat[data-mtc] #chat-tabs { margin-right: 0; }
+#chat[data-mtc-reading].faded { opacity: 1; }
+#chat[data-mtc] .mtc-latest {
+  position: absolute;
+  bottom: 10px;
+  right: 22px;
+  border: 1px solid var(--mtc-accent, #c3ac72);
+  background: var(--mtc-surface, #10271f);
+  color: var(--mtc-accent, #f1d695);
+  border-radius: 5px;
+  font: 600 12px system-ui, sans-serif;
+  padding: 5px 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px #0006;
+}
+#chat[data-mtc].typing .mtc-latest { bottom: 46px; }
+#chat[data-mtc] .mtc-latest[hidden] { display: none; }
