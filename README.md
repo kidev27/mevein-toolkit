@@ -53,7 +53,7 @@ Mevein doesn't tell players the success chances, so the totals are the minimum: 
 
 ## Copy your character and gear for Discord
 
-Open your Character window (<kbd>C</kbd>) once, then open your inventory and click **Copy** in the empty square beside your tool slot. The toolkit reads your class, level, attribute points, glory and name from the Character window and the tooltips of your worn gear, mount and pet, and copies them as one line. In Discord, paste it into `/playerstats code:` for a character sheet, or run `/viewgear` and paste it for a collage of your gear as item cards. The button turns green and says "Copied". If the Character window hasn't been opened yet, only your gear is copied and a green note says so. If any piece can't be read, a red note beside it says which one, and nothing is copied. The game must be in English. The tool isn't exported. [Gear export format and limits](docs/gear-export.md)
+Open your Character window (<kbd>C</kbd>) and your inventory, then click **Copy** in the empty square beside your tool slot. The toolkit reads your class, level, attribute points, glory and name from the Character window and the tooltips of your worn gear, mount and pet, and copies them as one line. In Discord, paste it into `/playerstats code:` for a character sheet, or run `/viewgear` and paste it for a collage of your gear as item cards. The button turns green and says "Copied". If the Character window isn't open, a red note says to open it, and nothing is copied. If any piece can't be read, a red note beside it says which one, and nothing is copied. The game must be in English. The tool isn't exported. [Gear export format and limits](docs/gear-export.md)
 
 ## Privacy and permissions
 

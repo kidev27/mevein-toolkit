@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Copy now needs the Character window (<kbd>C</kbd>) open as well as the inventory. The game updates that window only while it is open, so a closed one could copy out-of-date level or points. Copying gear alone is gone: with the window closed, a red note says to open it and nothing is copied.
+
 ## 0.6.1
 
 - New setting, **Start panels minimized**: press <kbd>]</kbd> and tick it, and the Gold Tracker and Upgrade Planner open minimized every time the game loads. Click **Expand** on a panel to see it. It's off by default.

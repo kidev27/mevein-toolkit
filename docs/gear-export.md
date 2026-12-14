@@ -8,7 +8,7 @@ The game's equipment squares don't say which item they hold, but each item's too
 
 From each gear tooltip it takes the item, quality, upgrade level, corruption, each bonus line with its value and roll, and each jewel with its level and value. Mounts and pets have no quality, base stats or jewels: from a mount it takes the item, its upgrade level ("Level +5 / +9") and each bonus line; from a pet, the item and each bonus line. A pet can carry a name its owner gave it, shown as the tooltip title; the item's own name is on the next line, and that is the one the toolkit reads. Values are kept as shown in the game, so the bot doesn't recalculate them.
 
-From the Character window it takes your name, level, class, the points you put into each attribute (each attribute's tooltip says "246 points put in"), your glory, which sets your headgear tier, and your guild's Lucky rank (the LUCK tooltip says "Guild Lucky perk: +3%"). The game fills that window only once you open it, and its text stays after you close it. Before you have opened it, Copy copies your gear alone and its note says to open the Character window (<kbd>C</kbd>) and click Copy again. The window updates only while it is open, so after spending points or changing class, open it again before copying.
+From the Character window it takes your name, level, class, the points you put into each attribute (each attribute's tooltip says "246 points put in"), your glory, which sets your headgear tier, and your guild's Lucky rank (the LUCK tooltip says "Guild Lucky perk: +3%"). The game updates that window only while it is open, so the Character window (<kbd>C</kbd>) and your inventory must both be open when you click **Copy**. If the Character window is closed, a red note says to open it, and nothing is copied.
 
 The tooltip says how many bonuses and jewels the item holds ("Bonuses 4 / 4" on mounts and pets). If the toolkit reads a different number of lines, it stops and copies nothing. It also copies nothing if any slot can't be read. It never fills in a value it couldn't read.
 
@@ -28,7 +28,7 @@ The copied text is one line: a character code, then one share code per worn item
 mvc1:sigil:l83:int246:glory3:perk-luck3:name-legend27 mv1:sword_15:q100:u7:c5:bfind@74=0.231:jsapphire+4=27 mv1:helmet_15:q97:u5:bcrit@61=0.017 mv1:mount_firewolf:u5:bsta@53=14 mv1:pet_werewolf:bint@96=10
 ```
 
-- The character code is `mvc1:<class id>:l<level>`, then `<attribute><points>` for each attribute with points put in (`str`, `sta`, `dex`, `int`, `wis`, `luck`), `glory<tier>` when you wear glory headgear, `perk-luck<rank>` for the guild Lucky perk and `name-<URL-encoded name>`. It is the same code a MeveinX sheet's **Share code** button gives. It is left out when the Character window hasn't been read.
+- The character code is `mvc1:<class id>:l<level>`, then `<attribute><points>` for each attribute with points put in (`str`, `sta`, `dex`, `int`, `wis`, `luck`), `glory<tier>` when you wear glory headgear, `perk-luck<rank>` for the guild Lucky perk and `name-<URL-encoded name>`. It is the same code a MeveinX sheet's **Share code** button gives.
 - Then come the items in this order: `weapon`, `helmet`, `armor`, `boots`, `ring`, `necklace`, `cape`, `mount`, `pet`. An empty slot is skipped. Each is a MeveinX `mv1` share code: `mv1:<item id>:q<quality>:u<upgrade>`, then `:c<corruption>` when it isn't 0. A mount's code has no quality (`mv1:<item id>:u<upgrade>`) and a pet's has neither (`mv1:<item id>`). Then come `:b<stat>@<roll>=<value>` per bonus line and `:j<jewel>+<level>=<value>` per jewel, in tooltip order. Percent values are fractions, so "+1.4%" is `0.014`.
 
 Toolkit 0.4 and 0.5 copied a JSON object (`"format": "mevein-loadout"`) holding the same share codes; the bot still reads it. [test/fixtures/loadout-v2.json](../test/fixtures/loadout-v2.json) is that export of real equipped gear, mount and pet ([test/fixtures/companion-tooltips.json](../test/fixtures/companion-tooltips.json) holds the mount and pet tooltips), and the tests check that today's copy holds the same share codes.
@@ -45,9 +45,9 @@ node --test
 ## Manual verification
 
 1. Open your inventory. Check that a **Copy** button sits in the empty square to the right of the tool slot.
-2. Click it. Check that it turns green, says "Copied", and turns back to "Copy" after a moment.
-3. Paste into a text editor. Check that each worn gear item, the mount and the pet are listed, and that each code matches its tooltip. If you haven't opened the Character window since loading the game, check that a green note says to open it, and that the text starts with `mv1:`.
-4. Open the Character window (<kbd>C</kbd>), close it, and click **Copy** again. Check that no note appears and that the text starts with `mvc1:` followed by your class, level, the points you put in each attribute, your glory tier and your name. Paste it into `/playerstats code:` and check the sheet against the Character window.
+2. With the Character window closed, click it. Check that a red note says to open the Character window and that nothing was copied.
+3. Open the Character window (<kbd>C</kbd>) and click **Copy** again. Check that it turns green, says "Copied", and turns back to "Copy" after a moment.
+4. Paste into a text editor. Check that the text starts with `mvc1:` followed by your class, level, the points you put in each attribute, your glory tier and your name, and that each worn gear item, the mount and the pet follow with codes matching their tooltips. Paste it into `/playerstats code:` and check the sheet against the Character window.
 5. Hover an item, click **Copy**, and check that the item's tooltip still behaves normally afterwards and nothing moved.
 6. Take off a piece of gear and copy again. Check that its slot is left out.
 7. Press <kbd>]</kbd>, turn off **Gear Export**, and check that the button disappears.

@@ -109,9 +109,11 @@
     return equipment;
   }
 
-  // The game fills the Character window only when it is opened, and its text stays after it closes.
+  // The game fills and refreshes the Character window only while it is open; closed, its text can be out of date.
   function readCharacter() {
     try {
+      const sheet = document.getElementById('charwin');
+      if (!sheet || sheet.style.display === 'none') return null;
       const sub = document.getElementById('ch-sub')?.textContent;
       if (!sub) return null;
       const glory = [...document.querySelectorAll('#ch-who .row')]
@@ -150,12 +152,13 @@
       return;
     }
     const character = readCharacter();
+    if (!character) {
+      show('bad', 'Open your Character window (C) too, then click Copy. Your level and stat points are read from it. Nothing was copied.');
+      return;
+    }
     const text = meveinCopyText(data, equipment, character);
-    // Gear alone still pastes into the bot; the note says how to include the level and stat points too.
-    const copied = () => character ? show('ok')
-      : show('ok', 'Copied your gear. To copy your level and stat points too, open your Character window (C) once, then click Copy again.');
     if (!navigator.clipboard?.writeText) return offerText(text);
-    navigator.clipboard.writeText(text).then(copied, () => offerText(text));
+    navigator.clipboard.writeText(text).then(() => show('ok'), () => offerText(text));
   });
 
   show('');
