@@ -17,6 +17,9 @@ const metadata = [
   `// @updateURL    ${rawMain}`,
   `// @downloadURL  ${rawMain}`,
   '// @grant        GM_addStyle',
+  '// @grant        GM_info',
+  '// @grant        GM_xmlhttpRequest',
+  '// @connect      api.github.com',
   '// @run-at       document-idle',
   '// @noframes',
   '// ==/UserScript=='

@@ -27,8 +27,23 @@ async function check(browser, userscript) {
       </div>
       <script>window.GM_addStyle = css => document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));</script>` })
     : route.abort());
+  let checks = 0, tag = 'v0.1.0';
+  await page.route('https://api.github.com/repos/kidev27/mevein-toolkit/releases/latest', route => {
+    checks++;
+    return route.fulfill({ status: tag ? 200 : 503, headers: { 'Access-Control-Allow-Origin': '*' },
+      json: { tag_name: tag, body: 'New features <iframe>\n## Install or update\nInstructions' } });
+  });
   async function load() {
     await page.goto('https://mevein.com/play');
+    await page.evaluate(({ userscript, version }) => {
+      if (userscript) {
+        window.GM_info = { script: { version } };
+        window.GM_xmlhttpRequest = async options => {
+          const r = await fetch(options.url);
+          options.onload({ status: r.status, response: await r.json() });
+        };
+      } else window.chrome.runtime = { getManifest: () => ({ version }) };
+    }, { userscript, version: require('../manifest.json').version });
     if (userscript) await page.addScriptTag({ path: file('mevein-toolkit.user.js') });
     else {
       for (const name of manifest.css) await page.addStyleTag({ path: file(name) });
@@ -50,6 +65,7 @@ async function check(browser, userscript) {
     document.getElementById('hud').hidden = false;
   });
   assert.equal(await visible(), 0);
+  assert.equal(checks, 0);
   await enter();
   assert.equal(await visible(), 4);
   await page.locator('#chat-input').press(']');
@@ -174,6 +190,48 @@ async function check(browser, userscript) {
   assert.equal(await chat.getAttribute('data-mtc-always'), null);
   assert.equal(await handles.count(), 0);
   assert.equal((await chat.boundingBox()).width, 416);
+  await page.locator('[data-view=updates]').click();
+  const manual = page.getByRole('button', { name: 'Check now' });
+  const notice = page.locator('#mtk-update');
+  assert.equal(checks, 1); // Reload within 24 hours used the cache.
+  tag = 'v9.10.0';
+  await manual.click();
+  await notice.waitFor({ timeout: 3000 });
+  assert.equal(await notice.locator('a').getAttribute('href'), userscript
+    ? 'https://raw.githubusercontent.com/kidev27/mevein-toolkit/v9.10.0/mevein-toolkit.user.js'
+    : 'https://github.com/kidev27/mevein-toolkit/releases/tag/v9.10.0');
+  await notice.locator('button').first().click();
+  assert.equal(await page.locator('.mtk-release details p').innerText(), 'New features <iframe>');
+  assert.equal(await notice.isVisible(), false);
+  await page.getByRole('button', { name: 'Skip this version' }).click();
+  assert.equal(await page.locator('html[data-mtk-update]').count(), 0);
+  await load();
+  await enter();
+  assert.equal(await notice.isVisible(), false);
+  assert.equal(checks, 2);
+  await page.keyboard.press(']');
+  await page.locator('[data-view=updates]').click();
+  tag = 'v9.10.1';
+  await manual.click();
+  await notice.getByRole('button', { name: 'Later' }).click({ timeout: 3000 });
+  assert.equal(await notice.isVisible(), false);
+  tag = null;
+  await manual.click();
+  await page.getByText(/Could not check GitHub/).waitFor({ timeout: 3000 });
+  tag = 'v9.10.2';
+  await page.evaluate(() => {
+    const key = 'mevein-toolkit.release.v1';
+    const cached = JSON.parse(localStorage.getItem(key));
+    cached.at -= 86400001;
+    localStorage.setItem(key, JSON.stringify(cached));
+  });
+  await load();
+  assert.equal(checks, 4);
+  await enter();
+  await notice.getByText(/9.10.2/).waitFor({ timeout: 3000 });
+  assert.equal(checks, 5);
+  await page.evaluate(() => { document.getElementById('login').hidden = false; });
+  assert.equal(await notice.isVisible(), false);
   assert.deepEqual(errors, []);
   await page.close();
 }
@@ -182,7 +240,7 @@ async function check(browser, userscript) {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     for (const userscript of [false, true]) await check(browser, userscript);
-    console.log('Login, settings and chat checks passed for both builds.');
+    console.log('Login, settings, updates and chat checks passed for both builds.');
   } finally {
     await browser.close();
   }

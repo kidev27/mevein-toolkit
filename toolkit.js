@@ -41,7 +41,7 @@ const meveinToolkit = (() => {
       <button type="button" data-role="close" aria-label="Close settings" title="Close settings">${icon('close')}</button>
     </header>
     <nav aria-label="Toolkit settings">
-      <button data-view="tools">Tools</button><button data-view="layout">Layout</button><button data-view="chat">Chat</button><button data-view="alerts">Alerts</button>
+      <button data-view="tools">Tools</button><button data-view="layout">Layout</button><button data-view="chat">Chat</button><button data-view="alerts">Alerts</button><button data-view="updates">Updates</button>
     </nav>
     <div class="mtk-content">
       <section data-section="tools"><div class="mtk-tools"></div></section>
@@ -57,6 +57,7 @@ const meveinToolkit = (() => {
         <button type="button" class="mtk-reset">Reset panel positions &amp; sizes</button>
       </section>
       <section data-section="chat" hidden></section>
+      <section data-section="updates" hidden></section>
       <section data-section="alerts" hidden>
         <h3>Boss Timers</h3>
         <label class="mtk-setting">Countdown alerts<input type="checkbox" role="switch" value="alerts"></label>
