@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.2
 
 - Copy now needs the Character window (<kbd>C</kbd>) open as well as the inventory. The game updates that window only while it is open, so a closed one could copy out-of-date level or points. Copying gear alone is gone: with the window closed, a red note says to open it and nothing is copied.
 
