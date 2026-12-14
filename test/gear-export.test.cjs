@@ -9,7 +9,7 @@ const context = {};
 for (const file of ['gear-export-data.js', 'gear-export-code.js']) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context);
 }
-const { meveinGearCode, meveinLoadout } = vm.runInNewContext('({ meveinGearCode, meveinLoadout })', context);
+const { meveinGearCode, meveinCopyText, meveinCharacterCode } = vm.runInNewContext('({ meveinGearCode, meveinCopyText, meveinCharacterCode })', context);
 const data = vm.runInNewContext('MEVEIN_GEAR_DATA', context);
 const read = file => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', file), 'utf8'));
 const { _about, ...tooltips } = read('equipped-tooltips.json');
@@ -25,9 +25,35 @@ test('turns each live tooltip into the share code the bot accepted', () => {
   }
 });
 
-test('builds the version 2 export in slot order, whatever order the slots were read in', () => {
+test('copies the share codes in slot order, after the character code when there is one', () => {
   const equipment = Object.entries(allTooltips).reverse().map(([slot, lines]) => ({ slot, code: meveinGearCode(data, slot, lines).code }));
-  assert.deepEqual(JSON.parse(meveinLoadout(data, equipment)), expected);
+  const gear = expected.equipment.map(({ code }) => code).join(' ');
+  assert.equal(meveinCopyText(data, equipment, null), gear);
+  assert.equal(meveinCopyText(data, equipment, 'mvc1:sigil:l83'), `mvc1:sigil:l83 ${gear}`);
+});
+
+// The Character window's text, as the game writes it (see readCharacter in gear-export.js).
+const tip = (main, points, extra = '') => [main, ...(points ? [`${points} points put in`] : []), ...(extra ? [extra] : [])].join('\n');
+const characterWindow = {
+  name: 'legend27',
+  sub: 'Level 83 Dark Sigil',
+  attributes: [tip('Per point: +1 Max HP'), tip('Per point: +3 Max HP', 0), tip('Per point: +0.05% critical chance'),
+    tip('Per point: +0.1% critical chance, +4 Max MP\nBloodline: also +0.6 Min and Max Damage', 246),
+    tip('Per point: +4 Max MP', '1,005'), tip('Per point: +0.04% critical chance', 0, 'Guild Lucky perk: +3%')],
+  glory: '5,120'
+};
+
+test('reads the class, level, points put in, glory tier, Lucky rank and name from the Character window', () => {
+  assert.equal(meveinCharacterCode(data, characterWindow), 'mvc1:sigil:l83:int246:wis1005:glory3:perk-luck3:name-legend27');
+  assert.equal(meveinCharacterCode(data, { ...characterWindow, name: 'Kinu Ōno', glory: '' }), 'mvc1:sigil:l83:int246:wis1005:perk-luck3:name-Kinu%20%C5%8Cno');
+  assert.equal(meveinCharacterCode(data, { ...characterWindow, sub: 'Level 1 Archer', attributes: characterWindow.attributes.map(() => 'Per point'), glory: '0' }),
+    'mvc1:ninja:l1:name-legend27');
+});
+
+test('leaves the character out when the characterWindow was never opened or reads differently', () => {
+  assert.equal(meveinCharacterCode(data, { name: '', sub: '', attributes: [], glory: '' }), null);
+  assert.equal(meveinCharacterCode(data, { ...characterWindow, sub: 'Niveau 83 Sigil sombre' }), null);
+  assert.equal(meveinCharacterCode(data, { ...characterWindow, attributes: characterWindow.attributes.slice(1) }), null);
 });
 
 test('keeps fractional quality, ancient and switched-off bonuses, and +0 jewels', () => {

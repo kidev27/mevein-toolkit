@@ -1,6 +1,6 @@
 # Gear export
 
-The **Copy** button in the empty square beside the tool slot of your inventory copies your equipped gear as text. Run `/viewgear` in Discord and paste it, and the MeveinX bot posts a collage of your gear as item cards.
+The **Copy** button in the empty square beside the tool slot of your inventory copies your character and equipped gear as one line of text. In Discord, paste it into `/playerstats code:` for a character sheet, or into `/viewgear` for a collage of your gear as item cards.
 
 ## What it reads
 
@@ -8,38 +8,30 @@ The game's equipment squares don't say which item they hold, but each item's too
 
 From each gear tooltip it takes the item, quality, upgrade level, corruption, each bonus line with its value and roll, and each jewel with its level and value. Mounts and pets have no quality, base stats or jewels: from a mount it takes the item, its upgrade level ("Level +5 / +9") and each bonus line; from a pet, the item and each bonus line. A pet can carry a name its owner gave it, shown as the tooltip title; the item's own name is on the next line, and that is the one the toolkit reads. Values are kept as shown in the game, so the bot doesn't recalculate them.
 
+From the Character window it takes your name, level, class, the points you put into each attribute (each attribute's tooltip says "246 points put in"), your glory, which sets your headgear tier, and your guild's Lucky rank (the LUCK tooltip says "Guild Lucky perk: +3%"). The game fills that window only once you open it, and its text stays after you close it. Before you have opened it, Copy copies your gear alone and its note says to open the Character window (<kbd>C</kbd>) and click Copy again. The window updates only while it is open, so after spending points or changing class, open it again before copying.
+
 The tooltip says how many bonuses and jewels the item holds ("Bonuses 4 / 4" on mounts and pets). If the toolkit reads a different number of lines, it stops and copies nothing. It also copies nothing if any slot can't be read. It never fills in a value it couldn't read.
 
 ## Limits
 
 - The game must be in English. Stat names are translated, and the toolkit matches the English ones.
+- The Character window shows no other guild perks. Set Vitality, Fury and Bulwark with `/playerstats` options.
 - The seven gear slots, the mount and the pet are exported. The tool and wedding wear are skipped.
 - Ancient bonuses (✸) are exported with their values, but the share code has no ancient marker, so the bot shows them as ordinary bonuses.
 - Item names and IDs come from a copy of the bot's catalog, [gear-export-data.js](../gear-export-data.js). Gear the game adds later is refused with "isn't in the toolkit's item list yet" until that copy is refreshed.
 
-## Format, version 2
+## Format
 
-The copied text is one JSON object:
+The copied text is one line: a character code, then one share code per worn item, separated by spaces.
 
-```json
-{
-  "format": "mevein-loadout",
-  "version": 2,
-  "equipment": [
-    { "slot": "weapon", "code": "mv1:sword_15:q100:u7:c5:bfind@74=0.231:bsta@67=30:bdefense@70=64:bint@61=29:jsapphire+4=27:jsapphire+3=22.5" },
-    { "slot": "helmet", "code": "mv1:helmet_15:q97:u5:bcrit@61=0.017:bmindmg@75=7:bmaxdmg@79=9" },
-    { "slot": "mount", "code": "mv1:mount_firewolf:u5:bmp@39=43:bsta@53=14:bdefense@54=31:bcrit@69=0.018" },
-    { "slot": "pet", "code": "mv1:pet_werewolf:bsta@98=10:bmaxdmg@67=4:bmindmg@49=2:bint@96=10" }
-  ]
-}
+```text
+mvc1:sigil:l83:int246:glory3:perk-luck3:name-legend27 mv1:sword_15:q100:u7:c5:bfind@74=0.231:jsapphire+4=27 mv1:helmet_15:q97:u5:bcrit@61=0.017 mv1:mount_firewolf:u5:bsta@53=14 mv1:pet_werewolf:bint@96=10
 ```
 
-- `format` is always `mevein-loadout`. A reader rejects any other value.
-- `version` is `2`. A reader rejects a version it doesn't know. Version 1 was the same without the `mount` and `pet` slots.
-- `equipment` lists one entry per worn gear slot, in this order: `weapon`, `helmet`, `armor`, `boots`, `ring`, `necklace`, `cape`, `mount`, `pet`. An empty slot has no entry. Each slot appears at most once. The game has one ring slot.
-- `code` is a MeveinX `mv1` share code for the item in that slot: `mv1:<item id>:q<quality>:u<upgrade>`, then `:c<corruption>` when it isn't 0. A mount's code has no quality (`mv1:<item id>:u<upgrade>`) and a pet's has neither (`mv1:<item id>`). Then come `:b<stat>@<roll>=<value>` per bonus line and `:j<jewel>+<level>=<value>` per jewel, in tooltip order. Percent values are fractions, so "+1.4%" is `0.014`.
+- The character code is `mvc1:<class id>:l<level>`, then `<attribute><points>` for each attribute with points put in (`str`, `sta`, `dex`, `int`, `wis`, `luck`), `glory<tier>` when you wear glory headgear, `perk-luck<rank>` for the guild Lucky perk and `name-<URL-encoded name>`. It is the same code a MeveinX sheet's **Share code** button gives. It is left out when the Character window hasn't been read.
+- Then come the items in this order: `weapon`, `helmet`, `armor`, `boots`, `ring`, `necklace`, `cape`, `mount`, `pet`. An empty slot is skipped. Each is a MeveinX `mv1` share code: `mv1:<item id>:q<quality>:u<upgrade>`, then `:c<corruption>` when it isn't 0. A mount's code has no quality (`mv1:<item id>:u<upgrade>`) and a pet's has neither (`mv1:<item id>`). Then come `:b<stat>@<roll>=<value>` per bonus line and `:j<jewel>+<level>=<value>` per jewel, in tooltip order. Percent values are fractions, so "+1.4%" is `0.014`.
 
-[test/fixtures/loadout-v2.json](../test/fixtures/loadout-v2.json) is a complete example, read from real equipped gear, mount and pet ([test/fixtures/companion-tooltips.json](../test/fixtures/companion-tooltips.json) holds the mount and pet tooltips). [test/fixtures/loadout-v1.json](../test/fixtures/loadout-v1.json) is the same gear in version 1.
+Toolkit 0.4 and 0.5 copied a JSON object (`"format": "mevein-loadout"`) holding the same share codes; the bot still reads it. [test/fixtures/loadout-v2.json](../test/fixtures/loadout-v2.json) is that export of real equipped gear, mount and pet ([test/fixtures/companion-tooltips.json](../test/fixtures/companion-tooltips.json) holds the mount and pet tooltips), and the tests check that today's copy holds the same share codes.
 
 ## Update the item list
 
@@ -54,8 +46,9 @@ node --test
 
 1. Open your inventory. Check that a **Copy** button sits in the empty square to the right of the tool slot.
 2. Click it. Check that it turns green, says "Copied", and turns back to "Copy" after a moment.
-3. Paste into a text editor. Check that each worn gear item, the mount and the pet are listed, and that each code matches its tooltip.
-4. Hover an item, click **Copy**, and check that the item's tooltip still behaves normally afterwards and nothing moved.
-5. Take off a piece of gear and copy again. Check that its slot is left out.
-6. Press <kbd>]</kbd>, turn off **Gear Export**, and check that the button disappears.
-7. Repeat steps 1 to 3 with the Tampermonkey script and the unpacked extension disabled.
+3. Paste into a text editor. Check that each worn gear item, the mount and the pet are listed, and that each code matches its tooltip. If you haven't opened the Character window since loading the game, check that a green note says to open it, and that the text starts with `mv1:`.
+4. Open the Character window (<kbd>C</kbd>), close it, and click **Copy** again. Check that no note appears and that the text starts with `mvc1:` followed by your class, level, the points you put in each attribute, your glory tier and your name. Paste it into `/playerstats code:` and check the sheet against the Character window.
+5. Hover an item, click **Copy**, and check that the item's tooltip still behaves normally afterwards and nothing moved.
+6. Take off a piece of gear and copy again. Check that its slot is left out.
+7. Press <kbd>]</kbd>, turn off **Gear Export**, and check that the button disappears.
+8. Repeat steps 1 to 4 with the Tampermonkey script and the unpacked extension disabled.

@@ -91,8 +91,37 @@ function meveinCompanionCode(data, slot, text) {
   return { name, code: parts.join(':') };
 }
 
-/** The text that is copied: version 2 of the mevein-loadout format, gear in a fixed slot order. */
-function meveinLoadout(data, equipment) {
+const meveinWhole = text => Number(String(text).replace(/[^\d]/g, ''));
+
+/**
+ * The character part of the copy, such as `mvc1:sigil:l83:int246:glory2:perk-luck3:name-legend27`, read from the
+ * Character window's English text. `sheet` is { name, sub ("Level 83 Dark Sigil"), attributes (each attribute row's
+ * tooltip, in the window's STR to LUCK order), glory (the Glory row's number) }. Returns null when the window hasn't
+ * been filled yet or doesn't read as expected, so the copy falls back to gear alone.
+ */
+function meveinCharacterCode(data, sheet) {
+  const { character } = data;
+  const sub = String(sheet.sub || '').trim().match(/^Level\s+([\d,.]+)\s+(.+)$/);
+  const classId = sub && character.classes[sub[2].trim().toLowerCase()];
+  if (!classId || sheet.attributes.length !== character.attributes.length) return null;
+  const parts = ['mvc1', classId, `l${meveinWhole(sub[1])}`];
+  character.attributes.forEach((stat, index) => {
+    // Only attributes with points in them carry the line, e.g. "246 points put in".
+    const points = sheet.attributes[index].match(/^([\d,.]+) points put in$/m);
+    if (points && meveinWhole(points[1])) parts.push(`${stat}${meveinWhole(points[1])}`);
+  });
+  const fame = meveinWhole(sheet.glory || '0');
+  const tier = character.glory.filter(needed => fame >= needed).length;
+  if (tier) parts.push(`glory${tier}`);
+  const lucky = sheet.attributes[character.attributes.indexOf('luck')].match(/^Guild Lucky perk: \+([\d.]+)%$/m);
+  if (lucky) parts.push(`perk-luck${Math.round(Number(lucky[1]) / character.luckyPerk)}`);
+  const name = String(sheet.name || '').trim();
+  if (name) parts.push(`name-${encodeURIComponent(name)}`);
+  return parts.join(':');
+}
+
+/** The text that is copied: the character code when there is one, then each item's share code in slot order. */
+function meveinCopyText(data, equipment, character) {
   const order = equipment.slice().sort((a, b) => data.slots.indexOf(a.slot) - data.slots.indexOf(b.slot));
-  return JSON.stringify({ format: 'mevein-loadout', version: 2, equipment: order.map(({ slot, code }) => ({ slot, code })) });
+  return [character, ...order.map(({ code }) => code)].filter(Boolean).join(' ');
 }

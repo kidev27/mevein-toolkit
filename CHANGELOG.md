@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Copy also copies your character from the Character window: class, level, the points you put into each attribute, glory headgear tier, guild Lucky rank and name. Paste it into the MeveinX bot's `/playerstats code:` for your sheet with nothing else to fill in, or into `/viewgear` for the gear collage.
+- If the Character window hasn't been opened yet, Copy copies your gear alone, and its note says to open the window and copy again.
+- The copied text is now a MeveinX character code followed by each item's share code, instead of JSON. Update the MeveinX bot before pasting it.
+
 ## 0.5.0
 
 - Gear Export also copies your mount, with its upgrade level and bonuses, and your pet's bonuses. Pets with a name of their own are read by their item name.

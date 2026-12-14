@@ -11,7 +11,7 @@
   const button = document.createElement('button');
   button.type = 'button';
   button.id = 'mevein-gear-export';
-  button.title = 'Copy equipped gear, mount and pet for MeveinX';
+  button.title = 'Copy your character, equipped gear, mount and pet for MeveinX';
   // Screen readers announce "Copied" when the label changes.
   button.setAttribute('aria-live', 'polite');
   const note = document.createElement('div');
@@ -23,7 +23,7 @@
   const isOn = meveinToolkit.register({
     id: 'gear-export',
     name: 'Gear Export',
-    description: 'A Copy button in your inventory that copies your equipped gear for the MeveinX Discord bot.',
+    description: 'A Copy button in your inventory that copies your character and equipped gear for the MeveinX Discord bot.',
     onChange: place
   });
 
@@ -106,7 +106,26 @@
       throw new Error(`${problems[0]}${problems.length > 1 ? ` (and ${problems.length - 1} more)` : ''} Nothing was copied. Try again.`);
     }
     if (!equipment.length) throw new Error("You aren't wearing any gear to copy.");
-    return meveinLoadout(data, equipment);
+    return equipment;
+  }
+
+  // The game fills the Character window only when it is opened, and its text stays after it closes.
+  function readCharacter() {
+    try {
+      const sub = document.getElementById('ch-sub')?.textContent;
+      if (!sub) return null;
+      const glory = [...document.querySelectorAll('#ch-who .row')]
+        .find(row => row.firstElementChild?.textContent.trim() === 'Glory')?.lastElementChild?.textContent;
+      return meveinCharacterCode(data, {
+        // The name's own text, without the glory badge the game puts after it.
+        name: document.getElementById('ch-name')?.firstChild?.textContent ?? '',
+        sub,
+        attributes: [...document.querySelectorAll('#ch-attrs .attr')].map(row => row.title),
+        glory
+      });
+    } catch {
+      return null;
+    }
   }
 
   // Without clipboard access, the export is shown selected so Ctrl+C copies it.
@@ -123,15 +142,20 @@
 
   button.addEventListener('click', event => {
     event.stopPropagation();
-    let text;
+    let equipment;
     try {
-      text = capture();
+      equipment = capture();
     } catch (error) {
       show('bad', error.message);
       return;
     }
+    const character = readCharacter();
+    const text = meveinCopyText(data, equipment, character);
+    // Gear alone still pastes into the bot; the note says how to include the level and stat points too.
+    const copied = () => character ? show('ok')
+      : show('ok', 'Copied your gear. To copy your level and stat points too, open your Character window (C) once, then click Copy again.');
     if (!navigator.clipboard?.writeText) return offerText(text);
-    navigator.clipboard.writeText(text).then(() => show('ok'), () => offerText(text));
+    navigator.clipboard.writeText(text).then(copied, () => offerText(text));
   });
 
   show('');
