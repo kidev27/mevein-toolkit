@@ -3,7 +3,7 @@
 // @author       kidev27
 // @namespace    https://github.com/kidev27/mevein-toolkit
 // @version      0.7.1
-// @description  Track gold per hour, plan gear upgrades and export your gear in Mevein.
+// @description  Track gold and boss timers, plan gear upgrades and export your gear in Mevein.
 // @match        https://mevein.com/play*
 // @updateURL    https://raw.githubusercontent.com/kidev27/mevein-toolkit/main/mevein-toolkit.user.js
 // @downloadURL  https://raw.githubusercontent.com/kidev27/mevein-toolkit/main/mevein-toolkit.user.js
@@ -17,7 +17,7 @@
 'use strict';
 // The Gold Tracker panel shows the toolkit is already running, for example from the Chrome extension.
 if (document.getElementById('mevein-gold-tracker')) return;
-GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n\n#mevein-toolkit .mtk-tools {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px 4px;\n}\n\n#mevein-toolkit .mtk-tool {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 10px;\n  align-items: start;\n  cursor: pointer;\n}\n\n#mevein-toolkit .mtk-option {\n  margin: 8px 12px 0;\n  padding-top: 10px;\n  border-top: 1px solid #b49a563f;\n}\n\n#mevein-toolkit .mtk-tool input {\n  margin-top: 3px;\n  accent-color: var(--mgt-gold);\n}\n\n#mevein-toolkit .mtk-tool span {\n  display: grid;\n  gap: 2px;\n}\n\n#mevein-toolkit .mtk-tool small,\n#mevein-toolkit .mtk-hint {\n  color: var(--mgt-muted);\n}\n\n#mevein-toolkit .mtk-hint {\n  margin: 8px 12px 12px;\n  font-size: 12px;\n}\n\n#mevein-toolkit kbd {\n  padding: 0 5px;\n  border: 1px solid var(--mgt-muted);\n  border-radius: 3px;\n  font: inherit;\n}\n\n#mevein-upgrade-planner { --mup-short: #ff7a6b; }\n#mevein-upgrade-planner #mup-details {\n  padding: 10px 12px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }\n#mevein-upgrade-planner .mup-icon {\n  position: relative;\n  flex: none;\n  width: 46px;\n  height: 46px;\n  display: grid;\n  place-items: center;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }\n#mevein-upgrade-planner [data-role=\"plus\"] {\n  position: absolute;\n  top: 0;\n  right: 2px;\n  color: #fff;\n  font: bold 11px system-ui, sans-serif;\n  text-shadow: 0 0 2px #000;\n}\n#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }\n#mevein-upgrade-planner input,\n#mevein-upgrade-planner select {\n  box-sizing: border-box;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  padding: 2px 6px;\n  color: #eee7d4;\n  background: #0c1813;\n  font: inherit;\n}\n#mevein-upgrade-planner [data-role=\"item\"] { width: 100%; font: 16px/1.3 Georgia, serif; }\n#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }\n#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }\n#mevein-upgrade-planner h3 {\n  margin: 12px 0 6px;\n  color: var(--mgt-gold);\n  font: 600 11.5px system-ui, sans-serif;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n}\n#mevein-upgrade-planner .mup-step {\n  margin-bottom: 7px;\n  padding: 7px 8px;\n  border: 1px solid #b49a5630;\n  border-radius: 4px;\n  background: #0b17123a;\n}\n#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }\n#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }\n#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }\n#mevein-upgrade-planner .mup-coin {\n  display: inline-block;\n  width: 13px;\n  height: 13px;\n  margin-right: 5px;\n  vertical-align: -2px;\n  border-radius: 50%;\n  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);\n  box-shadow: inset 0 0 0 1px #8a5a08;\n}\n#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }\n#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }\n#mevein-upgrade-planner .mup-tile {\n  box-sizing: border-box;\n  width: 84px;\n  padding: 6px 4px 5px;\n  border: 1px solid #b49a5640;\n  border-radius: 4px;\n  background: #0c1712;\n  text-align: center;\n}\n#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }\n#mevein-upgrade-planner .mup-ci {\n  width: 34px;\n  height: 34px;\n  margin: 0 auto;\n  display: grid;\n  place-items: center;\n  border: 1px solid #b49a5655;\n  border-radius: 3px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }\n#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }\n#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }\n#mevein-upgrade-planner .mup-n input {\n  min-width: 1.4em;\n  max-width: 4em;\n  field-sizing: content;\n  padding: 0 2px;\n  border-color: transparent;\n  background: transparent;\n  font-weight: 700;\n  text-align: right;\n  -moz-appearance: textfield;\n}\n#mevein-upgrade-planner .mup-n input:hover,\n#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }\n#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }\n#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }\n#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n,\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }\n#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }\n#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }\n#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }\n#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }\n#mevein-upgrade-planner .mup-notice { color: #ffcf9e; }\n\n#mevein-gear-export {\n  width: 100%;\n  height: 100%;\n  display: grid;\n  place-items: center;\n  align-content: center;\n  gap: 1px;\n  padding: 0;\n  border: 1px solid rgba(214, 180, 108, 0.45);\n  border-radius: 4px;\n  background: rgba(13, 23, 20, 0.85);\n  color: #e2c88a;\n  font: 600 9px/1 Inter, system-ui, sans-serif;\n  cursor: pointer;\n}\n\n#mevein-gear-export[hidden] { display: none; }\n#mevein-gear-export:hover { background: #10201b; box-shadow: inset 0 0 0 1px #e2c88a; }\n#mevein-gear-export:focus-visible { outline: 2px solid #e2c88a; outline-offset: 1px; }\n#mevein-gear-export.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n#mevein-gear-export.mtk-bad { color: #ff7a6b; border-color: #ff7a6b88; }\n\n#mevein-gear-export svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.mtk-gear-note {\n  position: fixed;\n  z-index: 2147483000;\n  max-width: 220px;\n  padding: 5px 8px;\n  border: 1px solid;\n  border-radius: 4px;\n  background: rgba(6, 13, 11, 0.97);\n  font: 600 11px/1.35 Inter, system-ui, sans-serif;\n  pointer-events: none;\n  transition: opacity 0.4s;\n}\n\n.mtk-gear-note[hidden] { display: none; }\n.mtk-gear-note.mtk-fade { opacity: 0; }\n.mtk-gear-note.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n.mtk-gear-note.mtk-bad { color: #ff9a8a; border-color: #ff7a6b88; }\n.mtk-gear-note:has(textarea) { pointer-events: auto; }\n\n.mtk-gear-note textarea {\n  display: block;\n  width: 200px;\n  height: 60px;\n  margin-top: 4px;\n  font: 10px ui-monospace, monospace;\n}\n");
+GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n\n#mbt-details { padding: 0 12px 12px; overflow: auto; }\n.mbt-row {\n  display: grid;\n  grid-template-columns: 1fr auto;\n  align-items: baseline;\n  gap: 2px 8px;\n  padding: 8px 0;\n  border-bottom: 1px solid #b49a563f;\n}\n.mbt-row span { color: var(--mgt-gold); font-size: 17px; font-weight: 650; }\n.mbt-row small { grid-column: 1 / -1; color: var(--mgt-muted); overflow-wrap: anywhere; font-size: 11px; }\n#mbt-details details { font-size: 12px; margin-top: 9px; }\n#mbt-details summary { color: var(--mgt-gold); cursor: pointer; }\n#mbt-details form { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }\n#mbt-details select, #mbt-details input[type=\"number\"] {\n  font: inherit;\n  padding: 4px;\n  border: 1px solid #778572;\n  border-radius: 4px;\n  color: inherit;\n  background: #0d1a16;\n}\n#mbt-details label { display: flex; align-items: center; gap: 4px; }\n#mbt-details input[type=\"number\"] { width: 48px; }\n#mevein-timers [role=\"status\"] { background: #46391d; color: #ffe19a; padding: 6px 12px; }\n\n#mevein-toolkit .mtk-tools {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px 4px;\n}\n\n#mevein-toolkit .mtk-tool {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 10px;\n  align-items: start;\n  cursor: pointer;\n}\n\n#mevein-toolkit .mtk-option {\n  margin: 8px 12px 0;\n  padding-top: 10px;\n  border-top: 1px solid #b49a563f;\n}\n\n#mevein-toolkit .mtk-tool input {\n  margin-top: 3px;\n  accent-color: var(--mgt-gold);\n}\n\n#mevein-toolkit .mtk-tool span {\n  display: grid;\n  gap: 2px;\n}\n\n#mevein-toolkit .mtk-tool small,\n#mevein-toolkit .mtk-hint {\n  color: var(--mgt-muted);\n}\n\n#mevein-toolkit .mtk-hint {\n  margin: 8px 12px 12px;\n  font-size: 12px;\n}\n\n#mevein-toolkit kbd {\n  padding: 0 5px;\n  border: 1px solid var(--mgt-muted);\n  border-radius: 3px;\n  font: inherit;\n}\n\n#mevein-upgrade-planner { --mup-short: #ff7a6b; }\n#mevein-upgrade-planner #mup-details {\n  padding: 10px 12px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }\n#mevein-upgrade-planner .mup-icon {\n  position: relative;\n  flex: none;\n  width: 46px;\n  height: 46px;\n  display: grid;\n  place-items: center;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }\n#mevein-upgrade-planner [data-role=\"plus\"] {\n  position: absolute;\n  top: 0;\n  right: 2px;\n  color: #fff;\n  font: bold 11px system-ui, sans-serif;\n  text-shadow: 0 0 2px #000;\n}\n#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }\n#mevein-upgrade-planner input,\n#mevein-upgrade-planner select {\n  box-sizing: border-box;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  padding: 2px 6px;\n  color: #eee7d4;\n  background: #0c1813;\n  font: inherit;\n}\n#mevein-upgrade-planner [data-role=\"item\"] { width: 100%; font: 16px/1.3 Georgia, serif; }\n#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }\n#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }\n#mevein-upgrade-planner h3 {\n  margin: 12px 0 6px;\n  color: var(--mgt-gold);\n  font: 600 11.5px system-ui, sans-serif;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n}\n#mevein-upgrade-planner .mup-step {\n  margin-bottom: 7px;\n  padding: 7px 8px;\n  border: 1px solid #b49a5630;\n  border-radius: 4px;\n  background: #0b17123a;\n}\n#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }\n#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }\n#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }\n#mevein-upgrade-planner .mup-coin {\n  display: inline-block;\n  width: 13px;\n  height: 13px;\n  margin-right: 5px;\n  vertical-align: -2px;\n  border-radius: 50%;\n  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);\n  box-shadow: inset 0 0 0 1px #8a5a08;\n}\n#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }\n#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }\n#mevein-upgrade-planner .mup-tile {\n  box-sizing: border-box;\n  width: 84px;\n  padding: 6px 4px 5px;\n  border: 1px solid #b49a5640;\n  border-radius: 4px;\n  background: #0c1712;\n  text-align: center;\n}\n#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }\n#mevein-upgrade-planner .mup-ci {\n  width: 34px;\n  height: 34px;\n  margin: 0 auto;\n  display: grid;\n  place-items: center;\n  border: 1px solid #b49a5655;\n  border-radius: 3px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }\n#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }\n#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }\n#mevein-upgrade-planner .mup-n input {\n  min-width: 1.4em;\n  max-width: 4em;\n  field-sizing: content;\n  padding: 0 2px;\n  border-color: transparent;\n  background: transparent;\n  font-weight: 700;\n  text-align: right;\n  -moz-appearance: textfield;\n}\n#mevein-upgrade-planner .mup-n input:hover,\n#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }\n#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }\n#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }\n#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n,\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }\n#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }\n#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }\n#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }\n#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }\n#mevein-upgrade-planner .mup-notice { color: #ffcf9e; }\n\n#mevein-gear-export {\n  width: 100%;\n  height: 100%;\n  display: grid;\n  place-items: center;\n  align-content: center;\n  gap: 1px;\n  padding: 0;\n  border: 1px solid rgba(214, 180, 108, 0.45);\n  border-radius: 4px;\n  background: rgba(13, 23, 20, 0.85);\n  color: #e2c88a;\n  font: 600 9px/1 Inter, system-ui, sans-serif;\n  cursor: pointer;\n}\n\n#mevein-gear-export[hidden] { display: none; }\n#mevein-gear-export:hover { background: #10201b; box-shadow: inset 0 0 0 1px #e2c88a; }\n#mevein-gear-export:focus-visible { outline: 2px solid #e2c88a; outline-offset: 1px; }\n#mevein-gear-export.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n#mevein-gear-export.mtk-bad { color: #ff7a6b; border-color: #ff7a6b88; }\n\n#mevein-gear-export svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.mtk-gear-note {\n  position: fixed;\n  z-index: 2147483000;\n  max-width: 220px;\n  padding: 5px 8px;\n  border: 1px solid;\n  border-radius: 4px;\n  background: rgba(6, 13, 11, 0.97);\n  font: 600 11px/1.35 Inter, system-ui, sans-serif;\n  pointer-events: none;\n  transition: opacity 0.4s;\n}\n\n.mtk-gear-note[hidden] { display: none; }\n.mtk-gear-note.mtk-fade { opacity: 0; }\n.mtk-gear-note.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n.mtk-gear-note.mtk-bad { color: #ff9a8a; border-color: #ff7a6b88; }\n.mtk-gear-note:has(textarea) { pointer-events: auto; }\n\n.mtk-gear-note textarea {\n  display: block;\n  width: 200px;\n  height: 60px;\n  margin-top: 4px;\n  font: 10px ui-monospace, monospace;\n}\n");
 /* A panel's desktop geometry is independent of what the panel shows. */
 function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, align = 'center' }) {
   const header = panel.querySelector('header');
@@ -50,9 +50,9 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
       : 'auto';
 
     const height = Math.min(panel.offsetHeight, heightAvailable);
-    const defaultLeft = margin + (align === 'right' ? widthAvailable - width : (widthAvailable - width) / 2);
+    const defaultLeft = margin + (align === 'left' ? 0 : align === 'right' ? widthAvailable - width : (widthAvailable - width) / 2);
     panel.style.left = `${limited(valid(saved.left, defaultLeft), margin, margin + widthAvailable - width)}px`;
-    panel.style.top = `${limited(valid(saved.top, align === 'right' ? 80 : 12), margin, margin + heightAvailable - height)}px`;
+    panel.style.top = `${limited(valid(saved.top, align === 'left' ? 180 : align === 'right' ? 80 : 12), margin, margin + heightAvailable - height)}px`;
   }
 
   function remember() {
@@ -453,6 +453,341 @@ const meveinToolkit = (() => {
   });
   render();
   layout.setMinimized(minimized);
+})();
+
+// Times are absolute milliseconds so background tabs and reloads don't pause the clock.
+const meveinTimers = (() => {
+  const hour = 3600000;
+
+  function accountKey(label, name) {
+    const login = label.match(/^Login:\s*([^·]+)\s*·/)?.[1].trim();
+    return 'mevein-toolkit.timers.v1.' + (login ? 'account.' + login : 'character.' + name);
+  }
+
+  function huntSeconds(text) {
+    const match = /^Your next hunt · (?:(\d+):)?(\d{1,2}):([0-5]\d)$/.exec(text);
+    if (!match || Number(match[2]) > 59) return null;
+    const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+    return seconds > 0 && seconds <= 3600 ? seconds : null;
+  }
+
+  function event(text, name) {
+    if (name && text === name + ' has started the Werewolf hunt in Ravenmoor Graveyard!') {
+      return { boss: 'wolf', source: 'Personal hunt' };
+    }
+    if (text === 'The Demonic Reaper falls. The Crypt is still.') {
+      return { boss: 'reaper', source: 'Local defeat' };
+    }
+    const match = /^The Demonic Reaper has been slain by ([A-Za-z0-9_]{1,32})(?:['’]s party)?!$/.exec(text);
+    if (match) return { boss: 'reaper', source: 'Announcement', killer: match[1] };
+    return null;
+  }
+
+  function start(current, signal, now) {
+    // Chat, toast and queued banner may report one defeat at different times.
+    if (current?.end > now && current.source !== 'Manual') {
+      if (signal.killer && !current.killer && now - current.at < 120000) {
+        return { ...current, killer: signal.killer };
+      }
+      return current;
+    }
+    return { at: now, end: now + hour, source: signal.source, killer: signal.killer };
+  }
+
+  function syncHunt(current, seconds, now) {
+    const end = now + seconds * 1000;
+    if (current?.source === 'Graveyard' && Math.abs(current.end - end) < 1500) return current;
+    return { at: now, end, source: 'Graveyard' };
+  }
+
+  function countdown(timer, now) {
+    if (!timer || timer.at > now || timer.end <= now) return '-';
+    const seconds = Math.ceil((timer.end - now) / 1000);
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  }
+
+  // Only alert on a live crossing. Loading a saved timer or resuming after
+  // a long gap must not play a backlog of alerts.
+  function crossing(timer, previous, now) {
+    if (!timer || previous < timer.at || now - previous > 15000) return null;
+    for (const minutes of [5, 1, 0]) {
+      const threshold = timer.end - minutes * 60000;
+      if (previous < threshold && threshold <= now && !timer.sent?.includes(minutes)) return minutes;
+    }
+    return null;
+  }
+
+  function load(raw, now) {
+    const result = {};
+    try {
+      const saved = JSON.parse(raw);
+      for (const boss of ['wolf', 'reaper']) {
+        const t = saved?.[boss];
+        if (!Number.isSafeInteger(t?.at) || !Number.isSafeInteger(t.end) || t.at > now ||
+            t.end <= t.at || t.end - t.at > hour || typeof t.source !== 'string') continue;
+        result[boss] = { ...t, sent: Array.isArray(t.sent) ? t.sent : [] };
+      }
+    } catch { /* Ignore corrupt snapshots. */ }
+    return result;
+  }
+
+  return { accountKey, huntSeconds, event, start, syncHunt, countdown, crossing, load };
+})();
+
+(() => {
+  const byId = id => document.getElementById(id);
+  const hud = byId('hud');
+  if (!hud || byId('mevein-timers')) return;
+  const model = meveinTimers;
+  const names = { wolf: 'Werewolf', reaper: 'Demonic Reaper' };
+  const panel = document.createElement('aside');
+  panel.id = 'mevein-timers';
+  panel.className = 'mgt-panel';
+  panel.setAttribute('aria-label', 'Boss Timers');
+  panel.innerHTML = `
+    <header tabindex="0" aria-label="Move Boss Timers with arrow keys" title="Drag to move">
+      <strong>Boss Timers</strong>
+      <button type="button" data-role="toggle" aria-controls="mbt-details">Minimize</button>
+    </header>
+    <div id="mbt-details">
+      <details>
+        <summary>Adjust timers &amp; alerts</summary>
+        <form>
+          <select aria-label="Boss"><option value="wolf">Werewolf</option><option value="reaper">Demonic Reaper</option></select>
+          <label>Minutes left <input type="number" min="1" max="60" required></label>
+          <button>Set</button><button type="button">Reset</button>
+        </form>
+        <label><input type="checkbox" value="alerts"> Alerts at 5 min, 1 min and expiry</label>
+        <label><input type="checkbox" value="sound"> Sound with alerts</label>
+      </details>
+    </div>
+    <div data-role="compact" hidden></div>
+    <div role="status" hidden></div>
+    <button class="mgt-resize" type="button" aria-label="Resize Boss Timers with arrow keys" title="Drag to resize"></button>`;
+  const details = panel.querySelector('#mbt-details');
+  const controls = details.querySelector('details');
+  const toggle = panel.querySelector('header button');
+  const compact = panel.querySelector('[data-role="compact"]');
+  const notice = panel.querySelector('[role="status"]');
+  const rows = {};
+  for (const [boss, title] of Object.entries(names)) {
+    const row = document.createElement('div');
+    row.className = 'mbt-row';
+    row.innerHTML = '<b></b><span></span><small></small>';
+    row.firstChild.textContent = title;
+    rows[boss] = row;
+    details.insertBefore(row, controls);
+  }
+  document.body.append(panel);
+  const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.timers-layout.v1', width: 292, align: 'left' });
+  const enabled = meveinToolkit.register({
+    id: 'timers', name: 'Boss Timers', description: 'Track your Werewolf cooldown and estimated Crypt reopening.',
+    onChange: () => update(true)
+  });
+  const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  let minimized = meveinToolkit.startMinimized();
+  let key = '';
+  let state = {};
+  let previous = Date.now();
+  let noticeUntil = 0;
+  let audio;
+  const form = controls.querySelector('form');
+  const minutes = form.querySelector('input');
+  const selected = form.querySelector('select');
+  const alerts = controls.querySelector('[value="alerts"]');
+  const sound = controls.querySelector('[value="sound"]');
+  const settingsKey = 'mevein-toolkit.timer-alerts.v1';
+  try {
+    const saved = JSON.parse(localStorage.getItem(settingsKey));
+    alerts.checked = saved?.alerts === true;
+    sound.checked = saved?.sound === true;
+  } catch { /* Alerts default to off. */ }
+
+  function enableSound() {
+    if (!key || !alerts.checked || !sound.checked || !window.AudioContext) return;
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+  }
+  document.addEventListener('pointerdown', enableSound, { passive: true });
+  for (const box of [alerts, sound]) box.onchange = () => {
+    try {
+      localStorage.setItem(settingsKey, JSON.stringify({ alerts: alerts.checked, sound: sound.checked }));
+    } catch { /* Keep the selection for this session. */ }
+    enableSound();
+  };
+
+  function chime() {
+    if (!sound.checked || audio?.state !== 'running') return;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.frequency.value = 740;
+    gain.gain.value = 0.07;
+    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.35);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start();
+    oscillator.stop(audio.currentTime + 0.36);
+  }
+
+  function save() {
+    if (!key) return;
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* Session only. */ }
+  }
+
+  function describe(boss, timer, running) {
+    if (!timer) return boss === 'wolf' ? 'Visit Ravenmoor Graveyard' : 'No confirmed defeat';
+    if (!running) {
+      if (timer.source === 'Manual') return 'Manual estimate ended';
+      if (boss === 'wolf') return 'Personal cooldown ended';
+      const when = new Date(timer.at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return 'Last defeated ' + when + (timer.killer ? ' · ' + timer.killer : '');
+    }
+    const source = timer.source + (timer.killer ? ' · ' + timer.killer : '');
+    return (boss === 'wolf' ? 'Cooldown ends ' : 'Est. Crypt reopening ') + time.format(timer.end) + ' · ' + source;
+  }
+
+  function render(now) {
+    const messages = [];
+    const lines = [];
+    for (const boss of Object.keys(names)) {
+      const timer = state[boss];
+      const left = model.countdown(timer, now);
+      const row = rows[boss];
+      row.querySelector('span').textContent = left;
+      row.querySelector('small').textContent = describe(boss, timer, left !== '-');
+      lines.push((boss === 'wolf' ? 'Wolf ' : 'Reaper ') + left);
+      const threshold = model.crossing(timer, previous, now);
+      if (threshold === null || !alerts.checked) continue;
+      (timer.sent ??= []).push(threshold);
+      const label = boss === 'wolf' ? 'Hunt cooldown' : 'Crypt estimate';
+      messages.push(label + (threshold ? ' · ' + threshold + ' min left' : ' ended'));
+    }
+    previous = now;
+    if (messages.length) {
+      save();
+      notice.textContent = messages.join(' · ');
+      noticeUntil = now + 10000;
+      chime();
+    }
+    const hide = now >= noticeUntil;
+    if (notice.hidden !== hide) {
+      notice.hidden = hide;
+      layout.fit();
+    }
+    compact.textContent = lines.join('  ·  ');
+  }
+
+  const hunt = byId('huntbox');
+  const crypt = byId('cryptbox');
+  const player = () => (byId('name')?.title || byId('name')?.textContent || '').trim();
+  const visible = node => node?.getClientRects().length && getComputedStyle(node).visibility !== 'hidden';
+  let lastHunt = '';
+  let lastCrypt = '';
+  function update(force = false) {
+    const now = Date.now();
+    const name = player();
+    const next = enabled() && name && !hud.hidden && getComputedStyle(hud).display !== 'none'
+      ? model.accountKey(byId('slots-sub')?.textContent ?? '', name) : '';
+    const changed = key !== next || force;
+    if (changed) {
+      key = next;
+      lastHunt = lastCrypt = '';
+      panel.hidden = !key;
+      previous = now;
+      noticeUntil = 0;
+      minutes.value = '';
+      controls.open = false;
+      state = {};
+      if (key) {
+        try { state = model.load(localStorage.getItem(key), now); } catch { /* Session only. */ }
+      }
+    }
+    if (!key) return;
+    const huntText = visible(hunt) ? hunt.textContent.trim() : '';
+    const seconds = model.huntSeconds(huntText);
+    if (seconds && huntText !== lastHunt) {
+      const synced = model.syncHunt(state.wolf, seconds, now);
+      if (synced !== state.wolf) {
+        state.wolf = synced;
+        save();
+      }
+    }
+    lastHunt = huntText;
+    const cryptText = visible(crypt) ? crypt.textContent.trim() : '';
+    // An altar ready for summoning or a walking Reaper proves the Crypt is open.
+    if (state.reaper?.end > now && cryptText !== lastCrypt && /· the (altar burns|Demonic Reaper walks)$/.test(cryptText)) {
+      state.reaper.end = now;
+      previous = now;
+      save();
+    }
+    lastCrypt = cryptText;
+    render(now);
+    if (changed) layout.fit();
+  }
+
+  function receive(node, root) {
+    if (node.nodeType !== 1 || !enabled()) return;
+    if (root.id === 'chat-lines') {
+      // System lines have no sender, channel prefix, item links or player spans.
+      if (!node.matches('.line[data-ch=""]') || node.childElementCount) return;
+    } else if (!node.matches(root.id === 'announce' ? '.line' : '.toast')) return;
+    const signal = model.event(node.textContent.trim(), player());
+    if (!signal) return;
+    update();
+    if (!key) return;
+    const now = Date.now();
+    const timer = model.start(state[signal.boss], signal, now);
+    if (state[signal.boss] === timer) return;
+    state[signal.boss] = timer;
+    save();
+    render(now);
+    layout.fit();
+  }
+
+  const seen = new WeakSet();
+  for (const id of ['chat-lines', 'announce', 'toasts']) {
+    const root = byId(id);
+    if (!root) continue;
+    for (const node of root.children) seen.add(node);
+    new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (seen.has(node)) continue;
+        seen.add(node);
+        receive(node, root);
+      }
+    }).observe(root, { childList: true });
+  }
+
+  form.onsubmit = event => {
+    event.preventDefault();
+    const now = Date.now();
+    state[selected.value] = { at: now, end: now + minutes.valueAsNumber * 60000, source: 'Manual' };
+    save();
+    controls.open = false;
+    render(now);
+  };
+  form.querySelector('button[type="button"]').onclick = () => {
+    delete state[selected.value];
+    save();
+    controls.open = false;
+    render(Date.now());
+  };
+  controls.ontoggle = () => layout.fit();
+  function setMinimized() {
+    details.hidden = minimized;
+    compact.hidden = !minimized;
+    toggle.textContent = minimized ? 'Expand' : 'Minimize';
+    toggle.setAttribute('aria-expanded', String(!minimized));
+    layout.setMinimized(minimized);
+  }
+  toggle.onclick = () => { minimized = !minimized; setMinimized(); };
+  window.addEventListener('storage', event => {
+    if (event.key !== key) return;
+    state = model.load(event.newValue, Date.now());
+    render(Date.now());
+  });
+  setMinimized();
+  update();
+  setInterval(() => update(), 1000);
 })();
 
 // Generated by scripts/import-upgrade-data.cjs from Mevein client build 3bab18485f8b. Do not edit.

@@ -1,0 +1,255 @@
+(() => {
+  const byId = id => document.getElementById(id);
+  const hud = byId('hud');
+  if (!hud || byId('mevein-timers')) return;
+  const model = meveinTimers;
+  const names = { wolf: 'Werewolf', reaper: 'Demonic Reaper' };
+  const panel = document.createElement('aside');
+  panel.id = 'mevein-timers';
+  panel.className = 'mgt-panel';
+  panel.setAttribute('aria-label', 'Boss Timers');
+  panel.innerHTML = `
+    <header tabindex="0" aria-label="Move Boss Timers with arrow keys" title="Drag to move">
+      <strong>Boss Timers</strong>
+      <button type="button" data-role="toggle" aria-controls="mbt-details">Minimize</button>
+    </header>
+    <div id="mbt-details">
+      <details>
+        <summary>Adjust timers &amp; alerts</summary>
+        <form>
+          <select aria-label="Boss"><option value="wolf">Werewolf</option><option value="reaper">Demonic Reaper</option></select>
+          <label>Minutes left <input type="number" min="1" max="60" required></label>
+          <button>Set</button><button type="button">Reset</button>
+        </form>
+        <label><input type="checkbox" value="alerts"> Alerts at 5 min, 1 min and expiry</label>
+        <label><input type="checkbox" value="sound"> Sound with alerts</label>
+      </details>
+    </div>
+    <div data-role="compact" hidden></div>
+    <div role="status" hidden></div>
+    <button class="mgt-resize" type="button" aria-label="Resize Boss Timers with arrow keys" title="Drag to resize"></button>`;
+  const details = panel.querySelector('#mbt-details');
+  const controls = details.querySelector('details');
+  const toggle = panel.querySelector('header button');
+  const compact = panel.querySelector('[data-role="compact"]');
+  const notice = panel.querySelector('[role="status"]');
+  const rows = {};
+  for (const [boss, title] of Object.entries(names)) {
+    const row = document.createElement('div');
+    row.className = 'mbt-row';
+    row.innerHTML = '<b></b><span></span><small></small>';
+    row.firstChild.textContent = title;
+    rows[boss] = row;
+    details.insertBefore(row, controls);
+  }
+  document.body.append(panel);
+  const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.timers-layout.v1', width: 292, align: 'left' });
+  const enabled = meveinToolkit.register({
+    id: 'timers', name: 'Boss Timers', description: 'Track your Werewolf cooldown and estimated Crypt reopening.',
+    onChange: () => update(true)
+  });
+  const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  let minimized = meveinToolkit.startMinimized();
+  let key = '';
+  let state = {};
+  let previous = Date.now();
+  let noticeUntil = 0;
+  let audio;
+  const form = controls.querySelector('form');
+  const minutes = form.querySelector('input');
+  const selected = form.querySelector('select');
+  const alerts = controls.querySelector('[value="alerts"]');
+  const sound = controls.querySelector('[value="sound"]');
+  const settingsKey = 'mevein-toolkit.timer-alerts.v1';
+  try {
+    const saved = JSON.parse(localStorage.getItem(settingsKey));
+    alerts.checked = saved?.alerts === true;
+    sound.checked = saved?.sound === true;
+  } catch { /* Alerts default to off. */ }
+
+  function enableSound() {
+    if (!key || !alerts.checked || !sound.checked || !window.AudioContext) return;
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+  }
+  document.addEventListener('pointerdown', enableSound, { passive: true });
+  for (const box of [alerts, sound]) box.onchange = () => {
+    try {
+      localStorage.setItem(settingsKey, JSON.stringify({ alerts: alerts.checked, sound: sound.checked }));
+    } catch { /* Keep the selection for this session. */ }
+    enableSound();
+  };
+
+  function chime() {
+    if (!sound.checked || audio?.state !== 'running') return;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.frequency.value = 740;
+    gain.gain.value = 0.07;
+    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.35);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start();
+    oscillator.stop(audio.currentTime + 0.36);
+  }
+
+  function save() {
+    if (!key) return;
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* Session only. */ }
+  }
+
+  function describe(boss, timer, running) {
+    if (!timer) return boss === 'wolf' ? 'Visit Ravenmoor Graveyard' : 'No confirmed defeat';
+    if (!running) {
+      if (timer.source === 'Manual') return 'Manual estimate ended';
+      if (boss === 'wolf') return 'Personal cooldown ended';
+      const when = new Date(timer.at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return 'Last defeated ' + when + (timer.killer ? ' · ' + timer.killer : '');
+    }
+    const source = timer.source + (timer.killer ? ' · ' + timer.killer : '');
+    return (boss === 'wolf' ? 'Cooldown ends ' : 'Est. Crypt reopening ') + time.format(timer.end) + ' · ' + source;
+  }
+
+  function render(now) {
+    const messages = [];
+    const lines = [];
+    for (const boss of Object.keys(names)) {
+      const timer = state[boss];
+      const left = model.countdown(timer, now);
+      const row = rows[boss];
+      row.querySelector('span').textContent = left;
+      row.querySelector('small').textContent = describe(boss, timer, left !== '-');
+      lines.push((boss === 'wolf' ? 'Wolf ' : 'Reaper ') + left);
+      const threshold = model.crossing(timer, previous, now);
+      if (threshold === null || !alerts.checked) continue;
+      (timer.sent ??= []).push(threshold);
+      const label = boss === 'wolf' ? 'Hunt cooldown' : 'Crypt estimate';
+      messages.push(label + (threshold ? ' · ' + threshold + ' min left' : ' ended'));
+    }
+    previous = now;
+    if (messages.length) {
+      save();
+      notice.textContent = messages.join(' · ');
+      noticeUntil = now + 10000;
+      chime();
+    }
+    const hide = now >= noticeUntil;
+    if (notice.hidden !== hide) {
+      notice.hidden = hide;
+      layout.fit();
+    }
+    compact.textContent = lines.join('  ·  ');
+  }
+
+  const hunt = byId('huntbox');
+  const crypt = byId('cryptbox');
+  const player = () => (byId('name')?.title || byId('name')?.textContent || '').trim();
+  const visible = node => node?.getClientRects().length && getComputedStyle(node).visibility !== 'hidden';
+  let lastHunt = '';
+  let lastCrypt = '';
+  function update(force = false) {
+    const now = Date.now();
+    const name = player();
+    const next = enabled() && name && !hud.hidden && getComputedStyle(hud).display !== 'none'
+      ? model.accountKey(byId('slots-sub')?.textContent ?? '', name) : '';
+    const changed = key !== next || force;
+    if (changed) {
+      key = next;
+      lastHunt = lastCrypt = '';
+      panel.hidden = !key;
+      previous = now;
+      noticeUntil = 0;
+      minutes.value = '';
+      controls.open = false;
+      state = {};
+      if (key) {
+        try { state = model.load(localStorage.getItem(key), now); } catch { /* Session only. */ }
+      }
+    }
+    if (!key) return;
+    const huntText = visible(hunt) ? hunt.textContent.trim() : '';
+    const seconds = model.huntSeconds(huntText);
+    if (seconds && huntText !== lastHunt) {
+      const synced = model.syncHunt(state.wolf, seconds, now);
+      if (synced !== state.wolf) {
+        state.wolf = synced;
+        save();
+      }
+    }
+    lastHunt = huntText;
+    const cryptText = visible(crypt) ? crypt.textContent.trim() : '';
+    // An altar ready for summoning or a walking Reaper proves the Crypt is open.
+    if (state.reaper?.end > now && cryptText !== lastCrypt && /· the (altar burns|Demonic Reaper walks)$/.test(cryptText)) {
+      state.reaper.end = now;
+      previous = now;
+      save();
+    }
+    lastCrypt = cryptText;
+    render(now);
+    if (changed) layout.fit();
+  }
+
+  function receive(node, root) {
+    if (node.nodeType !== 1 || !enabled()) return;
+    if (root.id === 'chat-lines') {
+      // System lines have no sender, channel prefix, item links or player spans.
+      if (!node.matches('.line[data-ch=""]') || node.childElementCount) return;
+    } else if (!node.matches(root.id === 'announce' ? '.line' : '.toast')) return;
+    const signal = model.event(node.textContent.trim(), player());
+    if (!signal) return;
+    update();
+    if (!key) return;
+    const now = Date.now();
+    const timer = model.start(state[signal.boss], signal, now);
+    if (state[signal.boss] === timer) return;
+    state[signal.boss] = timer;
+    save();
+    render(now);
+    layout.fit();
+  }
+
+  const seen = new WeakSet();
+  for (const id of ['chat-lines', 'announce', 'toasts']) {
+    const root = byId(id);
+    if (!root) continue;
+    for (const node of root.children) seen.add(node);
+    new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (seen.has(node)) continue;
+        seen.add(node);
+        receive(node, root);
+      }
+    }).observe(root, { childList: true });
+  }
+
+  form.onsubmit = event => {
+    event.preventDefault();
+    const now = Date.now();
+    state[selected.value] = { at: now, end: now + minutes.valueAsNumber * 60000, source: 'Manual' };
+    save();
+    controls.open = false;
+    render(now);
+  };
+  form.querySelector('button[type="button"]').onclick = () => {
+    delete state[selected.value];
+    save();
+    controls.open = false;
+    render(Date.now());
+  };
+  controls.ontoggle = () => layout.fit();
+  function setMinimized() {
+    details.hidden = minimized;
+    compact.hidden = !minimized;
+    toggle.textContent = minimized ? 'Expand' : 'Minimize';
+    toggle.setAttribute('aria-expanded', String(!minimized));
+    layout.setMinimized(minimized);
+  }
+  toggle.onclick = () => { minimized = !minimized; setMinimized(); };
+  window.addEventListener('storage', event => {
+    if (event.key !== key) return;
+    state = model.load(event.newValue, Date.now());
+    render(Date.now());
+  });
+  setMinimized();
+  update();
+  setInterval(() => update(), 1000);
+})();
