@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
 - The Toolkit stays hidden until you enter the game. Open settings with `]` or a panel’s sliders. Choose each panel’s startup size, lock or reset the layout, and adjust opacity and alerts.
 - Redesigned all three panels and made the full upgrade cost breakdown expandable.
