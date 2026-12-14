@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.3
 
 - The Upgrade Planner stops counting a dragged stack on its old bag page. Open the page shown in the refresh prompt to confirm the total after a move.
 
