@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.0
 
 - Get in-game notifications for new Toolkit releases. Open **Settings → Updates** to check now, read release notes or skip a version. Daily checks run automatically while playing.
 
