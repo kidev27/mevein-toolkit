@@ -81,9 +81,9 @@ html[data-mtk-locked] #chat[data-mtc] #chat-tabs { margin-right: 0; }
   position: absolute;
   bottom: 10px;
   right: 22px;
-  border: 1px solid var(--mtc-accent, #c3ac72);
-  background: var(--mtc-surface, #10271f);
-  color: var(--mtc-accent, #f1d695);
+  border: 1px solid #c3ac72;
+  background: #10271f;
+  color: #f1d695;
   border-radius: 5px;
   font: 600 12px system-ui, sans-serif;
   padding: 5px 10px;

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Choose the optional Slate theme or enable grid snapping under **Settings → Layout**. Locking panels also locks customized chat. Scroll up in customized chat to reveal **↓ Latest**.
+- Enable grid snapping under **Settings → Layout**. Locking panels also locks customized chat. Scroll up in customized chat to reveal **↓ Latest**.
 - Open **Settings → Chat** to move and resize desktop chat, adjust text and background, choose channel colors and show local timestamps on new messages. Customization is off by default.
 
 ## 0.9.0

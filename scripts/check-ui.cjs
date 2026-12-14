@@ -109,9 +109,6 @@ async function check(browser, userscript) {
   await page.keyboard.press(']');
   await page.locator('[data-view="layout"]').click();
   await page.getByRole('combobox', { name: 'Boss Timers' }).selectOption('mini');
-  await page.locator('[name=theme]').selectOption('slate');
-  const accents = await page.locator('.mgt-panel header').evaluateAll(headers => headers.map(el => getComputedStyle(el).borderLeftColor));
-  assert.equal(new Set(accents).size, 4);
   await page.getByRole('switch', { name: 'Snap to grid' }).click();
   await page.keyboard.press('Escape');
   const move = await page.getByRole('button', { name: 'Move chat' }).boundingBox();
@@ -138,7 +135,7 @@ async function check(browser, userscript) {
   assert.equal(await page.locator('#mbt-details').isVisible(), false);
   await page.getByRole('button', { name: 'Expand', exact: true }).click();
   assert.equal(await page.locator('#mbt-details').isVisible(), true);
-  assert.ok(await page.locator('html[data-mtk-slate][data-mtk-snap]').count());
+  assert.ok(await page.locator('html[data-mtk-snap]').count());
   assert.equal((await chat.boundingBox()).width, larger.width);
   await page.keyboard.press(']');
   await page.locator('[data-view="chat"]').click();

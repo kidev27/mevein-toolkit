@@ -18,7 +18,6 @@
   const root = document.documentElement;
   const clock = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const times = new WeakMap();
-  const background = () => prefs.background ?? (root.hasAttribute('data-mtk-slate') ? '#121923' : '#0a1613');
   const labels = { size: 'Font size', gap: 'Message spacing', opacity: 'Background opacity' };
   section.innerHTML = `
     <label class="mtk-setting"><b>Customize chat</b><input type="checkbox" role="switch" name="enabled"></label>
@@ -56,7 +55,7 @@
         input.value = prefs.colors[id] ?? '#e2c88a';
         input.closest('div').querySelector('button').disabled = !prefs.colors[id];
       } else {
-        input.value = id === 'background' ? background() : prefs[id];
+        input.value = prefs[id];
         if (input.type === 'range') input.parentElement.querySelector('output').textContent =
           prefs[id] + (id === 'opacity' ? '%' : 'px');
       }
@@ -155,7 +154,7 @@
       chat.style.setProperty('--mtc-size', prefs.size + 'px');
       chat.style.setProperty('--mtc-gap', prefs.gap + 'px');
       const alpha = Math.round(prefs.opacity * 255 / 100).toString(16).padStart(2, '0');
-      chat.style.setProperty('--mtc-bg', background() + alpha);
+      chat.style.setProperty('--mtc-bg', prefs.background + alpha);
       position();
     } else {
       chat.removeAttribute('data-mtc');
@@ -234,8 +233,7 @@
   }
 
   const lifecycle = new MutationObserver(apply);
-  lifecycle.observe(root, { attributes: true, attributeFilter: ['data-mtk-playing', 'data-mtk-slate', 'data-mtk-locked'] });
-  new MutationObserver(controls).observe(root, { attributes: true, attributeFilter: ['data-mtk-slate'] });
+  lifecycle.observe(root, { attributes: true, attributeFilter: ['data-mtk-playing', 'data-mtk-locked'] });
   lifecycle.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   if (editor) lifecycle.observe(editor, { attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
   new ResizeObserver(() => { position(); updateScroll(); }).observe(chat);
