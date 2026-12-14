@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.1
 
 - Removed Storage Search and restored the previous Upgrade Planner, including the fix for double counting across bag pages. Reopen your bag pages to refresh material counts.
 
