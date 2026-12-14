@@ -14,7 +14,16 @@ async function check(browser, userscript) {
       <div id="login"><div id="slots" hidden></div></div>
       <div id="hud" hidden><span id="name"></span><span id="gold">500</span></div>
       <div id="inv-eq"><div class="islot empty-corner"></div></div>
-      <input id="chat-input">
+      <style>
+        #chat { position:fixed; bottom:14px; left:12px; width:400px; padding:8px; }
+        #chat-lines { height:200px; overflow:auto; }
+      </style>
+      <div id="layedit" hidden>Editing</div>
+      <div id="chat">
+        <div id="chat-tabs">All · Guild</div>
+        <div id="chat-lines"><div data-ch="" class="line">Welcome</div></div>
+        <input id="chat-input">
+      </div>
       <script>window.GM_addStyle = css => document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));</script>` })
     : route.abort());
   async function load() {
@@ -45,12 +54,52 @@ async function check(browser, userscript) {
   await page.locator('#chat-input').press(']');
   assert.equal(await visible(), 4);
   await page.locator('#mevein-timers [aria-label="Toolkit settings"]').click();
+  const chat = page.locator('#chat');
+  const handles = page.locator('.mtc-handles');
+  assert.equal(await handles.count(), 0);
+  await page.locator('[data-view="chat"]').click();
+  await page.getByRole('switch', { name: 'Customize chat' }).click();
+  await page.getByRole('switch', { name: 'Local timestamps' }).click();
+  await page.locator('[name="clan"]').fill('#00ddff');
+  await page.evaluate(() => {
+    const line = document.createElement('div');
+    line.className = 'line';
+    line.dataset.ch = 'clan';
+    line.style.color = 'red';
+    line.innerHTML = '<span class="from player">Hero</span> bought <span class="ilink">Amber</span>';
+    line.querySelector('.ilink').onclick = () => { line.dataset.clicked = 'yes'; };
+    document.getElementById('chat-lines').append(line);
+  });
+  const line = page.locator('.line[data-ch="clan"]');
+  assert.match(await line.getAttribute('data-mtc-time'), /^\d\d:\d\d$/);
+  assert.equal(await line.evaluate(el => getComputedStyle(el).color), 'rgb(0, 221, 255)');
+  assert.equal(await page.locator('#chat-lines .line').first().getAttribute('data-mtc-time'), null);
+  await page.keyboard.press('Escape');
+  await page.locator('#chat .ilink').click();
+  assert.equal(await line.getAttribute('data-clicked'), 'yes');
+  const before = await chat.boundingBox();
+  const grip = await page.getByRole('button', { name: 'Resize chat' }).boundingBox();
+  await page.mouse.move(grip.x + 6, grip.y + 6);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + 66, grip.y - 34);
+  await page.mouse.up();
+  const larger = await chat.boundingBox();
+  assert.equal(larger.width, before.width + 60);
+  assert.equal(larger.height, before.height + 40);
+  await page.getByRole('button', { name: 'Move chat' }).press('ArrowRight');
+  assert.equal((await chat.boundingBox()).x, before.x + 5);
+  await page.evaluate(() => { document.getElementById('layedit').hidden = false; });
+  assert.equal(await handles.count(), 0);
+  assert.equal(await line.evaluate(el => getComputedStyle(el).color), 'rgb(255, 0, 0)');
+  await page.evaluate(() => { document.getElementById('layedit').hidden = true; });
+  await page.keyboard.press(']');
   await page.locator('[data-view="layout"]').click();
   await page.getByRole('combobox', { name: 'Boss Timers' }).selectOption('mini');
   await page.getByRole('switch', { name: 'Lock panel positions' }).click();
   assert.equal(await page.locator('#mevein-timers .mgt-resize').isVisible(), false);
   await page.evaluate(() => { document.getElementById('login').hidden = false; });
   assert.equal(await visible(), 0);
+  assert.equal(await handles.count(), 0);
   await load();
   assert.equal(await visible(), 0);
   await enter();
@@ -58,6 +107,12 @@ async function check(browser, userscript) {
   assert.equal(await page.locator('#mbt-details').isVisible(), false);
   await page.getByRole('button', { name: 'Expand', exact: true }).click();
   assert.equal(await page.locator('#mbt-details').isVisible(), true);
+  assert.equal((await chat.boundingBox()).width, larger.width);
+  await page.keyboard.press(']');
+  await page.locator('[data-view="chat"]').click();
+  await page.getByRole('button', { name: 'Reset all chat' }).click();
+  assert.equal(await handles.count(), 0);
+  assert.equal((await chat.boundingBox()).width, 416);
   assert.deepEqual(errors, []);
   await page.close();
 }
@@ -66,7 +121,7 @@ async function check(browser, userscript) {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     for (const userscript of [false, true]) await check(browser, userscript);
-    console.log('Login and settings checks passed for both builds.');
+    console.log('Login, settings and chat checks passed for both builds.');
   } finally {
     await browser.close();
   }

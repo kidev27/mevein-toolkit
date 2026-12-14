@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Open **Settings → Chat** to move and resize desktop chat, adjust text and background, choose channel colors and show local timestamps on new messages. Customization is off by default.
+
 ## 0.9.0
 
 - The Toolkit stays hidden until you enter the game. Open settings with `]` or a panel’s sliders. Choose each panel’s startup size, lock or reset the layout, and adjust opacity and alerts.
