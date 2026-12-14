@@ -32,7 +32,7 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
     const height = Math.min(panel.offsetHeight, heightAvailable);
     const defaultLeft = margin + (align === 'left' ? 0 : align === 'right' ? widthAvailable - width : (widthAvailable - width) / 2);
     panel.style.left = `${limited(valid(saved.left, defaultLeft), margin, margin + widthAvailable - width)}px`;
-    panel.style.top = `${limited(valid(saved.top, align === 'left' ? 180 : align === 'right' ? 80 : 12), margin, margin + heightAvailable - height)}px`;
+    panel.style.top = `${limited(valid(saved.top, align === 'settings' ? (heightAvailable - height) / 2 + margin : align === 'left' ? 180 : align === 'right' ? 80 : 12), margin, margin + heightAvailable - height)}px`;
   }
 
   function remember() {
@@ -58,9 +58,10 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
     fit();
   }
 
+  const locked = () => align !== 'settings' && document.documentElement.hasAttribute('data-mtk-locked');
   function bindHandle(handle, resize) {
     handle.addEventListener('pointerdown', event => {
-      if (event.pointerType === 'touch' || event.button !== 0 || gesture ||
+      if (locked() || event.pointerType === 'touch' || event.button !== 0 || gesture ||
           (!resize && event.target.closest('button'))) return;
       event.preventDefault();
       gesture = {
@@ -82,7 +83,7 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
     handle.addEventListener('pointercancel', finish);
     handle.addEventListener('lostpointercapture', finish);
     handle.addEventListener('keydown', event => {
-      if (event.target !== handle) return;
+      if (locked() || event.target !== handle) return;
       const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0],
         ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
       if (!direction) return;
@@ -99,6 +100,7 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
   window.addEventListener('resize', fit);
   return {
     fit,
+    reset() { saved = {}; remember(); fit(); },
     setMinimized(value) {
       minimized = value;
       grip.hidden = minimized;

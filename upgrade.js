@@ -19,6 +19,7 @@
   const panel = document.createElement('aside');
   panel.id = 'mevein-upgrade-planner';
   panel.className = 'mgt-panel';
+  panel.hidden = true;
   panel.setAttribute('aria-label', 'Mevein Upgrade Planner');
   panel.innerHTML = `
     <header tabindex="0" aria-label="Move Upgrade Planner with arrow keys" title="Drag to move">
@@ -55,14 +56,15 @@
   document.body.append(panel);
   const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.upgrade-layout.v1', width: 420, align: 'right' });
   const isOn = meveinToolkit.register({
+    panel, layout,
     id: 'upgrade',
     name: 'Upgrade Planner',
     description: 'Gold and materials for the next upgrade and up to +9.',
-    onChange: () => render()
+    onChange: on => { render(); if (on && inventory && tip) queueScan(); }
   });
 
   let state = load();
-  let minimized = meveinToolkit.startMinimized();
+  let minimized = meveinToolkit.startMinimized('upgrade');
   let notice = '';
 
   function load() {
@@ -234,12 +236,11 @@
     if (panel.hidden) return;
     details.hidden = minimized;
     ui.compact.hidden = !minimized;
-    ui.toggle.textContent = minimized ? 'Expand' : 'Minimize';
-    ui.toggle.setAttribute('aria-expanded', String(!minimized));
+    meveinToolkit.setToggle(ui.toggle, minimized);
 
     const item = data.items[state.item];
     if (document.activeElement !== ui.item) ui.item.value = item?.name ?? '';
-    ui.item.style.color = item?.color ?? '';
+    ui.item.style.borderLeftColor = item?.color ?? '';
     ui.from.value = String(state.from);
     ui.smith.value = state.smith;
     ui.icon.hidden = !item || !icons.has(state.item);
@@ -270,11 +271,14 @@
       refresh || (missing.length ? `Next attempt: need ${missing.join(', ')}.` : `Ready for +${next.from} → +${next.to}.`));
     const totalTiles = element('div', 'mup-tiles');
     totalTiles.append(...plan.materials.map(material => tile(material, false)));
+    const totals = element('details', 'mup-totals');
+    totals.open = ui.plan.querySelector('.mup-totals')?.open ?? false;
+    totals.append(element('summary', '', `Total to +${maxPlus} · minimum cost`), goldLine(plan.gold, have), totalTiles);
+    totals.ontoggle = () => { if (totals.isConnected) layout.fit(); };
     ui.plan.replaceChildren(
       ...notice ? [element('p', 'mup-note mup-notice', notice)] : [],
       element('h3', '', 'Next upgrade'), step, status,
-      element('h3', '', `Total to +${maxPlus} (minimum, every attempt succeeds)`),
-      goldLine(plan.gold, have), totalTiles
+      totals
     );
     ui.compact.textContent = `${item.name} +${next.from} → +${next.to} · ${refresh || (missing.length ? `need ${missing[0]}` : 'Ready')}`;
   }

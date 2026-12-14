@@ -23,7 +23,7 @@
   const isOn = meveinToolkit.register({
     id: 'gear-export',
     name: 'Gear Export',
-    description: 'A Copy button in your inventory that copies your character and equipped gear for the MeveinX Discord bot.',
+    description: 'Copy your character and gear to MeveinX from inventory.',
     onChange: place
   });
 

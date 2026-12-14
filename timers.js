@@ -7,6 +7,7 @@
   const panel = document.createElement('aside');
   panel.id = 'mevein-timers';
   panel.className = 'mgt-panel';
+  panel.hidden = true;
   panel.setAttribute('aria-label', 'Boss Timers');
   panel.innerHTML = `
     <header tabindex="0" aria-label="Move Boss Timers with arrow keys" title="Drag to move">
@@ -15,14 +16,13 @@
     </header>
     <div id="mbt-details">
       <details>
-        <summary>Adjust timers &amp; alerts</summary>
+        <summary>Adjust timers</summary>
         <form>
           <select aria-label="Boss"><option value="wolf">Werewolf</option><option value="reaper">Demonic Reaper</option></select>
           <label>Minutes left <input type="number" min="1" max="60" required></label>
           <button>Set</button><button type="button">Reset</button>
         </form>
-        <label><input type="checkbox" value="alerts"> Alerts at 5 min, 1 min and expiry</label>
-        <label><input type="checkbox" value="sound"> Sound with alerts</label>
+        <button type="button" class="mbt-alerts">Alert settings</button>
       </details>
     </div>
     <div data-role="compact" hidden></div>
@@ -45,11 +45,12 @@
   document.body.append(panel);
   const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.timers-layout.v1', width: 292, align: 'left' });
   const enabled = meveinToolkit.register({
+    panel, layout,
     id: 'timers', name: 'Boss Timers', description: 'Track your Werewolf cooldown and estimated Crypt reopening.',
     onChange: () => update(true)
   });
   const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  let minimized = meveinToolkit.startMinimized();
+  let minimized = meveinToolkit.startMinimized('timers');
   let key = '';
   let state = {};
   let previous = Date.now();
@@ -58,8 +59,9 @@
   const form = controls.querySelector('form');
   const minutes = form.querySelector('input');
   const selected = form.querySelector('select');
-  const alerts = controls.querySelector('[value="alerts"]');
-  const sound = controls.querySelector('[value="sound"]');
+  controls.querySelector('.mbt-alerts').onclick = () => meveinToolkit.toggle(true, 'alerts');
+  const alerts = meveinToolkit.alerts.querySelector('[value="alerts"]');
+  const sound = meveinToolkit.alerts.querySelector('[value="sound"]');
   const settingsKey = 'mevein-toolkit.timer-alerts.v1';
   try {
     const saved = JSON.parse(localStorage.getItem(settingsKey));
@@ -67,6 +69,7 @@
     sound.checked = saved?.sound === true;
   } catch { /* Alerts default to off. */ }
 
+  sound.disabled = !alerts.checked;
   function enableSound() {
     if (!key || !alerts.checked || !sound.checked || !window.AudioContext) return;
     audio ??= new AudioContext();
@@ -74,6 +77,7 @@
   }
   document.addEventListener('pointerdown', enableSound, { passive: true });
   for (const box of [alerts, sound]) box.onchange = () => {
+    sound.disabled = !alerts.checked;
     try {
       localStorage.setItem(settingsKey, JSON.stringify({ alerts: alerts.checked, sound: sound.checked }));
     } catch { /* Keep the selection for this session. */ }
@@ -151,11 +155,11 @@
     const name = player();
     const next = enabled() && name && !hud.hidden && getComputedStyle(hud).display !== 'none'
       ? model.accountKey(byId('slots-sub')?.textContent ?? '', name) : '';
+    panel.hidden = !next;
     const changed = key !== next || force;
     if (changed) {
       key = next;
       lastHunt = lastCrypt = '';
-      panel.hidden = !key;
       previous = now;
       noticeUntil = 0;
       minutes.value = '';
@@ -239,8 +243,7 @@
   function setMinimized() {
     details.hidden = minimized;
     compact.hidden = !minimized;
-    toggle.textContent = minimized ? 'Expand' : 'Minimize';
-    toggle.setAttribute('aria-expanded', String(!minimized));
+    meveinToolkit.setToggle(toggle, minimized);
     layout.setMinimized(minimized);
   }
   toggle.onclick = () => { minimized = !minimized; setMinimized(); };

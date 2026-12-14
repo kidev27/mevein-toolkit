@@ -1,6 +1,6 @@
 # Mevein Toolkit
 
-A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds three panels. Press <kbd>]</kbd> in the game to open the toolkit's settings, where you can turn each panel on or off, and choose **Start panels minimized** so they open minimized each time the game loads.
+A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. The tools appear only after you enter the game. Press <kbd>]</kbd> or use the sliders in any panel header to open settings.
 
 - **Gold Tracker** measures live gold per hour. It follows your wallet while you play, so Inventory and Character can both stay closed.
 - **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
@@ -28,6 +28,14 @@ Chrome loads the extension from that folder. If you move it, remove the old entr
 
 Upgrading from Mevein Gold Tracker 0.2.x: the script was renamed, so Tampermonkey installs it as a new script. Delete the old **Mevein Gold Tracker** script in Tampermonkey’s dashboard. Your gold session and panel position are kept.
 
+## Customize the Toolkit
+
+- **Tools** turns Gold Tracker, Boss Timers, Upgrade Planner and Gear Export on or off individually. Turning off Gold Tracker pauses a running session.
+- **Layout** chooses which panels start minimized on the next load. Adjust background opacity, lock the three game panels in place or reset their positions and sizes. Settings can still be moved while locked.
+- **Alerts** controls Boss Timers reminders and optional sound.
+
+Drag a header to move a panel. Use the lower-right corner to resize it. The minus and plus buttons minimize and expand a panel. Press <kbd>Esc</kbd> to close settings. Your preferences stay in this browser.
+
 ## Use the tracker
 
 | Control | Behavior |
@@ -46,13 +54,13 @@ For a farming-only total, compare **Character → Statistics → More → Gold f
 
 Visit Ravenmoor Graveyard to synchronize **Your next hunt**. A personal hunt start also starts the one-hour cooldown. The timer follows you across maps. Other hunts and fight timers are separate.
 
-A Demonic Reaper defeat starts an estimated one-hour countdown to the Crypt reopening. A dash means there is no reliable countdown. Expiry does not guarantee a boss is alive. Use **Adjust timers & alerts** to enter minutes left, reset a row, or enable alerts and optional sound. [Signals and limitations](docs/timers.md)
+A Demonic Reaper defeat starts an estimated one-hour countdown to the Crypt reopening. A dash means there is no reliable countdown. Expiry does not guarantee a boss is alive. Use **Adjust timers** to enter minutes left or reset a row. Open **Alerts** in settings for reminders and optional sound. [Signals and limitations](docs/timers.md)
 
 ## Plan an upgrade
 
 1. In **Upgrade Planner**, type an item name and pick it from the list. Or, with the planner open, click a piece of gear in your bag or one you're wearing. That picks the item and its current level. While a shop, vault, trade or guild chest is open, clicks are left to the game, since there a click sells or moves the item.
 2. Choose the item's current upgrade level and the blacksmith you use: a town smith, a Guild Blacksmith (less gold), or the Demon Spire's smith (half the materials, more gold).
-3. **Next upgrade** lists the gold and materials for the next attempt and what a failure does. **Total to +9** adds up every step from the current level.
+3. **Next upgrade** lists the gold and materials for the next attempt and what a failure does. Expand **Total to +9** to add up every step from the current level.
 
 Your gold comes from the wallet on screen. Material counts are read from your bag each time you open it, and from the blacksmith window. The bag shows one page at a time, so open each page that holds materials once. To change a count, click its number and type. Anything you don't have enough of is shown in red, and the bar at the bottom says whether you can make the next attempt.
 
@@ -67,6 +75,8 @@ Open your Character window (<kbd>C</kbd>) and your inventory, then click **Copy*
 The extension runs only on Mevein’s play page. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and the Character window and the tooltips of your worn gear when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
 
 ## Development
+
+With Playwright and Chromium available, run `node scripts/check-ui.cjs` to check the login, character selection and settings transitions for both builds against a local fixture. Set `CHROMIUM_PATH` to use a system browser.
 
 The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome extension needs no build step or dependencies. Load this directory as an unpacked extension during development. After edits, reload it at `chrome://extensions`, then reload the game tab.
 

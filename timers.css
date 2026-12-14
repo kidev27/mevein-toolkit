@@ -7,8 +7,8 @@
   padding: 8px 0;
   border-bottom: 1px solid #b49a563f;
 }
-.mbt-row span { color: var(--mgt-gold); font-size: 17px; font-weight: 650; }
-.mbt-row small { grid-column: 1 / -1; color: var(--mgt-muted); overflow-wrap: anywhere; font-size: 11px; }
+.mbt-row span { color: var(--mgt-gold); font-size: 15px; font-weight: 600; background: #04130d66; padding: 3px 8px; border-radius: 5px; }
+.mbt-row small { line-height: 1.5; grid-column: 1 / -1; color: var(--mgt-muted); overflow-wrap: anywhere; font-size: 11px; }
 #mbt-details details { font-size: 12px; margin-top: 9px; }
 #mbt-details summary { color: var(--mgt-gold); cursor: pointer; }
 #mbt-details form { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
@@ -23,3 +23,4 @@
 #mbt-details label { display: flex; align-items: center; gap: 4px; }
 #mbt-details input[type="number"] { width: 48px; }
 #mevein-timers [role="status"] { background: #46391d; color: #ffe19a; padding: 6px 12px; }
+#mbt-details .mbt-alerts { margin-top: 4px; width: 100%; padding: 6px; }
