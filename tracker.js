@@ -12,6 +12,7 @@
   const panel = document.createElement('aside');
   panel.id = 'mevein-gold-tracker';
   panel.className = 'mgt-panel';
+  panel.hidden = true;
   panel.setAttribute('aria-label', 'Mevein Gold Tracker');
   panel.innerHTML = `
     <header tabindex="0" aria-label="Move Gold Tracker with arrow keys" title="Drag to move">
@@ -41,6 +42,7 @@
   document.body.append(panel);
   const layout = createMeveinTrackerLayout(panel, { key: 'mevein-gold-tracker.layout.v1' });
   const isOn = meveinToolkit.register({
+    panel, layout,
     id: 'gold',
     name: 'Gold Tracker',
     description: 'Net gold and gold per hour for a farming session.',
@@ -52,7 +54,7 @@
   });
 
   let session = load();
-  let minimized = meveinToolkit.startMinimized();
+  let minimized = meveinToolkit.startMinimized('gold');
 
   function load() {
     try {
@@ -147,8 +149,7 @@
     panel.hidden = !reading || !isOn();
     if (wasHidden && !panel.hidden) layout.fit();
     details.hidden = minimized;
-    ui.toggle.textContent = minimized ? 'Expand' : 'Minimize';
-    ui.toggle.setAttribute('aria-expanded', String(!minimized));
+    meveinToolkit.setToggle(ui.toggle, minimized);
     ui.net.textContent = net;
     ui.rate.textContent = rate;
     ui.time.textContent = clock(ms);
@@ -160,6 +161,7 @@
       : status === 'paused' && !differentCharacter ? 'Resume'
       : status === 'ready' ? 'Start' : 'New session';
     ui.end.disabled = status !== 'running' && status !== 'paused';
+    panel.dataset.session = status;
     const statusText = status === 'running' ? 'Tracking'
       : status === 'paused' ? 'Paused'
       : status === 'ended' ? 'Session ended' : 'Ready';

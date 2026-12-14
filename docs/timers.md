@@ -18,7 +18,7 @@ An altar that burns or a walking Demonic Reaper is evidence that the Crypt has r
 
 Timers use absolute local expiry times. They persist across maps and reloads, keyed by the displayed login label. Without that label they use the character name. The Toolkit stores timer details, including a reported killer, on this device. It does not save chat logs or send new game requests. Observations can be missed while offline or disabled.
 
-Open **Adjust timers & alerts**, choose the boss, enter 1–60 minutes remaining and click **Set**. **Reset** clears that timer. A new personal countdown from the game can replace a manual correction. Optional panel alerts appear for ten seconds at five minutes, one minute and expiry. Sound needs a browser interaction. Paused tabs may miss alerts. Old alerts are skipped after a long gap.
+Open **Adjust timers**, choose the boss, enter 1–60 minutes remaining and click **Set**. **Reset** clears that timer. A new personal countdown from the game can replace a manual correction. Enable alerts in **Settings → Alerts**. Panel alerts appear for ten seconds at five minutes, one minute and expiry. Sound needs a browser interaction. Paused tabs may miss alerts. Old alerts are skipped after a long gap.
 
 ## Live checks
 

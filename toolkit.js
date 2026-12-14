@@ -1,16 +1,32 @@
-/* The toolkit's settings: which tools are on, and whether panels start minimized, in a panel opened with "]". */
+// All overlays follow the same game session, including on a return to character select.
 const meveinToolkit = (() => {
   const storageKey = 'mevein-toolkit.settings.v1';
-  const tools = [];
-  let enabled = {};
-  // When on, the Gold Tracker and Upgrade Planner open minimized on every page load.
-  let startMinimized = false;
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved && typeof saved.enabled === 'object') enabled = saved.enabled;
-    if (saved?.startMinimized === true) startMinimized = true;
-  } catch {
-    // Every tool stays on when local storage is unavailable.
+  const tools = new Map();
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storageKey)) ?? {}; } catch { /* Use defaults. */ }
+  const enabled = { ...saved.enabled };
+  const minimized = { ...saved.minimized };
+  let locked = saved.locked === true;
+  let opacity = Number.isInteger(saved.opacity) ? Math.max(50, Math.min(100, saved.opacity)) : 98;
+  const startMinimized = id => minimized[id] ?? (saved.startMinimized === true);
+  const root = document.documentElement;
+  const hud = document.getElementById('hud');
+  const login = document.getElementById('login');
+  const player = document.getElementById('name');
+  let playing = false;
+  let previousFocus;
+
+  const paths = {
+    gold: 'M4 8a8 4 0 1 0 16 0a8 4 0 1 0-16 0M4 8v8a8 4 0 0 0 16 0V8M4 12a8 4 0 0 0 16 0',
+    timers: 'M9 2h6M12 2v3m7 0 2 2m-1 7a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8 0 4-4',
+    upgrade: 'M3 10l4-6h10l4 6-9 11ZM3 10h18M12 21 8 10l4-6 4 6-4 11',
+    'gear-export': 'M9 4h6v4H9zM9 6H5v15h14V6h-4M9 12h6m-6 4h4',
+    settings: 'M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9M9 4h4v4H9zM14 10h4v4h-4zM7 16h4v4H7z',
+    close: 'M6 6l12 12M6 18 18 6',
+    collapse: 'M5 12h14', expand: 'M5 12h14M12 5v14'
+  };
+  function icon(id) {
+    return `<svg aria-hidden="true" class="mtk-icon" viewBox="0 0 24 24"><path d="${paths[id]}"/></svg>`;
   }
 
   const panel = document.createElement('aside');
@@ -20,87 +36,145 @@ const meveinToolkit = (() => {
   panel.setAttribute('aria-label', 'Mevein Toolkit settings');
   panel.innerHTML = `
     <header tabindex="0" aria-label="Move Toolkit settings with arrow keys" title="Drag to move">
-      <strong>Mevein Toolkit</strong>
-      <button type="button" data-role="close">Close</button>
+      ${icon('settings')}<strong>Mevein Toolkit</strong>
+      <button type="button" data-role="close" aria-label="Close settings" title="Close settings">${icon('close')}</button>
     </header>
-    <div class="mtk-tools"></div>
-    <label class="mtk-tool mtk-option">
-      <input type="checkbox" data-role="start-minimized">
-      <span><b>Start panels minimized</b><small>Open the panels minimized each time the game loads. Click Expand to see one.</small></span>
-    </label>
-    <p class="mtk-hint">Press <kbd>]</kbd> to open or close this panel.</p>
-    <button class="mgt-resize" type="button" aria-label="Resize Toolkit settings with arrow keys" title="Drag to resize"></button>
-  `;
-  const list = panel.querySelector('.mtk-tools');
-  const minimizedBox = panel.querySelector('[data-role="start-minimized"]');
-  minimizedBox.checked = startMinimized;
-  let layout = null;
-
-  function isOn(id) {
-    return enabled[id] !== false;
+    <nav aria-label="Toolkit settings">
+      <button data-view="tools">Tools</button><button data-view="layout">Layout</button><button data-view="alerts">Alerts</button>
+    </nav>
+    <div class="mtk-content">
+      <section data-section="tools"><div class="mtk-tools"></div></section>
+      <section data-section="layout" hidden>
+        <h3>On game launch</h3>
+        <div class="mtk-launch"></div>
+        <h3>Panel appearance</h3>
+        <label class="mtk-setting">Background opacity <output></output></label>
+        <input type="range" min="50" max="100" aria-label="Background opacity">
+        <label class="mtk-setting">Lock panel positions<input type="checkbox" role="switch"></label>
+        <button type="button" class="mtk-reset">Reset panel positions &amp; sizes</button>
+      </section>
+      <section data-section="alerts" hidden>
+        <h3>Boss Timers</h3>
+        <label class="mtk-setting">Countdown alerts<input type="checkbox" role="switch" value="alerts"></label>
+        <small>Show a reminder at five minutes, one minute and expiry, even when the timer panel is minimized.</small>
+        <label class="mtk-setting">Play a chime<input type="checkbox" role="switch" value="sound"></label>
+        <small>Sound requires alerts and a click in the game.</small>
+      </section>
+    </div>
+    <footer><span>Settings saved automatically</span><span><kbd>]</kbd> Toggle</span></footer>
+    <button class="mgt-resize" type="button" aria-label="Resize Toolkit settings with arrow keys" title="Drag to resize"></button>`;
+  document.body.append(panel);
+  const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.settings-layout.v2', width: 366, align: 'settings' });
+  const tabs = [...panel.querySelectorAll('nav button')];
+  const lock = panel.querySelector('[data-section="layout"] input[type="checkbox"]');
+  const range = panel.querySelector('input[type="range"]');
+  lock.checked = locked;
+  range.value = String(opacity);
+  function apply() {
+    root.toggleAttribute('data-mtk-locked', locked);
+    root.style.setProperty('--mtk-opacity', String(opacity / 100));
+    panel.querySelector('output').textContent = opacity + '%';
   }
-
+  apply();
   function save() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ enabled, startMinimized }));
+      localStorage.setItem(storageKey, JSON.stringify({ enabled, minimized, locked, opacity }));
     } catch {
-      // The choice holds for this page.
+      panel.querySelector('footer span').textContent = 'Session only';
     }
   }
+  range.oninput = () => { opacity = Number(range.value); apply(); save(); };
+  lock.onchange = () => { locked = lock.checked; apply(); save(); };
+  panel.querySelector('.mtk-reset').onclick = () => {
+    for (const tool of tools.values()) tool.layout?.reset();
+    layout.reset();
+  };
 
-  function toggle(open = panel.hidden) {
-    if (!layout) {
-      document.body.append(panel);
-      layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.settings-layout.v1', width: 300 });
-    }
+  function view(name) {
+    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.view === name));
+    for (const page of panel.querySelectorAll('section')) page.hidden = page.dataset.section !== name;
+    layout.fit();
+  }
+  for (const tab of tabs) tab.onclick = () => view(tab.dataset.view);
+  function toggle(open = panel.hidden, page) {
+    if (open && !playing) return;
+    if (open && panel.hidden) previousFocus = document.activeElement;
     panel.hidden = !open;
     if (open) {
-      layout.fit();
-      list.querySelector('input')?.focus();
-    }
+      view(page ?? tabs.find(tab => tab.getAttribute('aria-pressed') === 'true')?.dataset.view ?? 'tools');
+      panel.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    } else if (playing) previousFocus?.focus({ preventScroll: true });
   }
-
-  // Each tool adds one switch and hears when it is flipped.
-  function register({ id, name, description, onChange }) {
-    tools.push(id);
-    const row = document.createElement('label');
-    row.className = 'mtk-tool';
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    box.checked = isOn(id);
-    const text = document.createElement('span');
-    const title = document.createElement('b');
-    title.textContent = name;
-    const about = document.createElement('small');
-    about.textContent = description;
-    text.append(title, about);
-    row.append(box, text);
-    box.addEventListener('change', () => {
-      enabled[id] = box.checked;
-      save();
-      onChange(box.checked);
-    });
-    list.append(row);
-    return () => isOn(id);
-  }
-
-  // Takes effect on the next load, so a panel open now doesn't shrink under the cursor.
-  minimizedBox.addEventListener('change', () => {
-    startMinimized = minimizedBox.checked;
-    save();
-  });
-  panel.querySelector('[data-role="close"]').addEventListener('click', () => toggle(false));
+  panel.querySelector('[data-role="close"]').onclick = () => toggle(false);
   document.addEventListener('keydown', event => {
-    if (event.key !== ']' || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
-    const target = event.target;
-    // "]" typed into chat or any other field is text, not the shortcut.
-    if (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) {
-      if (!(target.type === 'checkbox' && panel.contains(target))) return;
-    }
+    if (!playing || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+    if (event.key !== ']' && !(event.key === 'Escape' && !panel.hidden)) return;
+    if (!panel.contains(event.target) && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))) return;
     event.preventDefault();
     event.stopPropagation();
     toggle();
   }, true);
 
-  return { register, isOn, toggle, startMinimized: () => startMinimized };
+  function isOn(id) { return playing && enabled[id] !== false; }
+  function register({ id, name, description, onChange, panel: overlay, layout: geometry }) {
+    tools.set(id, { onChange, layout: geometry });
+    const row = document.createElement('label');
+    row.className = 'mtk-tool';
+    row.innerHTML = icon(id) + '<span><b></b><small></small></span><input type="checkbox" role="switch">';
+    row.querySelector('b').textContent = name;
+    row.querySelector('small').textContent = description;
+    const box = row.querySelector('input');
+    box.checked = enabled[id] !== false;
+    box.onchange = () => { enabled[id] = box.checked; save(); onChange(isOn(id)); };
+    panel.querySelector('.mtk-tools').append(row);
+    if (overlay) {
+      const header = overlay.querySelector('header');
+      header.insertAdjacentHTML('afterbegin', icon(id));
+      const settings = document.createElement('button');
+      settings.type = 'button';
+      settings.title = 'Toolkit settings (])';
+      settings.setAttribute('aria-label', 'Toolkit settings');
+      settings.innerHTML = icon('settings');
+      settings.onclick = () => toggle(true, 'tools');
+      header.append(settings);
+      const launch = document.createElement('label');
+      launch.className = 'mtk-setting';
+      launch.textContent = name;
+      const select = document.createElement('select');
+      select.append(new Option('Expanded', 'full'), new Option('Minimized', 'mini'));
+      minimized[id] = startMinimized(id);
+      select.value = minimized[id] ? 'mini' : 'full';
+      select.onchange = () => { minimized[id] = select.value === 'mini'; save(); };
+      launch.append(select);
+      panel.querySelector('.mtk-launch').append(launch);
+    }
+    return () => isOn(id);
+  }
+
+  function setToggle(button, small) {
+    const title = small ? 'Expand' : 'Minimize';
+    if (button.title === title) return;
+    button.title = title;
+    button.setAttribute('aria-label', title);
+    button.setAttribute('aria-expanded', String(!small));
+    button.innerHTML = icon(small ? 'expand' : 'collapse');
+  }
+
+  function checkGame() {
+    const shown = node => node && !node.hidden && getComputedStyle(node).display !== 'none' &&
+      getComputedStyle(node).visibility !== 'hidden';
+    const next = !!(shown(hud) && !shown(login) && (player?.title || player?.textContent || '').trim());
+    if (playing === next) return;
+    playing = next;
+    root.toggleAttribute('data-mtk-playing', playing);
+    if (!playing) panel.hidden = true;
+    for (const [id, tool] of tools) tool.onChange(isOn(id));
+  }
+  const observer = new MutationObserver(checkGame);
+  for (const node of [hud, login, player]) {
+    if (node) observer.observe(node, { attributes: true, attributeFilter: ['hidden', 'class', 'style', 'title'],
+      childList: node === player, subtree: node === player, characterData: node === player });
+  }
+  checkGame();
+  return { register, isOn, toggle, startMinimized, setToggle, alerts: panel.querySelector('[data-section="alerts"]') };
 })();
