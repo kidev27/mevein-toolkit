@@ -40,7 +40,7 @@ The tests in [test/upgrade-cost.test.cjs](../test/upgrade-cost.test.cjs) check t
 - Success chances are decided by the server and not shown to players. Totals assume every attempt succeeds, so they are a minimum. Materials are used up on failures too.
 - Smith's Blessing (better odds) and Smith's Wisdom (no breaking) are not included in the costs.
 - VIP gold discounts are not applied.
-- A stack moved to another bag page is counted on both pages until you open the page it left.
+- After a drag between bag pages, the planner removes the old slot from its cache. Counts may be incomplete until it sees both pages again. Open the page named in the refresh prompt to check the total and restore the upgrade status.
 - The live rules are a copy, so a change on the server shows up only after the copy is refreshed. Compare the planner with the blacksmith window after a game update, and refresh [upgrade-live.js](../upgrade-live.js) if they differ.
 
 ## Manual verification
@@ -53,6 +53,6 @@ The tests in [test/upgrade-cost.test.cjs](../test/upgrade-cost.test.cjs) check t
 6. Reload the game and check that the item, levels, smith and counts are kept.
 7. Open your bag and click a piece of gear. Check that the planner picks the item and its level and that nothing else happens to the item. Click a potion and check that the planner doesn't change. Minimize the planner, click gear, and check that the planner doesn't change. Open a shop and check that clicking gear sells it as usual without changing the planner.
 8. Move, resize and minimize the planner, then reload, and check that it keeps its place apart from the Gold Tracker.
-9. Open your bag and every page that holds materials. Check that the planner's counts match the stacks, that the hovered item's tooltip is unchanged afterwards.
+9. Open your bag and every page that holds materials. Check that the planner's counts match the stacks, that the hovered item's tooltip is unchanged afterwards. Drag a stack of 10 to another page. Check that the destination shows 10, that the prompt replaces Ready in both panel sizes, and that reopening the source clears the prompt. Two separate stacks of 10 should total 20.
 10. Press <kbd>]</kbd>. Check that **Mevein Toolkit** opens, that turning off a tool hides its panel and a running gold session pauses, that the choice survives a reload, and that typing <kbd>]</kbd> in chat doesn't open it.
 11. Repeat steps 1 to 4, 7, 9 and 10 with the Tampermonkey script and the unpacked extension disabled.

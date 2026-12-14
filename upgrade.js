@@ -73,6 +73,7 @@
       const characters = {};
       for (const [character, counts] of Object.entries(saved.characters ?? {})) {
         characters[character] = {
+          refresh: Array.isArray(counts?.refresh) ? counts.refresh.filter(page => Number.isSafeInteger(page) && page >= 0) : [],
           have: Object.fromEntries(Object.entries(counts?.have ?? {})
             .filter(([id, count]) => Object.hasOwn(data.materials, id) && Number.isSafeInteger(count) && count >= 0)),
           bag: Object.fromEntries(Object.entries(counts?.bag ?? {})
@@ -109,7 +110,7 @@
   // Each character carries its own materials.
   function counts() {
     const character = (nameElement?.getAttribute('title') || nameElement?.textContent || '').trim();
-    state.characters[character] ??= { have: {}, bag: {} };
+    state.characters[character] ??= { have: {}, bag: {}, refresh: [] };
     return state.characters[character];
   }
 
@@ -263,8 +264,10 @@
     stepTiles.append(...next.materials.map(material => tile(material, true)));
     step.append(head, stepTiles, element('div', 'mup-fail', failureText(next)));
     const missing = missingText(next, have);
-    const status = element('div', missing.length ? 'mup-status mup-short' : 'mup-status mup-ready',
-      missing.length ? `Next attempt: need ${missing.join(', ')}.` : `Ready for +${next.from} → +${next.to}.`);
+    const pages = counts().refresh;
+    const refresh = pages.length ? `Refresh counts: open bag page ${pages[0] + 1}` : '';
+    const status = element('div', refresh || missing.length ? 'mup-status mup-short' : 'mup-status mup-ready',
+      refresh || (missing.length ? `Next attempt: need ${missing.join(', ')}.` : `Ready for +${next.from} → +${next.to}.`));
     const totalTiles = element('div', 'mup-tiles');
     totalTiles.append(...plan.materials.map(material => tile(material, false)));
     ui.plan.replaceChildren(
@@ -273,7 +276,7 @@
       element('h3', '', `Total to +${maxPlus} (minimum, every attempt succeeds)`),
       goldLine(plan.gold, have), totalTiles
     );
-    ui.compact.textContent = `${item.name} +${next.from} → +${next.to} · ${missing.length ? `need ${missing[0]}` : 'Ready'}`;
+    ui.compact.textContent = `${item.name} +${next.from} → +${next.to} · ${refresh || (missing.length ? `need ${missing[0]}` : 'Ready')}`;
   }
 
   function choose(changes) {
@@ -342,36 +345,54 @@
     if (!squares.length) return;
     const hovered = inventory.querySelector('.islot:hover');
     const tipShown = getComputedStyle(tip).display !== 'none';
-    const { bag, have } = counts();
+    const slots = new Map();
     for (const square of squares) {
-      delete bag[square.dataset.ref];
+      slots.set(square.dataset.ref, null);
       if (!square.classList.contains('has')) continue;
       square.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
       const name = tip.querySelector('.title')?.textContent.trim().replace(/\s+×\d+$/, '').toLowerCase() ?? '';
       const id = materialByName.get(name);
       const count = Number(square.querySelector('.count')?.textContent.replace(/[^\d]/g, '') || 1);
-      if (id && Number.isSafeInteger(count)) bag[square.dataset.ref] = [id, count];
+      if (id && Number.isSafeInteger(count)) slots.set(square.dataset.ref, [id, count]);
     }
     // Leave the tooltip as the player had it.
     if (hovered && tipShown) hovered.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     else inventory.dispatchEvent(new MouseEvent('mouseleave'));
     // Anything the hovering itself changed in the bag is not a new bag.
     bagObserver?.takeRecords();
-    const totals = {};
-    for (const [id, count] of Object.values(bag)) totals[id] = (totals[id] ?? 0) + count;
-    let changed = false;
-    for (const id of Object.keys(data.materials)) {
-      if ((have[id] ?? 0) !== (totals[id] ?? 0)) {
-        have[id] = totals[id] ?? 0;
-        changed = true;
-      }
-    }
-    if (changed) {
+    const page = Math.floor(Number(squares[0].dataset.ref) / squares.length);
+    if (meveinBagScan(counts(), page, slots, data.materials)) {
       save();
       render();
     }
   }
   if (inventory && tip) {
+    // Capture the original ref before hovering a page tab repaints the grid.
+    let drag = null;
+    bagGrid.addEventListener('pointerdown', event => {
+      const ref = event.target.closest?.('.islot.has')?.dataset.ref;
+      if (!isOn() || event.button !== 0 || !/^\d+$/.test(ref)) return;
+      const size = bagGrid.querySelectorAll('.islot').length;
+      drag = { ref, size, owner: counts(), pointer: event.pointerId };
+    }, true);
+    window.addEventListener('pointercancel', () => { drag = null; }, true);
+    window.addEventListener('pointerup', event => {
+      if (!drag || event.pointerId !== drag.pointer) return;
+      const { ref, size, owner } = drag;
+      drag = null;
+      if (!isOn() || owner !== counts() || !document.querySelector('.drag-ghost')) return;
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      const tab = target?.closest('#inv-pages button[data-page]');
+      const slot = target?.closest('.islot');
+      if (!tab && (!slot || !bagGrid.contains(slot))) return;
+      const to = tab ? Number(tab.dataset.page) : Math.floor(Number(slot.dataset.ref) / size);
+      if (meveinBagDrop(owner, ref, Math.floor(Number(ref) / size), to)) {
+        save();
+        render();
+        queueScan();
+      }
+    }, true);
+
     // The game redraws the bag squares only when the bag's contents or page change, but rewrites other
     // parts of the bag window, such as its gold line, on every update. So only the squares are watched,
     // plus the window opening.
