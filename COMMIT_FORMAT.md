@@ -58,3 +58,7 @@ Use a versioned format to support additional item options.
 
 BREAKING CHANGE: Previous share codes must be converted before use.
 ```
+
+## Releases
+
+On main, `fix` triggers a patch, `feat` a minor release and a breaking change a major release. See [Releasing](docs/releasing.md) for squash merges and changelog overrides.
