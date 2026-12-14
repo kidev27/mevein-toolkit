@@ -30,9 +30,9 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
       : 'auto';
 
     const height = Math.min(panel.offsetHeight, heightAvailable);
-    const defaultLeft = margin + (align === 'right' ? widthAvailable - width : (widthAvailable - width) / 2);
+    const defaultLeft = margin + (align === 'left' ? 0 : align === 'right' ? widthAvailable - width : (widthAvailable - width) / 2);
     panel.style.left = `${limited(valid(saved.left, defaultLeft), margin, margin + widthAvailable - width)}px`;
-    panel.style.top = `${limited(valid(saved.top, align === 'right' ? 80 : 12), margin, margin + heightAvailable - height)}px`;
+    panel.style.top = `${limited(valid(saved.top, align === 'left' ? 180 : align === 'right' ? 80 : 12), margin, margin + heightAvailable - height)}px`;
   }
 
   function remember() {

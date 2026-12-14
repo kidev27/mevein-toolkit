@@ -1,0 +1,25 @@
+#mbt-details { padding: 0 12px 12px; overflow: auto; }
+.mbt-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #b49a563f;
+}
+.mbt-row span { color: var(--mgt-gold); font-size: 17px; font-weight: 650; }
+.mbt-row small { grid-column: 1 / -1; color: var(--mgt-muted); overflow-wrap: anywhere; font-size: 11px; }
+#mbt-details details { font-size: 12px; margin-top: 9px; }
+#mbt-details summary { color: var(--mgt-gold); cursor: pointer; }
+#mbt-details form { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+#mbt-details select, #mbt-details input[type="number"] {
+  font: inherit;
+  padding: 4px;
+  border: 1px solid #778572;
+  border-radius: 4px;
+  color: inherit;
+  background: #0d1a16;
+}
+#mbt-details label { display: flex; align-items: center; gap: 4px; }
+#mbt-details input[type="number"] { width: 48px; }
+#mevein-timers [role="status"] { background: #46391d; color: #ffe19a; padding: 6px 12px; }

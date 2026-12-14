@@ -11,7 +11,7 @@ const metadata = [
   '// @author       kidev27',
   '// @namespace    https://github.com/kidev27/mevein-toolkit',
   `// @version      ${version}`,
-  '// @description  Track gold per hour, plan gear upgrades and export your gear in Mevein.',
+  '// @description  Track gold and boss timers, plan gear upgrades and export your gear in Mevein.',
   ...script.matches.map(match => `// @match        ${match}`),
   // Tampermonkey checks this URL for a higher @version; without it, it checks the tagged install URL, which never changes.
   `// @updateURL    ${rawMain}`,

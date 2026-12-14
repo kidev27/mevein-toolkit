@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Boss Timers tracks your personal Werewolf hunt cooldown and estimates the Crypt reopening time after a Demonic Reaper defeat. Set or reset a countdown and optionally enable alerts at five minutes, one minute and expiry.
+
 ## 0.7.1
 
 - Removed Storage Search and restored the previous Upgrade Planner, including the fix for double counting across bag pages. Reopen your bag pages to refresh material counts.

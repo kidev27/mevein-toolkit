@@ -1,9 +1,10 @@
 # Mevein Toolkit
 
-A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds two panels. Press <kbd>]</kbd> in the game to open the toolkit's settings, where you can turn each panel on or off, and choose **Start panels minimized** so they open minimized each time the game loads.
+A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds three panels. Press <kbd>]</kbd> in the game to open the toolkit's settings, where you can turn each panel on or off, and choose **Start panels minimized** so they open minimized each time the game loads.
 
 - **Gold Tracker** measures live gold per hour. It follows your wallet while you play, so Inventory and Character can both stay closed.
 - **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
+- **Boss Timers** tracks your Werewolf hunt cooldown and estimates when the Crypt reopens after a Demonic Reaper defeat.
 
 ## Install
 
@@ -15,7 +16,7 @@ Choose either installation method. The toolkit currently supports desktop browse
 2. Extract the archive into a folder you can leave in place.
 3. In desktop Chrome, open `chrome://extensions` and enable **Developer mode**.
 4. Select **Load unpacked**, then choose the extracted folder that contains `manifest.json`.
-5. Reload the Mevein play tab and enter the game. **Gold Tracker** appears at the top of the page and **Upgrade Planner** on the right.
+5. Reload the Mevein play tab and enter the game. **Gold Tracker** appears at the top of the page, **Boss Timers** on the left and **Upgrade Planner** on the right.
 
 Chrome loads the extension from that folder. If you move it, remove the old entry in Chrome and load it again from the new location.
 
@@ -41,6 +42,12 @@ The rate is the **net wallet change divided by active session hours**. If you ga
 
 For a farming-only total, compare **Character → Statistics → More → Gold from monsters** before and after a run. Mevein’s stat includes Rift Stone gold. [Tracker behavior and troubleshooting](docs/tracker.md)
 
+## Track boss timers
+
+Visit Ravenmoor Graveyard to synchronize **Your next hunt**. A personal hunt start also starts the one-hour cooldown. The timer follows you across maps. Other hunts and fight timers are separate.
+
+A Demonic Reaper defeat starts an estimated one-hour countdown to the Crypt reopening. A dash means there is no reliable countdown. Expiry does not guarantee a boss is alive. Use **Adjust timers & alerts** to enter minutes left, reset a row, or enable alerts and optional sound. [Signals and limitations](docs/timers.md)
+
 ## Plan an upgrade
 
 1. In **Upgrade Planner**, type an item name and pick it from the list. Or, with the planner open, click a piece of gear in your bag or one you're wearing. That picks the item and its current level. While a shop, vault, trade or guild chest is open, clicks are left to the game, since there a click sells or moves the item.
@@ -57,7 +64,7 @@ Open your Character window (<kbd>C</kbd>) and your inventory, then click **Copy*
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. It reads the HUD, your bag, the blacksmith window, and the Character window and the tooltips of your worn gear when you click **Copy**. It keeps the gold session in the tab’s browser storage, and the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and the Character window and the tooltips of your worn gear when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
 
 ## Development
 
@@ -75,6 +82,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [gear-export.css](gear-export.css) | Styles the button and its message. |
 | [docs/gear-export.md](docs/gear-export.md) | Gear export format, limits, and manual verification. |
 | [tracker.js](tracker.js) | Reads the HUD and manages session state and controls. |
+| [timers.js](timers.js), [timer-model.js](timer-model.js), [timers.css](timers.css) | Boss Timers, countdowns and alerts. |
 | [tracker.css](tracker.css) | Styles the panels. |
 | [upgrade-data.js](upgrade-data.js) | Upgrade costs and the gear list, generated from the game client. |
 | [upgrade-live.js](upgrade-live.js) | Upgrade rules the live server changes, copied from its `tune` message. See [docs/upgrade.md](docs/upgrade.md). |
