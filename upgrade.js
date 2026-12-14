@@ -62,7 +62,7 @@
   });
 
   let state = load();
-  let minimized = false;
+  let minimized = meveinToolkit.startMinimized();
   let notice = '';
 
   function load() {
@@ -424,5 +424,5 @@
   new MutationObserver(() => render()).observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
   if (nameElement) new MutationObserver(() => render()).observe(nameElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
   render();
-  layout.fit();
+  layout.setMinimized(minimized);
 })();

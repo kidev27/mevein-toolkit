@@ -1,6 +1,6 @@
 # Mevein Toolkit
 
-A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds two panels. Press <kbd>]</kbd> in the game to open the toolkit's settings, where you can turn each panel on or off.
+A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds two panels. Press <kbd>]</kbd> in the game to open the toolkit's settings, where you can turn each panel on or off, and choose **Start panels minimized** so they open minimized each time the game loads.
 
 - **Gold Tracker** measures live gold per hour. It follows your wallet while you play, so Inventory and Character can both stay closed.
 - **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
@@ -67,7 +67,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 |---|---|
 | [manifest.json](manifest.json) | Extension metadata and page scope. |
 | [layout.js](layout.js) | Moves and resizes the desktop panel and remembers its placement. |
-| [toolkit.js](toolkit.js) | The settings panel opened with <kbd>]</kbd>, where each tool is turned on or off. |
+| [toolkit.js](toolkit.js) | The settings panel opened with <kbd>]</kbd>, where each tool is turned on or off and panels can start minimized. |
 | [toolkit.css](toolkit.css) | Styles the settings panel. |
 | [gear-export-data.js](gear-export-data.js) | Gear names and IDs, generated from the MeveinX bot's catalog. |
 | [gear-export-code.js](gear-export-code.js) | Turns a gear tooltip into a MeveinX share code. |

@@ -52,7 +52,7 @@
   });
 
   let session = load();
-  let minimized = false;
+  let minimized = meveinToolkit.startMinimized();
 
   function load() {
     try {
@@ -216,5 +216,5 @@
     if (session?.status === 'running') stop('paused', now);
   });
   render();
-  layout.fit();
+  layout.setMinimized(minimized);
 })();

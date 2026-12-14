@@ -17,7 +17,7 @@
 'use strict';
 // The Gold Tracker panel shows the toolkit is already running, for example from the Chrome extension.
 if (document.getElementById('mevein-gold-tracker')) return;
-GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n\n#mevein-toolkit .mtk-tools {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px 4px;\n}\n\n#mevein-toolkit .mtk-tool {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 10px;\n  align-items: start;\n  cursor: pointer;\n}\n\n#mevein-toolkit .mtk-tool input {\n  margin-top: 3px;\n  accent-color: var(--mgt-gold);\n}\n\n#mevein-toolkit .mtk-tool span {\n  display: grid;\n  gap: 2px;\n}\n\n#mevein-toolkit .mtk-tool small,\n#mevein-toolkit .mtk-hint {\n  color: var(--mgt-muted);\n}\n\n#mevein-toolkit .mtk-hint {\n  margin: 8px 12px 12px;\n  font-size: 12px;\n}\n\n#mevein-toolkit kbd {\n  padding: 0 5px;\n  border: 1px solid var(--mgt-muted);\n  border-radius: 3px;\n  font: inherit;\n}\n\n#mevein-upgrade-planner { --mup-short: #ff7a6b; }\n#mevein-upgrade-planner #mup-details {\n  padding: 10px 12px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }\n#mevein-upgrade-planner .mup-icon {\n  position: relative;\n  flex: none;\n  width: 46px;\n  height: 46px;\n  display: grid;\n  place-items: center;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }\n#mevein-upgrade-planner [data-role=\"plus\"] {\n  position: absolute;\n  top: 0;\n  right: 2px;\n  color: #fff;\n  font: bold 11px system-ui, sans-serif;\n  text-shadow: 0 0 2px #000;\n}\n#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }\n#mevein-upgrade-planner input,\n#mevein-upgrade-planner select {\n  box-sizing: border-box;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  padding: 2px 6px;\n  color: #eee7d4;\n  background: #0c1813;\n  font: inherit;\n}\n#mevein-upgrade-planner [data-role=\"item\"] { width: 100%; font: 16px/1.3 Georgia, serif; }\n#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }\n#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }\n#mevein-upgrade-planner h3 {\n  margin: 12px 0 6px;\n  color: var(--mgt-gold);\n  font: 600 11.5px system-ui, sans-serif;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n}\n#mevein-upgrade-planner .mup-step {\n  margin-bottom: 7px;\n  padding: 7px 8px;\n  border: 1px solid #b49a5630;\n  border-radius: 4px;\n  background: #0b17123a;\n}\n#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }\n#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }\n#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }\n#mevein-upgrade-planner .mup-coin {\n  display: inline-block;\n  width: 13px;\n  height: 13px;\n  margin-right: 5px;\n  vertical-align: -2px;\n  border-radius: 50%;\n  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);\n  box-shadow: inset 0 0 0 1px #8a5a08;\n}\n#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }\n#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }\n#mevein-upgrade-planner .mup-tile {\n  box-sizing: border-box;\n  width: 84px;\n  padding: 6px 4px 5px;\n  border: 1px solid #b49a5640;\n  border-radius: 4px;\n  background: #0c1712;\n  text-align: center;\n}\n#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }\n#mevein-upgrade-planner .mup-ci {\n  width: 34px;\n  height: 34px;\n  margin: 0 auto;\n  display: grid;\n  place-items: center;\n  border: 1px solid #b49a5655;\n  border-radius: 3px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }\n#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }\n#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }\n#mevein-upgrade-planner .mup-n input {\n  min-width: 1.4em;\n  max-width: 4em;\n  field-sizing: content;\n  padding: 0 2px;\n  border-color: transparent;\n  background: transparent;\n  font-weight: 700;\n  text-align: right;\n  -moz-appearance: textfield;\n}\n#mevein-upgrade-planner .mup-n input:hover,\n#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }\n#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }\n#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }\n#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n,\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }\n#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }\n#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }\n#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }\n#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }\n#mevein-upgrade-planner .mup-notice { color: #ffcf9e; }\n\n#mevein-gear-export {\n  width: 100%;\n  height: 100%;\n  display: grid;\n  place-items: center;\n  align-content: center;\n  gap: 1px;\n  padding: 0;\n  border: 1px solid rgba(214, 180, 108, 0.45);\n  border-radius: 4px;\n  background: rgba(13, 23, 20, 0.85);\n  color: #e2c88a;\n  font: 600 9px/1 Inter, system-ui, sans-serif;\n  cursor: pointer;\n}\n\n#mevein-gear-export[hidden] { display: none; }\n#mevein-gear-export:hover { background: #10201b; box-shadow: inset 0 0 0 1px #e2c88a; }\n#mevein-gear-export:focus-visible { outline: 2px solid #e2c88a; outline-offset: 1px; }\n#mevein-gear-export.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n#mevein-gear-export.mtk-bad { color: #ff7a6b; border-color: #ff7a6b88; }\n\n#mevein-gear-export svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.mtk-gear-note {\n  position: fixed;\n  z-index: 2147483000;\n  max-width: 220px;\n  padding: 5px 8px;\n  border: 1px solid;\n  border-radius: 4px;\n  background: rgba(6, 13, 11, 0.97);\n  font: 600 11px/1.35 Inter, system-ui, sans-serif;\n  pointer-events: none;\n  transition: opacity 0.4s;\n}\n\n.mtk-gear-note[hidden] { display: none; }\n.mtk-gear-note.mtk-fade { opacity: 0; }\n.mtk-gear-note.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n.mtk-gear-note.mtk-bad { color: #ff9a8a; border-color: #ff7a6b88; }\n.mtk-gear-note:has(textarea) { pointer-events: auto; }\n\n.mtk-gear-note textarea {\n  display: block;\n  width: 200px;\n  height: 60px;\n  margin-top: 4px;\n  font: 10px ui-monospace, monospace;\n}\n");
+GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n\n#mevein-toolkit .mtk-tools {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px 4px;\n}\n\n#mevein-toolkit .mtk-tool {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 10px;\n  align-items: start;\n  cursor: pointer;\n}\n\n#mevein-toolkit .mtk-option {\n  margin: 8px 12px 0;\n  padding-top: 10px;\n  border-top: 1px solid #b49a563f;\n}\n\n#mevein-toolkit .mtk-tool input {\n  margin-top: 3px;\n  accent-color: var(--mgt-gold);\n}\n\n#mevein-toolkit .mtk-tool span {\n  display: grid;\n  gap: 2px;\n}\n\n#mevein-toolkit .mtk-tool small,\n#mevein-toolkit .mtk-hint {\n  color: var(--mgt-muted);\n}\n\n#mevein-toolkit .mtk-hint {\n  margin: 8px 12px 12px;\n  font-size: 12px;\n}\n\n#mevein-toolkit kbd {\n  padding: 0 5px;\n  border: 1px solid var(--mgt-muted);\n  border-radius: 3px;\n  font: inherit;\n}\n\n#mevein-upgrade-planner { --mup-short: #ff7a6b; }\n#mevein-upgrade-planner #mup-details {\n  padding: 10px 12px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }\n#mevein-upgrade-planner .mup-icon {\n  position: relative;\n  flex: none;\n  width: 46px;\n  height: 46px;\n  display: grid;\n  place-items: center;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }\n#mevein-upgrade-planner [data-role=\"plus\"] {\n  position: absolute;\n  top: 0;\n  right: 2px;\n  color: #fff;\n  font: bold 11px system-ui, sans-serif;\n  text-shadow: 0 0 2px #000;\n}\n#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }\n#mevein-upgrade-planner input,\n#mevein-upgrade-planner select {\n  box-sizing: border-box;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  padding: 2px 6px;\n  color: #eee7d4;\n  background: #0c1813;\n  font: inherit;\n}\n#mevein-upgrade-planner [data-role=\"item\"] { width: 100%; font: 16px/1.3 Georgia, serif; }\n#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }\n#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }\n#mevein-upgrade-planner h3 {\n  margin: 12px 0 6px;\n  color: var(--mgt-gold);\n  font: 600 11.5px system-ui, sans-serif;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n}\n#mevein-upgrade-planner .mup-step {\n  margin-bottom: 7px;\n  padding: 7px 8px;\n  border: 1px solid #b49a5630;\n  border-radius: 4px;\n  background: #0b17123a;\n}\n#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }\n#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }\n#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }\n#mevein-upgrade-planner .mup-coin {\n  display: inline-block;\n  width: 13px;\n  height: 13px;\n  margin-right: 5px;\n  vertical-align: -2px;\n  border-radius: 50%;\n  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);\n  box-shadow: inset 0 0 0 1px #8a5a08;\n}\n#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }\n#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }\n#mevein-upgrade-planner .mup-tile {\n  box-sizing: border-box;\n  width: 84px;\n  padding: 6px 4px 5px;\n  border: 1px solid #b49a5640;\n  border-radius: 4px;\n  background: #0c1712;\n  text-align: center;\n}\n#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }\n#mevein-upgrade-planner .mup-ci {\n  width: 34px;\n  height: 34px;\n  margin: 0 auto;\n  display: grid;\n  place-items: center;\n  border: 1px solid #b49a5655;\n  border-radius: 3px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }\n#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }\n#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }\n#mevein-upgrade-planner .mup-n input {\n  min-width: 1.4em;\n  max-width: 4em;\n  field-sizing: content;\n  padding: 0 2px;\n  border-color: transparent;\n  background: transparent;\n  font-weight: 700;\n  text-align: right;\n  -moz-appearance: textfield;\n}\n#mevein-upgrade-planner .mup-n input:hover,\n#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }\n#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }\n#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }\n#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n,\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }\n#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }\n#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }\n#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }\n#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }\n#mevein-upgrade-planner .mup-notice { color: #ffcf9e; }\n\n#mevein-gear-export {\n  width: 100%;\n  height: 100%;\n  display: grid;\n  place-items: center;\n  align-content: center;\n  gap: 1px;\n  padding: 0;\n  border: 1px solid rgba(214, 180, 108, 0.45);\n  border-radius: 4px;\n  background: rgba(13, 23, 20, 0.85);\n  color: #e2c88a;\n  font: 600 9px/1 Inter, system-ui, sans-serif;\n  cursor: pointer;\n}\n\n#mevein-gear-export[hidden] { display: none; }\n#mevein-gear-export:hover { background: #10201b; box-shadow: inset 0 0 0 1px #e2c88a; }\n#mevein-gear-export:focus-visible { outline: 2px solid #e2c88a; outline-offset: 1px; }\n#mevein-gear-export.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n#mevein-gear-export.mtk-bad { color: #ff7a6b; border-color: #ff7a6b88; }\n\n#mevein-gear-export svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.mtk-gear-note {\n  position: fixed;\n  z-index: 2147483000;\n  max-width: 220px;\n  padding: 5px 8px;\n  border: 1px solid;\n  border-radius: 4px;\n  background: rgba(6, 13, 11, 0.97);\n  font: 600 11px/1.35 Inter, system-ui, sans-serif;\n  pointer-events: none;\n  transition: opacity 0.4s;\n}\n\n.mtk-gear-note[hidden] { display: none; }\n.mtk-gear-note.mtk-fade { opacity: 0; }\n.mtk-gear-note.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n.mtk-gear-note.mtk-bad { color: #ff9a8a; border-color: #ff7a6b88; }\n.mtk-gear-note:has(textarea) { pointer-events: auto; }\n\n.mtk-gear-note textarea {\n  display: block;\n  width: 200px;\n  height: 60px;\n  margin-top: 4px;\n  font: 10px ui-monospace, monospace;\n}\n");
 /* A panel's desktop geometry is independent of what the panel shows. */
 function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, align = 'center' }) {
   const header = panel.querySelector('header');
@@ -127,14 +127,17 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
   };
 }
 
-/* The toolkit's settings: which tools are on, in a panel opened with "]". */
+/* The toolkit's settings: which tools are on, and whether panels start minimized, in a panel opened with "]". */
 const meveinToolkit = (() => {
   const storageKey = 'mevein-toolkit.settings.v1';
   const tools = [];
   let enabled = {};
+  // When on, the Gold Tracker and Upgrade Planner open minimized on every page load.
+  let startMinimized = false;
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (saved && typeof saved.enabled === 'object') enabled = saved.enabled;
+    if (saved?.startMinimized === true) startMinimized = true;
   } catch {
     // Every tool stays on when local storage is unavailable.
   }
@@ -150,14 +153,28 @@ const meveinToolkit = (() => {
       <button type="button" data-role="close">Close</button>
     </header>
     <div class="mtk-tools"></div>
+    <label class="mtk-tool mtk-option">
+      <input type="checkbox" data-role="start-minimized">
+      <span><b>Start panels minimized</b><small>Open the panels minimized each time the game loads. Click Expand to see one.</small></span>
+    </label>
     <p class="mtk-hint">Press <kbd>]</kbd> to open or close this panel.</p>
     <button class="mgt-resize" type="button" aria-label="Resize Toolkit settings with arrow keys" title="Drag to resize"></button>
   `;
   const list = panel.querySelector('.mtk-tools');
+  const minimizedBox = panel.querySelector('[data-role="start-minimized"]');
+  minimizedBox.checked = startMinimized;
   let layout = null;
 
   function isOn(id) {
     return enabled[id] !== false;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ enabled, startMinimized }));
+    } catch {
+      // The choice holds for this page.
+    }
   }
 
   function toggle(open = panel.hidden) {
@@ -189,17 +206,18 @@ const meveinToolkit = (() => {
     row.append(box, text);
     box.addEventListener('change', () => {
       enabled[id] = box.checked;
-      try {
-        localStorage.setItem(storageKey, JSON.stringify({ enabled }));
-      } catch {
-        // The choice holds for this page.
-      }
+      save();
       onChange(box.checked);
     });
     list.append(row);
     return () => isOn(id);
   }
 
+  // Takes effect on the next load, so a panel open now doesn't shrink under the cursor.
+  minimizedBox.addEventListener('change', () => {
+    startMinimized = minimizedBox.checked;
+    save();
+  });
   panel.querySelector('[data-role="close"]').addEventListener('click', () => toggle(false));
   document.addEventListener('keydown', event => {
     if (event.key !== ']' || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
@@ -213,7 +231,7 @@ const meveinToolkit = (() => {
     toggle();
   }, true);
 
-  return { register, isOn, toggle };
+  return { register, isOn, toggle, startMinimized: () => startMinimized };
 })();
 
 (() => {
@@ -270,7 +288,7 @@ const meveinToolkit = (() => {
   });
 
   let session = load();
-  let minimized = false;
+  let minimized = meveinToolkit.startMinimized();
 
   function load() {
     try {
@@ -434,7 +452,7 @@ const meveinToolkit = (() => {
     if (session?.status === 'running') stop('paused', now);
   });
   render();
-  layout.fit();
+  layout.setMinimized(minimized);
 })();
 
 // Generated by scripts/import-upgrade-data.cjs from Mevein client build 3bab18485f8b. Do not edit.
@@ -588,7 +606,7 @@ function meveinLiveUpgradeData(data, live) {
   });
 
   let state = load();
-  let minimized = false;
+  let minimized = meveinToolkit.startMinimized();
   let notice = '';
 
   function load() {
@@ -950,7 +968,7 @@ function meveinLiveUpgradeData(data, live) {
   new MutationObserver(() => render()).observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
   if (nameElement) new MutationObserver(() => render()).observe(nameElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
   render();
-  layout.fit();
+  layout.setMinimized(minimized);
 })();
 
 // Generated by scripts/import-gear-catalog.cjs from the MeveinX bot's catalog. Do not edit.

@@ -1,11 +1,14 @@
-/* The toolkit's settings: which tools are on, in a panel opened with "]". */
+/* The toolkit's settings: which tools are on, and whether panels start minimized, in a panel opened with "]". */
 const meveinToolkit = (() => {
   const storageKey = 'mevein-toolkit.settings.v1';
   const tools = [];
   let enabled = {};
+  // When on, the Gold Tracker and Upgrade Planner open minimized on every page load.
+  let startMinimized = false;
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (saved && typeof saved.enabled === 'object') enabled = saved.enabled;
+    if (saved?.startMinimized === true) startMinimized = true;
   } catch {
     // Every tool stays on when local storage is unavailable.
   }
@@ -21,14 +24,28 @@ const meveinToolkit = (() => {
       <button type="button" data-role="close">Close</button>
     </header>
     <div class="mtk-tools"></div>
+    <label class="mtk-tool mtk-option">
+      <input type="checkbox" data-role="start-minimized">
+      <span><b>Start panels minimized</b><small>Open the panels minimized each time the game loads. Click Expand to see one.</small></span>
+    </label>
     <p class="mtk-hint">Press <kbd>]</kbd> to open or close this panel.</p>
     <button class="mgt-resize" type="button" aria-label="Resize Toolkit settings with arrow keys" title="Drag to resize"></button>
   `;
   const list = panel.querySelector('.mtk-tools');
+  const minimizedBox = panel.querySelector('[data-role="start-minimized"]');
+  minimizedBox.checked = startMinimized;
   let layout = null;
 
   function isOn(id) {
     return enabled[id] !== false;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ enabled, startMinimized }));
+    } catch {
+      // The choice holds for this page.
+    }
   }
 
   function toggle(open = panel.hidden) {
@@ -60,17 +77,18 @@ const meveinToolkit = (() => {
     row.append(box, text);
     box.addEventListener('change', () => {
       enabled[id] = box.checked;
-      try {
-        localStorage.setItem(storageKey, JSON.stringify({ enabled }));
-      } catch {
-        // The choice holds for this page.
-      }
+      save();
       onChange(box.checked);
     });
     list.append(row);
     return () => isOn(id);
   }
 
+  // Takes effect on the next load, so a panel open now doesn't shrink under the cursor.
+  minimizedBox.addEventListener('change', () => {
+    startMinimized = minimizedBox.checked;
+    save();
+  });
   panel.querySelector('[data-role="close"]').addEventListener('click', () => toggle(false));
   document.addEventListener('keydown', event => {
     if (event.key !== ']' || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
@@ -84,5 +102,5 @@ const meveinToolkit = (() => {
     toggle();
   }, true);
 
-  return { register, isOn, toggle };
+  return { register, isOn, toggle, startMinimized: () => startMinimized };
 })();

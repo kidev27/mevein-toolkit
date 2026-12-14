@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New setting, **Start panels minimized**: press <kbd>]</kbd> and tick it, and the Gold Tracker and Upgrade Planner open minimized every time the game loads. Click **Expand** on a panel to see it. It's off by default.
+
 ## 0.6.0
 
 - Copy also copies your character from the Character window: class, level, the points you put into each attribute, glory headgear tier, guild Lucky rank and name. Paste it into the MeveinX bot's `/playerstats code:` for your sheet with nothing else to fill in, or into `/viewgear` for the gear collage.

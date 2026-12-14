@@ -12,6 +12,12 @@
   cursor: pointer;
 }
 
+#mevein-toolkit .mtk-option {
+  margin: 8px 12px 0;
+  padding-top: 10px;
+  border-top: 1px solid #b49a563f;
+}
+
 #mevein-toolkit .mtk-tool input {
   margin-top: 3px;
   accent-color: var(--mgt-gold);
