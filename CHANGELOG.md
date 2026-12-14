@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Search your bag, personal vault and account vault by name. Pin items per character and expand a result to see locations, quantities and scan times.
+- The Upgrade Planner now shows how much to withdraw and flags uncertain counts. Visit your bag pages and vault tabs once to populate the new shared counts.
+
 ## 0.6.3
 
 - The Upgrade Planner stops counting a dragged stack on its old bag page. Open the page shown in the refresh prompt to confirm the total after a move.
