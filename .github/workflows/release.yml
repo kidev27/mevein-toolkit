@@ -62,4 +62,4 @@ jobs:
 
           Reload Mevein afterwards. Your settings, gold session and panel positions are kept.
           NOTES
-          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
+          gh release create "$TAG" --verify-tag --title "Mevein Toolkit $TAG" --notes-file notes.md
