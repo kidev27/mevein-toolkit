@@ -133,3 +133,32 @@ html[data-mtk-locked] .mgt-panel:not(#mevein-toolkit) .mgt-resize { display: non
   background-image: linear-gradient(#d6f2ff26 1px, transparent 1px), linear-gradient(90deg, #d6f2ff26 1px, transparent 1px);
   background-size: var(--mtk-step) var(--mtk-step);
 }
+
+#mevein-toolkit nav { overflow-x: auto; scrollbar-width: thin; }
+#mtk-update {
+  inset: 12px 12px auto auto;
+  width: min(300px, 95vw);
+  padding: 12px 14px;
+  gap: 7px;
+  z-index: 10005;
+}
+#mtk-update strong, #mtk-update a, .mtk-release a, .mtk-release summary { color: var(--mgt-gold); }
+#mtk-update a { padding: 4px; }
+#mtk-update span { color: var(--mgt-muted); font-variant-numeric: tabular-nums; }
+.mtk-release details { margin: 12px 0; }
+.mtk-release summary { cursor: pointer; }
+.mtk-release p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+html[data-mtk-update] :is(.mgt-panel [aria-label="Toolkit settings"], #mevein-toolkit [data-view="updates"]) {
+  position: relative;
+}
+html[data-mtk-update] :is(.mgt-panel [aria-label="Toolkit settings"], #mevein-toolkit [data-view="updates"])::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  top: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffda81;
+  box-shadow: 0 0 5px #ffda8199;
+}

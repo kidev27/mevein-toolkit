@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Get in-game notifications for new Toolkit releases. Open **Settings → Updates** to check now, read release notes or skip a version. Daily checks run automatically while playing.
+
 ## 0.10.0
 
 - Enable grid snapping under **Settings → Layout**. Locking panels also locks customized chat. Scroll up in customized chat to reveal **↓ Latest**.
