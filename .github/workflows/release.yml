@@ -1,0 +1,61 @@
+# Publishes a GitHub release when the version in manifest.json changes on main.
+# The release notes are that version's section of CHANGELOG.md, followed by install steps.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Read the version
+        id: version
+        run: echo "tag=v$(jq -r .version manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Check for an existing release
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists; nothing to do."
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check the build
+        if: steps.existing.outputs.found != 'true'
+        run: node --test
+
+      - name: Publish the release
+        if: steps.existing.outputs.found != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          version="${TAG#v}"
+          awk -v heading="## $version" '$0 == heading { found = 1; next } found && /^## / { exit } found' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "CHANGELOG.md has no '## $version' section." >&2
+            exit 1
+          fi
+          cat >> notes.md <<NOTES
+
+          ## Install or update
+
+          - **Chrome:** download **Source code (zip)** below, extract it over your old folder, then click the reload icon on Mevein Toolkit in \`chrome://extensions\`.
+          - **Tampermonkey:** open the [$TAG userscript](https://raw.githubusercontent.com/${{ github.repository }}/$TAG/mevein-toolkit.user.js) and click **Install** or **Update**.
+
+          Reload Mevein afterwards. Your settings, gold session and panel positions are kept.
+          NOTES
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
