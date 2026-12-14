@@ -2,7 +2,7 @@
 // @name         Mevein Toolkit
 // @author       kidev27
 // @namespace    https://github.com/kidev27/mevein-toolkit
-// @version      0.6.3
+// @version      0.7.0
 // @description  Track gold per hour, search storage, plan gear upgrades and export your gear in Mevein.
 // @match        https://mevein.com/play*
 // @updateURL    https://raw.githubusercontent.com/kidev27/mevein-toolkit/main/mevein-toolkit.user.js

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
 - Search your bag, personal vault and account vault by name. Pin items per character and expand a result to see locations, quantities and scan times.
 - The Upgrade Planner now shows how much to withdraw and flags uncertain counts. Visit your bag pages and vault tabs once to populate the new shared counts.
