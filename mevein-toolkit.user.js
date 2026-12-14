@@ -3,7 +3,7 @@
 // @author       kidev27
 // @namespace    https://github.com/kidev27/mevein-toolkit
 // @version      0.7.0
-// @description  Track gold per hour, search storage, plan gear upgrades and export your gear in Mevein.
+// @description  Track gold per hour, plan gear upgrades and export your gear in Mevein.
 // @match        https://mevein.com/play*
 // @updateURL    https://raw.githubusercontent.com/kidev27/mevein-toolkit/main/mevein-toolkit.user.js
 // @downloadURL  https://raw.githubusercontent.com/kidev27/mevein-toolkit/main/mevein-toolkit.user.js
@@ -17,7 +17,7 @@
 'use strict';
 // The Gold Tracker panel shows the toolkit is already running, for example from the Chrome extension.
 if (document.getElementById('mevein-gold-tracker')) return;
-GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n\n#mevein-toolkit .mtk-tools {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px 4px;\n}\n\n#mevein-toolkit .mtk-tool {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 10px;\n  align-items: start;\n  cursor: pointer;\n}\n\n#mevein-toolkit .mtk-option {\n  margin: 8px 12px 0;\n  padding-top: 10px;\n  border-top: 1px solid #b49a563f;\n}\n\n#mevein-toolkit .mtk-tool input {\n  margin-top: 3px;\n  accent-color: var(--mgt-gold);\n}\n\n#mevein-toolkit .mtk-tool span {\n  display: grid;\n  gap: 2px;\n}\n\n#mevein-toolkit .mtk-tool small,\n#mevein-toolkit .mtk-hint {\n  color: var(--mgt-muted);\n}\n\n#mevein-toolkit .mtk-hint {\n  margin: 8px 12px 12px;\n  font-size: 12px;\n}\n\n#mevein-toolkit kbd {\n  padding: 0 5px;\n  border: 1px solid var(--mgt-muted);\n  border-radius: 3px;\n  font: inherit;\n}\n\n#mevein-upgrade-planner { --mup-short: #ff7a6b; }\n#mevein-upgrade-planner #mup-details {\n  padding: 10px 12px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }\n#mevein-upgrade-planner .mup-icon {\n  position: relative;\n  flex: none;\n  width: 46px;\n  height: 46px;\n  display: grid;\n  place-items: center;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }\n#mevein-upgrade-planner [data-role=\"plus\"] {\n  position: absolute;\n  top: 0;\n  right: 2px;\n  color: #fff;\n  font: bold 11px system-ui, sans-serif;\n  text-shadow: 0 0 2px #000;\n}\n#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }\n#mevein-upgrade-planner input,\n#mevein-upgrade-planner select {\n  box-sizing: border-box;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  padding: 2px 6px;\n  color: #eee7d4;\n  background: #0c1813;\n  font: inherit;\n}\n#mevein-upgrade-planner [data-role=\"item\"] { width: 100%; font: 16px/1.3 Georgia, serif; }\n#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }\n#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }\n#mevein-upgrade-planner h3 {\n  margin: 12px 0 6px;\n  color: var(--mgt-gold);\n  font: 600 11.5px system-ui, sans-serif;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n}\n#mevein-upgrade-planner .mup-step {\n  margin-bottom: 7px;\n  padding: 7px 8px;\n  border: 1px solid #b49a5630;\n  border-radius: 4px;\n  background: #0b17123a;\n}\n#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }\n#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }\n#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }\n#mevein-upgrade-planner .mup-coin {\n  display: inline-block;\n  width: 13px;\n  height: 13px;\n  margin-right: 5px;\n  vertical-align: -2px;\n  border-radius: 50%;\n  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);\n  box-shadow: inset 0 0 0 1px #8a5a08;\n}\n#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }\n#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }\n#mevein-upgrade-planner .mup-tile {\n  box-sizing: border-box;\n  width: 84px;\n  padding: 6px 4px 5px;\n  border: 1px solid #b49a5640;\n  border-radius: 4px;\n  background: #0c1712;\n  text-align: center;\n}\n#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }\n#mevein-upgrade-planner .mup-ci {\n  width: 34px;\n  height: 34px;\n  margin: 0 auto;\n  display: grid;\n  place-items: center;\n  border: 1px solid #b49a5655;\n  border-radius: 3px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }\n#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }\n#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }\n#mevein-upgrade-planner .mup-n input {\n  min-width: 1.4em;\n  max-width: 4em;\n  field-sizing: content;\n  padding: 0 2px;\n  border-color: transparent;\n  background: transparent;\n  font-weight: 700;\n  text-align: right;\n  -moz-appearance: textfield;\n}\n#mevein-upgrade-planner .mup-n input:hover,\n#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }\n#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }\n#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }\n#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n,\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }\n#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }\n#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }\n#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }\n#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }\n#mevein-upgrade-planner .mup-notice { color: #ffcf9e; }\n#mevein-upgrade-planner .mup-tile small { display: block; margin-top: 4px; font-size: 11px; color: var(--mgt-muted); }\n#mevein-upgrade-planner .mup-withdraw { display: block; margin-top: 4px; font-size: 11px; color: var(--mgt-gold); }\n\n#mst-body { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; padding: 10px 12px 14px; overflow: auto; }\n#mst-body input {\n  flex: none;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 8px 10px;\n  color: inherit;\n  background: #091812;\n  border: 1px solid #b49a5670;\n  border-radius: 4px;\n  font: inherit;\n  user-select: text;\n}\n#mst-body input:focus-visible { outline: 1px solid var(--mgt-gold); }\n#mst-body summary { cursor: pointer; }\n#mst-body small { display: block; font-size: 11px; margin: 2px 0; color: var(--mgt-muted); }\n#mst-body p { margin: 6px 0; color: var(--mgt-muted); }\n.mst-coverage { flex: none; color: var(--mgt-gold); font-size: 12px; }\n.mst-results { overflow: auto; max-height: 48vh; min-height: 54px; }\n.mst-item { display: flex; align-items: flex-start; gap: 5px; padding: 6px 0; border-top: 1px solid #b49a5644; }\n.mst-item details { flex: 1; min-width: 0; overflow-wrap: anywhere; }\n.mst-item summary { display: flex; align-items: center; gap: 5px; min-height: 30px; }\n.mst-item summary::before { content: '▸'; color: var(--mgt-muted); }\n.mst-item details[open] summary::before { content: '▾'; }\n.mst-item summary span { margin-left: auto; font-size: 12px; color: var(--mgt-gold); text-align: right; }\n.mst-item strong { display: block; margin-top: 7px; font-size: 12px; }\n#mst-body .mst-item button { padding: 2px 6px; font-size: 18px; color: var(--mgt-gold); }\n\n#mevein-gear-export {\n  width: 100%;\n  height: 100%;\n  display: grid;\n  place-items: center;\n  align-content: center;\n  gap: 1px;\n  padding: 0;\n  border: 1px solid rgba(214, 180, 108, 0.45);\n  border-radius: 4px;\n  background: rgba(13, 23, 20, 0.85);\n  color: #e2c88a;\n  font: 600 9px/1 Inter, system-ui, sans-serif;\n  cursor: pointer;\n}\n\n#mevein-gear-export[hidden] { display: none; }\n#mevein-gear-export:hover { background: #10201b; box-shadow: inset 0 0 0 1px #e2c88a; }\n#mevein-gear-export:focus-visible { outline: 2px solid #e2c88a; outline-offset: 1px; }\n#mevein-gear-export.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n#mevein-gear-export.mtk-bad { color: #ff7a6b; border-color: #ff7a6b88; }\n\n#mevein-gear-export svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.mtk-gear-note {\n  position: fixed;\n  z-index: 2147483000;\n  max-width: 220px;\n  padding: 5px 8px;\n  border: 1px solid;\n  border-radius: 4px;\n  background: rgba(6, 13, 11, 0.97);\n  font: 600 11px/1.35 Inter, system-ui, sans-serif;\n  pointer-events: none;\n  transition: opacity 0.4s;\n}\n\n.mtk-gear-note[hidden] { display: none; }\n.mtk-gear-note.mtk-fade { opacity: 0; }\n.mtk-gear-note.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n.mtk-gear-note.mtk-bad { color: #ff9a8a; border-color: #ff7a6b88; }\n.mtk-gear-note:has(textarea) { pointer-events: auto; }\n\n.mtk-gear-note textarea {\n  display: block;\n  width: 200px;\n  height: 60px;\n  margin-top: 4px;\n  font: 10px ui-monospace, monospace;\n}\n");
+GM_addStyle(".mgt-panel {\n  --mgt-gold: #e2c88a;\n  --mgt-muted: #a6b8af;\n  position: fixed;\n  z-index: 10000;\n  inset: 12px auto auto 8px;\n  width: 348px;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  color: #eee7d4;\n  background: linear-gradient(155deg, #172f26, #0f211a 59%, #0d1a16);\n  border: 1px solid #9d8957;\n  border-radius: 6px;\n  box-shadow: inset 0 0 0 2px #111b16, 0 5px 14px #0008;\n  font: 13px/1.35 system-ui, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n  container-type: inline-size;\n}\n.mgt-panel[hidden],\n.mgt-panel [hidden] { display: none !important; }\n.mgt-panel header,\n.mgt-panel .mgt-actions {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n}\n.mgt-panel header {\n  flex: none;\n  padding: 8px 11px;\n  border-bottom: 1px solid #b49a563f;\n  cursor: move;\n  user-select: none;\n}\n.mgt-panel header strong {\n  color: var(--mgt-gold);\n  font: bold 18px/1.15 Georgia, serif;\n  text-shadow: 0 1px 2px #000;\n}\n.mgt-panel #mgt-details {\n  padding: 0 13px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n.mgt-panel dl {\n  display: grid;\n  grid-template-columns: 1fr 1fr .78fr;\n  gap: 10px;\n  margin: 11px 0 8px;\n  padding: 0;\n}\n.mgt-panel dt,\n.mgt-panel p { color: var(--mgt-muted); font-size: 11px; }\n.mgt-panel dd {\n  margin: 3px 0 0;\n  color: #f3ecda;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.15;\n  overflow-wrap: anywhere;\n}\n.mgt-panel [data-role=\"rate\"] { color: var(--mgt-gold); }\n.mgt-panel p { margin: 0 0 9px; }\n.mgt-panel button {\n  appearance: none;\n  box-sizing: border-box;\n  border: 1px solid #778572;\n  border-radius: 5px;\n  padding: 4px 9px;\n  font: inherit;\n  color: #e6e3cf;\n  background: linear-gradient(#28463a, #172c24);\n  cursor: pointer;\n}\n.mgt-panel [data-role=\"start\"] {\n  border-color: #d1b779;\n  color: #251c0f;\n  background: linear-gradient(#eddaa5, #c0a264);\n  font-weight: 650;\n}\n.mgt-panel [data-role=\"toggle\"] { flex: none; font-size: 11px; }\n.mgt-panel button:hover:not(:disabled) { filter: brightness(1.2); }\n.mgt-panel :focus-visible { outline: 2px solid var(--mgt-gold); outline-offset: -2px; }\n.mgt-panel button:disabled { opacity: .45; cursor: default; }\n.mgt-panel [data-role=\"compact\"] {\n  padding: 5px 12px 7px;\n  color: var(--mgt-gold);\n  font-weight: 600;\n}\n.mgt-panel .mgt-resize {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: linear-gradient(135deg, transparent 54%, #917f52 55% 60%, transparent 61% 69%, #b7a16d 70% 75%, transparent 76%);\n  cursor: nwse-resize;\n}\n@container (max-width: 269px) {\n  .mgt-panel dl { grid-template-columns: 1fr 1fr; gap: 7px 10px; }\n  .mgt-panel dd { font-size: 15px; }\n}\n\n#mevein-toolkit .mtk-tools {\n  display: grid;\n  gap: 8px;\n  padding: 10px 12px 4px;\n}\n\n#mevein-toolkit .mtk-tool {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 10px;\n  align-items: start;\n  cursor: pointer;\n}\n\n#mevein-toolkit .mtk-option {\n  margin: 8px 12px 0;\n  padding-top: 10px;\n  border-top: 1px solid #b49a563f;\n}\n\n#mevein-toolkit .mtk-tool input {\n  margin-top: 3px;\n  accent-color: var(--mgt-gold);\n}\n\n#mevein-toolkit .mtk-tool span {\n  display: grid;\n  gap: 2px;\n}\n\n#mevein-toolkit .mtk-tool small,\n#mevein-toolkit .mtk-hint {\n  color: var(--mgt-muted);\n}\n\n#mevein-toolkit .mtk-hint {\n  margin: 8px 12px 12px;\n  font-size: 12px;\n}\n\n#mevein-toolkit kbd {\n  padding: 0 5px;\n  border: 1px solid var(--mgt-muted);\n  border-radius: 3px;\n  font: inherit;\n}\n\n#mevein-upgrade-planner { --mup-short: #ff7a6b; }\n#mevein-upgrade-planner #mup-details {\n  padding: 10px 12px 12px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n}\n#mevein-upgrade-planner .mup-item { display: flex; gap: 10px; align-items: center; }\n#mevein-upgrade-planner .mup-icon {\n  position: relative;\n  flex: none;\n  width: 46px;\n  height: 46px;\n  display: grid;\n  place-items: center;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-icon img { width: 40px; height: 40px; }\n#mevein-upgrade-planner [data-role=\"plus\"] {\n  position: absolute;\n  top: 0;\n  right: 2px;\n  color: #fff;\n  font: bold 11px system-ui, sans-serif;\n  text-shadow: 0 0 2px #000;\n}\n#mevein-upgrade-planner .mup-choose { flex: 1; min-width: 0; }\n#mevein-upgrade-planner input,\n#mevein-upgrade-planner select {\n  box-sizing: border-box;\n  border: 1px solid #9d895788;\n  border-radius: 4px;\n  padding: 2px 6px;\n  color: #eee7d4;\n  background: #0c1813;\n  font: inherit;\n}\n#mevein-upgrade-planner [data-role=\"item\"] { width: 100%; font: 16px/1.3 Georgia, serif; }\n#mevein-upgrade-planner .mup-levels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }\n#mevein-upgrade-planner .mup-levels span { color: var(--mgt-muted); }\n#mevein-upgrade-planner h3 {\n  margin: 12px 0 6px;\n  color: var(--mgt-gold);\n  font: 600 11.5px system-ui, sans-serif;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n}\n#mevein-upgrade-planner .mup-step {\n  margin-bottom: 7px;\n  padding: 7px 8px;\n  border: 1px solid #b49a5630;\n  border-radius: 4px;\n  background: #0b17123a;\n}\n#mevein-upgrade-planner .mup-gold { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }\n#mevein-upgrade-planner .mup-gold b { color: var(--mgt-gold); font-weight: 650; }\n#mevein-upgrade-planner .mup-step .mup-gold b:first-child { color: #f3ecda; }\n#mevein-upgrade-planner .mup-coin {\n  display: inline-block;\n  width: 13px;\n  height: 13px;\n  margin-right: 5px;\n  vertical-align: -2px;\n  border-radius: 50%;\n  background: radial-gradient(circle at 35% 35%, #fff3b0, #f0c040 45%, #b07a10);\n  box-shadow: inset 0 0 0 1px #8a5a08;\n}\n#mevein-upgrade-planner .mup-have { color: var(--mgt-muted); font-size: 12px; }\n#mevein-upgrade-planner .mup-have.mup-short { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }\n#mevein-upgrade-planner .mup-tile {\n  box-sizing: border-box;\n  width: 84px;\n  padding: 6px 4px 5px;\n  border: 1px solid #b49a5640;\n  border-radius: 4px;\n  background: #0c1712;\n  text-align: center;\n}\n#mevein-upgrade-planner .mup-tile.mup-small { width: 72px; padding: 4px 3px; }\n#mevein-upgrade-planner .mup-ci {\n  width: 34px;\n  height: 34px;\n  margin: 0 auto;\n  display: grid;\n  place-items: center;\n  border: 1px solid #b49a5655;\n  border-radius: 3px;\n  background: #121e19;\n}\n#mevein-upgrade-planner .mup-small .mup-ci { width: 28px; height: 28px; }\n#mevein-upgrade-planner .mup-ci img { width: 85%; height: 85%; }\n#mevein-upgrade-planner .mup-n { margin-top: 3px; font-weight: 700; }\n#mevein-upgrade-planner .mup-n input {\n  min-width: 1.4em;\n  max-width: 4em;\n  field-sizing: content;\n  padding: 0 2px;\n  border-color: transparent;\n  background: transparent;\n  font-weight: 700;\n  text-align: right;\n  -moz-appearance: textfield;\n}\n#mevein-upgrade-planner .mup-n input:hover,\n#mevein-upgrade-planner .mup-n input:focus { border-color: #9d895788; background: #0c1813; }\n#mevein-upgrade-planner .mup-n input::-webkit-inner-spin-button { display: none; }\n#mevein-upgrade-planner .mup-name { color: #c9c2ae; font-size: 11px; line-height: 1.2; }\n#mevein-upgrade-planner .mup-tile.mup-short { border-color: #ff7a6b88; }\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n,\n#mevein-upgrade-planner .mup-tile.mup-short .mup-n input { color: var(--mup-short); }\n#mevein-upgrade-planner .mup-fail { margin-top: 6px; color: var(--mgt-muted); font-size: 11.5px; }\n#mevein-upgrade-planner .mup-status { margin-top: 10px; padding: 6px 8px; border-radius: 4px; }\n#mevein-upgrade-planner .mup-status.mup-short { color: #ffb3a8; background: #ff7a6b14; border: 1px solid #ff7a6b66; }\n#mevein-upgrade-planner .mup-status.mup-ready { color: #a7e8ad; background: #5fd06814; border: 1px solid #5fd06866; }\n#mevein-upgrade-planner .mup-note { margin: 10px 0 0; }\n#mevein-upgrade-planner .mup-notice { color: #ffcf9e; }\n\n#mevein-gear-export {\n  width: 100%;\n  height: 100%;\n  display: grid;\n  place-items: center;\n  align-content: center;\n  gap: 1px;\n  padding: 0;\n  border: 1px solid rgba(214, 180, 108, 0.45);\n  border-radius: 4px;\n  background: rgba(13, 23, 20, 0.85);\n  color: #e2c88a;\n  font: 600 9px/1 Inter, system-ui, sans-serif;\n  cursor: pointer;\n}\n\n#mevein-gear-export[hidden] { display: none; }\n#mevein-gear-export:hover { background: #10201b; box-shadow: inset 0 0 0 1px #e2c88a; }\n#mevein-gear-export:focus-visible { outline: 2px solid #e2c88a; outline-offset: 1px; }\n#mevein-gear-export.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n#mevein-gear-export.mtk-bad { color: #ff7a6b; border-color: #ff7a6b88; }\n\n#mevein-gear-export svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.mtk-gear-note {\n  position: fixed;\n  z-index: 2147483000;\n  max-width: 220px;\n  padding: 5px 8px;\n  border: 1px solid;\n  border-radius: 4px;\n  background: rgba(6, 13, 11, 0.97);\n  font: 600 11px/1.35 Inter, system-ui, sans-serif;\n  pointer-events: none;\n  transition: opacity 0.4s;\n}\n\n.mtk-gear-note[hidden] { display: none; }\n.mtk-gear-note.mtk-fade { opacity: 0; }\n.mtk-gear-note.mtk-ok { color: #5fd068; border-color: #5fd06888; }\n.mtk-gear-note.mtk-bad { color: #ff9a8a; border-color: #ff7a6b88; }\n.mtk-gear-note:has(textarea) { pointer-events: auto; }\n\n.mtk-gear-note textarea {\n  display: block;\n  width: 200px;\n  height: 60px;\n  margin-top: 4px;\n  font: 10px ui-monospace, monospace;\n}\n");
 /* A panel's desktop geometry is independent of what the panel shows. */
 function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, align = 'center' }) {
   const header = panel.querySelector('header');
@@ -50,9 +50,9 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
       : 'auto';
 
     const height = Math.min(panel.offsetHeight, heightAvailable);
-    const defaultLeft = margin + (align === 'left' ? 0 : align === 'right' ? widthAvailable - width : (widthAvailable - width) / 2);
+    const defaultLeft = margin + (align === 'right' ? widthAvailable - width : (widthAvailable - width) / 2);
     panel.style.left = `${limited(valid(saved.left, defaultLeft), margin, margin + widthAvailable - width)}px`;
-    panel.style.top = `${limited(valid(saved.top, align === 'center' ? 12 : 80), margin, margin + heightAvailable - height)}px`;
+    panel.style.top = `${limited(valid(saved.top, align === 'right' ? 80 : 12), margin, margin + heightAvailable - height)}px`;
   }
 
   function remember() {
@@ -542,438 +542,40 @@ function meveinLiveUpgradeData(data, live) {
   return { ...data, rules };
 }
 
-// Shared by Storage Search and the Upgrade Planner. A page is replaced as a
-// unit, including empty slots. Equal stacks on different pages stay distinct.
-const meveinStorageModel = (() => {
-  const groups = ['Bag', 'Personal', 'Account'];
-  const normalize = name => name.trim().toLowerCase();
-  const label = page => groups['bpa'.indexOf(page[0])] + ' ' + page.slice(1);
-  function age(at, now) {
-    if (!at || at > now) return 'Unknown';
-    if (now - at <= 300000) return 'Recent';
-    return now - at <= 3600000 ? 'Cached' : 'Outdated';
+// The game reuses the same squares on each page, with absolute slot numbers.
+function meveinBagDrop(counts, ref, from, to) {
+  if (!counts.bag[ref] || from === to || !Number.isSafeInteger(to) || to < 0) return false;
+  // A drop can move, split, swap or fail. Retire only the dragged slot and
+  // let the next observation of each page settle what actually landed there.
+  delete counts.bag[ref];
+  counts.refresh = [...new Set([...counts.refresh, from, to])];
+  return true;
+}
+
+function meveinBagScan(counts, page, slots, materials) {
+  const { bag, have, refresh } = counts;
+  let changed = false;
+  for (const [ref, stack] of slots) {
+    if (bag[ref]?.[0] === stack?.[0] && bag[ref]?.[1] === stack?.[1]) continue;
+    if (stack) bag[ref] = stack;
+    else delete bag[ref];
+    changed = true;
   }
-
-  function open(storage, login, character) {
-    // Without an account label, never assume that two characters share a vault.
-    const account = login ? ['login', login] : ['guest', character];
-    const key = part => 'mevein-toolkit.storage.v1.' + JSON.stringify(
-      part.startsWith('a') ? [...account, part] : [...account, character, part]);
-    function read(part, fallback) {
-      try { return JSON.parse(storage.getItem(key(part))) ?? fallback; }
-      catch { return fallback; }
-    }
-    let persistent = true;
-    function write(part, value) {
-      try { storage.setItem(key(part), JSON.stringify(value)); }
-      catch { persistent = false; }
-    }
-    const pins = new Set([].concat(read('pins', [])).filter(name => typeof name === 'string'));
-    const pages = new Map();
-    function readPage(id) {
-      const page = read(id, {});
-      if (page.dirty && !page.items) return { dirty: true };
-      return Number.isSafeInteger(page.at) && Array.isArray(page.items) &&
-        page.items.every(item => typeof item?.name === 'string' && Number.isSafeInteger(item.count) && item.count > 0)
-        ? page : {};
-    }
-    function coverage(ids) {
-      const next = [...new Set(ids)];
-      if (!next.length || next.join() === [...pages.keys()].join()) return;
-      pages.clear();
-      for (const id of next) pages.set(id, readPage(id));
-      write('coverage', next);
-    }
-    const saved = read('coverage', []);
-    const defaults = ['b1', 'p1', 'p2', 'a1', 'a2'];
-    coverage(Array.isArray(saved) && saved.length && saved.every(id => /^[bpa]\d+$/.test(id)) ? saved : defaults);
-
-    function observe(id, items, at) {
-      if (!pages.has(id)) return;
-      const page = { items, at };
-      pages.set(id, page);
-      write(id, page);
-    }
-    function invalidate(ids) {
-      for (const id of new Set(ids)) {
-        const page = pages.get(id);
-        if (!page || page.dirty) continue;
-        page.dirty = true;
-        write(id, page);
-      }
-    }
-    function find(query) {
-      const names = new Set(pins);
-      if (normalize(query)) {
-        for (const page of pages.values()) for (const item of page.items ?? []) names.add(item.name);
-      }
-      return [...names].filter(name => normalize(name).includes(normalize(query)))
-        .sort((a, b) => a.localeCompare(b));
-    }
-    function lookup(name, now = Date.now()) {
-      const rows = groups.map(group => ({ group, count: 0, recent: 0, pages: [], complete: true, dirty: false }));
-      for (const [id, page] of pages) {
-        const row = rows['bpa'.indexOf(id[0])];
-        const status = page.dirty ? 'Refresh' : age(page.at, now);
-        const matches = (page.items ?? []).filter(item => normalize(item.name) === normalize(name));
-        const count = matches.reduce((n, item) => n + item.count, 0);
-        row.pages.push({ id, status, at: page.at, count, matches });
-        if (page.dirty) row.dirty = true;
-        if (status !== 'Recent') row.complete = false;
-        if (status === 'Recent') row.recent += count;
-        // A moved stack must not appear in the sum at both ends of a transfer.
-        if (!page.dirty) row.count += count;
-      }
-      for (const row of rows) {
-        if (!row.pages.length) row.complete = false;
-        row.display = quantity(row.count, row.complete);
-      }
-      const complete = rows.every(row => row.complete);
-      return { rows, complete, display: quantity(rows.reduce((n, row) => n + row.count, 0), complete) };
-    }
-    function toggle(name) {
-      if (!pins.delete(name)) pins.add(name);
-      write('pins', [...pins]);
-    }
-    function sync(changedKey) {
-      if (changedKey === key('pins')) {
-        pins.clear();
-        for (const name of [].concat(read('pins', []))) if (typeof name === 'string') pins.add(name);
-        return true;
-      }
-      for (const id of pages.keys()) {
-        if (changedKey !== key(id)) continue;
-        pages.set(id, readPage(id));
-        return true;
-      }
-      return false;
-    }
-    return { pages, coverage, pins, toggle, observe, invalidate, find, lookup, sync,
-      get persistent() { return persistent; } };
+  if (refresh.includes(page)) {
+    counts.refresh = refresh.filter(value => value !== page);
+    changed = true;
   }
-
-  function quantity(count, complete) {
-    return complete ? String(count) : count ? count + ' (partial)' : 'Unknown';
-  }
-
-  function requirement(rows, need, override) {
-    const [bag, personal, account] = rows;
-    const have = override ?? bag.recent;
-    const short = Math.max(0, need - have);
-    if (override == null && bag.dirty) return { status: 'Unconfirmed' };
-    if (!short) return { status: 'Ready' };
-    if (override == null && !bag.complete) return { status: 'Unconfirmed' };
-    if (personal.recent + account.recent >= short && !personal.dirty && !account.dirty) {
-      return { status: 'In storage', withdraw: short };
-    }
-    if (!personal.complete || !account.complete) return { status: 'Unconfirmed' };
-    return { status: 'Missing', missing: short - personal.count - account.count };
-  }
-
-  function readiness(materials, shortGold) {
-    if (shortGold || materials.some(m => m.status === 'Missing')) return 'Missing';
-    if (materials.some(m => m.status === 'Unconfirmed')) return 'Unconfirmed';
-    return materials.some(m => m.status === 'In storage') ? 'In storage' : 'Ready';
-  }
-
-  return { open, age, label, requirement, readiness };
-})();
-
-// One observer feeds both tools. Only visit the squares the game has drawn.
-const meveinStorage = (() => {
-  const byId = id => document.getElementById(id);
-  const hud = byId('hud');
-  const tip = byId('tip');
-  const bag = byId('inv-bag');
-  const vault = byId('vault-bag');
-  const account = byId('slots-sub');
-  const character = byId('name');
-  const windows = [byId('inv'), byId('vault')];
-  const icons = new Map();
-  const listeners = new Set();
-  const overrides = new Map();
-  const tabs = { char: 'p1', char2: 'p2', acct: 'a1', acct2: 'a2' };
-  const prefixes = { cv: 'p1', cv2: 'p2', v: 'a1', av2: 'a2' };
-  const visible = node => !!node?.getClientRects().length && getComputedStyle(node).visibility !== 'hidden';
-  const enabled = () => meveinToolkit.isOn('storage') || meveinToolkit.isOn('upgrade');
-  const bagPages = () => [...document.querySelectorAll('#inv-pages [data-page]')]
-    .map(tab => 'b' + (Number(tab.dataset.page) + 1));
-  const activeVault = () => tabs[document.querySelector('#vault-tabs .on')?.id.slice(10)];
-  const notify = () => listeners.forEach(fn => fn());
-  let owner = '';
-  let store = null;
-
-  function identify() {
-    const name = (character?.title || character?.textContent || '').trim();
-    const login = account?.textContent.match(/^[^:·]+:\s*([\w-]+)\s*·/)?.[1] ?? '';
-    const next = visible(hud) && name ? JSON.stringify([login, name]) : '';
-    if (next === owner) return;
-    owner = next;
-    overrides.clear();
-    const storage = { getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) };
-    store = owner ? meveinStorageModel.open(storage, login, name) : null;
-    const ids = bagPages();
-    if (store && ids.length) store.coverage([...ids, ...Object.values(tabs)]);
-    notify();
-    if (store) {
-      queue(bag);
-      queue(vault);
+  const totals = {};
+  for (const [id, count] of Object.values(bag)) totals[id] = (totals[id] ?? 0) + count;
+  for (const id of Object.keys(materials)) {
+    if ((have[id] ?? 0) !== (totals[id] ?? 0)) {
+      have[id] = totals[id] ?? 0;
+      changed = true;
     }
   }
-
-  function pageOf(slot) {
-    const ref = slot?.dataset.ref;
-    if (!ref) return;
-    if (bag?.contains(slot) && /^\d+$/.test(ref)) return 'b' + (1 + Math.floor(Number(ref) / bag.children.length));
-    if (vault?.contains(slot)) return prefixes[ref.split(':')[0]];
-  }
-
-  function read(grid) {
-    const region = grid === bag ? windows[0] : windows[1];
-    const squares = [...grid.querySelectorAll('.islot')];
-    const page = pageOf(squares[0]);
-    if (!page || squares.some(slot => pageOf(slot) !== page)) return;
-    const ids = bagPages();
-    if (ids.length) store.coverage([...ids, ...Object.values(tabs)]);
-    const hovered = document.querySelector('#inv .islot:hover, #vault .islot:hover');
-    const restore = hovered && visible(tip);
-    const items = [];
-    try {
-      for (const [index, square] of squares.entries()) {
-        if (!square.classList.contains('has')) continue;
-        // A blocked hover can leave the previous item's title on screen.
-        const old = tip.querySelector('.title');
-        region.dispatchEvent(new MouseEvent('mouseleave'));
-        square.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-        const title = tip.querySelector('.title');
-        const name = title?.textContent.replace(/\s+×[\d,]+$/, '').replace(/\s+\+\d+$/, '').trim();
-        const count = Number((square.querySelector('.count')?.textContent ?? '1').replace(/,/g, ''));
-        if (!name || title === old || !visible(tip) || !Number.isSafeInteger(count) || count <= 0) {
-          return invalidate([page]);
-        }
-        items.push({ name, count, slot: index + 1 });
-        const canvas = square.querySelector('canvas');
-        if (canvas && !icons.has(name)) {
-          try { icons.set(name, canvas.toDataURL()); } catch { /* Optional icon. */ }
-        }
-      }
-    } finally {
-      if (restore) hovered.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-      else region.dispatchEvent(new MouseEvent('mouseleave'));
-    }
-    if (grid === bag) overrides.clear();
-    store.observe(page, items, Date.now());
-    notify();
-  }
-
-  const pending = new Map();
-  function queue(grid) {
-    if (!grid || pending.has(grid)) return;
-    pending.set(grid, setTimeout(() => {
-      pending.delete(grid);
-      if (!store || !tip || !enabled() || !visible(grid)) return;
-      if (document.querySelector('.drag-ghost')) return queue(grid);
-      read(grid);
-    }, 150));
-  }
-  function invalidate(ids) {
-    if (!store || !enabled()) return;
-    // A scan queued before a drop could otherwise confirm pre-transfer contents.
-    // Wait for the game's next redraw or a deliberate revisit of this page.
-    for (const grid of [bag, vault]) {
-      const page = pageOf(grid?.firstElementChild);
-      if (page && ids.includes(page)) {
-        clearTimeout(pending.get(grid));
-        pending.delete(grid);
-      }
-    }
-    if (ids.some(id => id?.startsWith('b'))) overrides.clear();
-    store.invalidate(ids);
-    notify();
-  }
-
-  // Hold the original page through a tab hover. The game reuses the grid nodes.
-  let drag;
-  let lastDrop = -Infinity;
-  document.addEventListener('pointerdown', event => {
-    const page = pageOf(event.target.closest?.('.islot.has'));
-    drag = page && event.button === 0 ? { page, store, pointer: event.pointerId } : null;
-  }, true);
-  window.addEventListener('pointercancel', () => { drag = null; });
-  window.addEventListener('pointerup', event => {
-    const source = drag;
-    drag = null;
-    if (!source || source.pointer !== event.pointerId || store !== source.store || !document.querySelector('.drag-ghost')) return;
-    lastDrop = performance.now();
-    const target = document.elementFromPoint(event.clientX, event.clientY);
-    const tab = target?.closest('#inv-pages [data-page]');
-    const to = tab ? 'b' + (Number(tab.dataset.page) + 1)
-      : tabs[target?.closest('#vault-tabs button')?.id.slice(10)] ?? pageOf(target?.closest('.islot'));
-    if (to && source.page !== to) {
-      const withdrawal = !source.page.startsWith('b') && to.startsWith('b');
-      invalidate([source.page, ...(withdrawal ? bagPages() : [to])]);
-    }
-  }, true);
-
-  // Withdrawals and bulk actions can affect bag pages other than the visible one.
-  document.addEventListener('click', event => {
-    const target = event.target;
-    if (!store || !enabled()) return;
-    if (target.closest?.('#inv-sort')) return invalidate(bagPages());
-    if (!visible(vault) || performance.now() - lastDrop < 50) return;
-    const tab = pageOf(vault.firstElementChild) ?? activeVault();
-    if (target.closest?.('#vault-sort')) return invalidate([tab]);
-    if (target.closest?.('#vault-stash, #vault-retrieve')) return invalidate([...bagPages(), tab]);
-    const slot = target.closest?.('.islot.has');
-    if (vault.contains(slot)) invalidate([...bagPages(), tab]);
-    else if (bag?.contains(slot)) invalidate([pageOf(slot), tab]);
-  }, true);
-
-  for (const [index, grid] of [bag, vault].entries()) {
-    if (!grid || !windows[index]) continue;
-    const observer = new MutationObserver(() => queue(grid));
-    observer.observe(grid, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-ref'] });
-    observer.observe(windows[index], { attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
-  }
-  // A shared vault may also have been updated in another open game tab.
-  window.addEventListener('storage', event => {
-    if (!owner || !event.key?.startsWith('mevein-toolkit.storage.v1.')) return;
-    if (store.sync(event.key)) {
-      overrides.clear();
-      notify();
-    }
-  });
-  const identity = new MutationObserver(identify);
-  for (const node of [character, account]) {
-    if (node) identity.observe(node, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['title'] });
-  }
-  if (hud) identity.observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
-  identify();
-  setInterval(() => { if (store && enabled()) notify(); }, 30000);
-  return {
-    get current() { return store; }, icons, overrides, notify,
-    subscribe(fn) { listeners.add(fn); },
-    refresh() { queue(bag); queue(vault); }
-  };
-})();
-
-(() => {
-  if (!document.getElementById('hud') || document.getElementById('mevein-storage')) return;
-  const panel = document.createElement('aside');
-  panel.id = 'mevein-storage';
-  panel.className = 'mgt-panel';
-  panel.setAttribute('aria-label', 'Storage Search');
-  panel.innerHTML = `
-    <header tabindex="0" aria-label="Move Storage Search with arrow keys" title="Drag to move">
-      <strong>Storage Search</strong>
-      <button type="button" aria-controls="mst-body">Minimize</button>
-    </header>
-    <div id="mst-body">
-      <input type="search" placeholder="Search items by name" aria-label="Search inventory and storage" autocomplete="off">
-      <details class="mst-coverage"><summary></summary><div></div></details>
-      <div class="mst-results"></div>
-    </div>
-    <button class="mgt-resize" type="button" aria-label="Resize Storage Search with arrow keys" title="Drag to resize"></button>`;
-  document.body.append(panel);
-  const body = panel.querySelector('#mst-body');
-  const input = panel.querySelector('input');
-  const results = panel.querySelector('.mst-results');
-  const toggle = panel.querySelector('header button');
-  const coverage = panel.querySelector('summary');
-  const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.storage-layout.v1', width: 332, align: 'left' });
-  const enabled = meveinToolkit.register({
-    id: 'storage', name: 'Storage Search', description: 'Find and pin items across your bag and both vaults.',
-    onChange(on) { if (on) meveinStorage.refresh(); render(); }
-  });
-  let minimized = meveinToolkit.startMinimized();
-  let owner;
-  const expanded = new Set();
-  const { age, label } = meveinStorageModel;
-  const stamp = at => at ? new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Never seen';
-
-  function text(tag, value) {
-    const node = document.createElement(tag);
-    node.textContent = value;
-    return node;
-  }
-
-  function result(store, name, now) {
-    const item = store.lookup(name, now);
-    const row = document.createElement('div');
-    row.className = 'mst-item';
-    const button = text('button', store.pins.has(name) ? '★' : '☆');
-    button.type = 'button';
-    button.title = (store.pins.has(name) ? 'Unpin ' : 'Pin ') + name;
-    button.setAttribute('aria-label', button.title);
-    button.setAttribute('aria-pressed', String(store.pins.has(name)));
-    button.onclick = () => { store.toggle(name); render(); };
-    const detail = document.createElement('details');
-    detail.open = expanded.has(name);
-    detail.ontoggle = () => {
-      if (detail.isConnected) detail.open ? expanded.add(name) : expanded.delete(name);
-      if (detail.isConnected) layout.fit();
-    };
-    const summary = document.createElement('summary');
-    const icon = meveinStorage.icons.get(name);
-    if (icon) {
-      const image = new Image(24, 24);
-      image.src = icon;
-      image.alt = '';
-      summary.append(image);
-    }
-    summary.append(text('b', name), text('span', item.display));
-    detail.append(summary);
-    for (const group of item.rows) {
-      detail.append(text('strong', group.group + ' · ' + group.display));
-      for (const page of group.pages) {
-        const contents = page.matches.map(match => 'slot ' + match.slot + ' × ' + match.count).join(', ');
-        const observation = page.status === 'Refresh' ? ' · recheck this page'
-          : contents ? ' · ' + contents : page.status === 'Recent' ? ' · 0' : '';
-        detail.append(text('small', label(page.id) + ' · ' + page.status + ' · ' + stamp(page.at) + observation));
-      }
-    }
-    row.append(detail, button);
-    return row;
-  }
-
-  function render() {
-    const store = meveinStorage.current;
-    if (owner !== store) {
-      input.value = '';
-      expanded.clear();
-      results.replaceChildren();
-      owner = store;
-    }
-    panel.hidden = !enabled() || !store;
-    if (panel.hidden) return;
-    body.hidden = minimized;
-    toggle.textContent = minimized ? 'Expand' : 'Minimize';
-    toggle.setAttribute('aria-expanded', String(!minimized));
-    if (!minimized) {
-      const now = Date.now();
-      const pages = [...store.pages];
-      const current = pages.filter(([, page]) => !page.dirty && age(page.at, now) === 'Recent');
-      coverage.textContent = store.persistent ? current.length + '/' + pages.length + ' pages recent · Scan details' : 'Unable to save locally';
-      coverage.nextElementSibling.replaceChildren(
-        text('p', 'Open each bag page and vault tab to refresh. Partial totals include cached items and exclude pages awaiting a transfer check.'),
-        ...pages.map(([id, page]) => text('small', label(id) + ' · ' + (page.dirty ? 'Refresh' : age(page.at, now)) + ' · ' + stamp(page.at))));
-      const names = store.find(input.value);
-      const scroll = results.scrollTop;
-      results.replaceChildren(...names.map(name => result(store, name, now)));
-      if (!names.length) results.append(text('p', input.value.trim()
-        ? 'No matches on scanned pages. Visit more pages to update the search.'
-        : 'Search for an item and select ☆ to pin it here.'));
-      results.scrollTop = scroll;
-    }
-    layout.setMinimized(minimized);
-  }
-  toggle.onclick = () => { minimized = !minimized; render(); };
-  input.oninput = () => { results.scrollTop = 0; render(); };
-  input.onkeydown = event => event.stopPropagation();
-  coverage.parentElement.ontoggle = () => layout.fit();
-  meveinStorage.subscribe(render);
-  render();
-})();
+  // Save slot changes even if moving a stack left the total unchanged.
+  return changed;
+}
 
 (() => {
   'use strict';
@@ -986,6 +588,7 @@ const meveinStorage = (() => {
   const { maxPlus } = data.rules;
   const storageKey = 'mevein-toolkit.upgrade.v2';
   const format = new Intl.NumberFormat();
+  const nameElement = document.getElementById('name');
   const itemIds = Object.keys(data.items).sort((a, b) => data.items[a].name.localeCompare(data.items[b].name));
   const materialByName = new Map(Object.entries(data.materials).map(([id, name]) => [name.toLowerCase(), id]));
   const failureText = step => step.failure === 'breaks' ? `If it fails: drops to +${step.from - 1} or breaks.`
@@ -1034,7 +637,7 @@ const meveinStorage = (() => {
     id: 'upgrade',
     name: 'Upgrade Planner',
     description: 'Gold and materials for the next upgrade and up to +9.',
-    onChange(on) { if (on) meveinStorage.refresh(); render(); }
+    onChange: () => render()
   });
 
   let state = load();
@@ -1042,14 +645,25 @@ const meveinStorage = (() => {
   let notice = '';
 
   function load() {
-    const fallback = { item: '', from: 0, smith: 'town' };
+    const fallback = { item: '', from: 0, smith: 'town', characters: {} };
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
       if (!saved || typeof saved !== 'object') return fallback;
+      const characters = {};
+      for (const [character, counts] of Object.entries(saved.characters ?? {})) {
+        characters[character] = {
+          refresh: Array.isArray(counts?.refresh) ? counts.refresh.filter(page => Number.isSafeInteger(page) && page >= 0) : [],
+          have: Object.fromEntries(Object.entries(counts?.have ?? {})
+            .filter(([id, count]) => Object.hasOwn(data.materials, id) && Number.isSafeInteger(count) && count >= 0)),
+          bag: Object.fromEntries(Object.entries(counts?.bag ?? {})
+            .filter(([, [id, count] = []]) => Object.hasOwn(data.materials, id) && Number.isSafeInteger(count) && count > 0))
+        };
+      }
       return {
         item: Object.hasOwn(data.items, saved.item) ? saved.item : '',
         from: Number.isInteger(saved.from) ? Math.max(0, Math.min(maxPlus - 1, saved.from)) : 0,
-        smith: Object.hasOwn(data.rules.smiths, saved.smith) ? saved.smith : 'town'
+        smith: Object.hasOwn(data.rules.smiths, saved.smith) ? saved.smith : 'town',
+        characters
       };
     } catch {
       return fallback;
@@ -1070,6 +684,13 @@ const meveinStorage = (() => {
     if (!/^\d[\d,.   '’]*$/.test(label)) return null;
     const value = Number(label.replace(/[^\d]/g, ''));
     return Number.isSafeInteger(value) ? value : null;
+  }
+
+  // Each character carries its own materials.
+  function counts() {
+    const character = (nameElement?.getAttribute('title') || nameElement?.textContent || '').trim();
+    state.characters[character] ??= { have: {}, bag: {}, refresh: [] };
+    return state.characters[character];
   }
 
   // Icons come from Mevein's own wiki page, drawn by the game's renderer, so no game art ships with this tool.
@@ -1149,53 +770,45 @@ const meveinStorage = (() => {
   }
 
   function tile({ id, count }, editable) {
-    const { have, rows, decision, override } = material(id, count);
+    const have = counts().have[id] ?? 0;
     const node = element('div', have < count ? 'mup-tile mup-short' : 'mup-tile');
     const amount = element('div', 'mup-n');
     if (editable) {
       const input = element('input');
       input.type = 'number';
       input.min = '0';
-      input.value = have == null ? '' : String(have);
-      input.placeholder = '?';
+      input.value = String(have);
       input.setAttribute('aria-label', `${data.materials[id]} you have`);
       input.title = 'How many you have. Opening your bag or the blacksmith fills this in.';
       input.addEventListener('change', () => {
         const value = Math.floor(Number(input.value));
-        if (!input.value) meveinStorage.overrides.delete(id);
-        else if (Number.isSafeInteger(value) && value >= 0) meveinStorage.overrides.set(id, { value, at: Date.now() });
+        if (Number.isSafeInteger(value) && value >= 0) counts().have[id] = value;
+        save();
         render(true);
       });
       amount.append(input);
     } else {
-      amount.append(have == null ? '?' : format.format(have));
+      amount.append(format.format(have));
     }
     amount.append(` / ${format.format(count)}`);
     node.append(icon(id), amount, element('div', 'mup-name', data.materials[id]));
-    if (override == null && !rows[0].complete) {
-      node.append(element('small', '', have == null ? 'Bag unknown' : 'Partial bag'));
-    }
-    if (editable) {
-      for (const row of rows.slice(1)) node.append(element('small', '', row.group + ' ' + row.display));
-      if (decision.withdraw) node.append(element('b', 'mup-withdraw', 'Withdraw ' + decision.withdraw));
-      if (decision.missing) node.append(element('small', '', 'Missing ' + decision.missing));
-      if (decision.status === 'Unconfirmed') node.append(element('small', '', 'Check counts'));
-    }
     return node;
   }
 
-  function material(id, need) {
-    const { rows } = meveinStorage.current.lookup(data.materials[id]);
-    const override = meveinStorage.overrides.get(id);
-    const value = override && meveinStorageModel.age(override.at, Date.now()) === 'Recent' ? override.value : undefined;
-    const have = value ?? (rows[0].complete || rows[0].count ? rows[0].count : null);
-    return { rows, have, override: value, decision: meveinStorageModel.requirement(rows, need, value) };
+  function missingText(step, have) {
+    const missing = [];
+    if (have !== null && have < step.gold) missing.push(`${format.format(step.gold - have)} more gold`);
+    for (const { id, count } of step.materials) {
+      const short = count - (counts().have[id] ?? 0);
+      if (short > 0) missing.push(`${short} ${data.materials[id]}`);
+    }
+    return missing;
   }
 
   function render(edited = false) {
     const have = wallet();
     const wasHidden = panel.hidden;
-    panel.hidden = have === null || !isOn() || !meveinStorage.current;
+    panel.hidden = have === null || !isOn();
     if (wasHidden && !panel.hidden) layout.fit();
     if (panel.hidden) return;
     details.hidden = minimized;
@@ -1229,19 +842,11 @@ const meveinStorage = (() => {
     const stepTiles = element('div', 'mup-tiles');
     stepTiles.append(...next.materials.map(material => tile(material, true)));
     step.append(head, stepTiles, element('div', 'mup-fail', failureText(next)));
-    const shortGold = Math.max(0, next.gold - have);
-    const decisions = next.materials.map(({ id, count }) => material(id, count).decision);
-    const result = meveinStorageModel.readiness(decisions, shortGold);
-    const pages = [...meveinStorage.current.pages];
-    const refresh = pages.find(([, page]) => page.dirty) ??
-      pages.find(([, page]) => meveinStorageModel.age(page.at, Date.now()) !== 'Recent');
-    const message = shortGold ? 'Need ' + format.format(shortGold) + ' more gold.'
-      : result === 'Ready' ? `For +${next.from} → +${next.to}.`
-      : result === 'In storage' ? 'Withdraw the quantities above.'
-      : result === 'Unconfirmed' && refresh ? 'Open ' + meveinStorageModel.label(refresh[0]) + ' to refresh.'
-      : 'Collect the remaining materials.';
-    const status = element('div', result === 'Ready' ? 'mup-status mup-ready' : 'mup-status mup-short',
-      result + ' · ' + message);
+    const missing = missingText(next, have);
+    const pages = counts().refresh;
+    const refresh = pages.length ? `Refresh counts: open bag page ${pages[0] + 1}` : '';
+    const status = element('div', refresh || missing.length ? 'mup-status mup-short' : 'mup-status mup-ready',
+      refresh || (missing.length ? `Next attempt: need ${missing.join(', ')}.` : `Ready for +${next.from} → +${next.to}.`));
     const totalTiles = element('div', 'mup-tiles');
     totalTiles.append(...plan.materials.map(material => tile(material, false)));
     ui.plan.replaceChildren(
@@ -1250,7 +855,7 @@ const meveinStorage = (() => {
       element('h3', '', `Total to +${maxPlus} (minimum, every attempt succeeds)`),
       goldLine(plan.gold, have), totalTiles
     );
-    ui.compact.textContent = `${item.name} +${next.from} → +${next.to} · ${result}`;
+    ui.compact.textContent = `${item.name} +${next.from} → +${next.to} · ${refresh || (missing.length ? `need ${missing[0]}` : 'Ready')}`;
   }
 
   function choose(changes) {
@@ -1277,25 +882,104 @@ const meveinStorage = (() => {
   // The blacksmith window shows "have / need" for the materials of the item on its anvil, counted over the whole bag.
   const smithStats = document.getElementById('smith-stats');
   function readSmith() {
-    if (!isOn() || !meveinStorage.current || !smithStats.getClientRects().length) return;
+    if (!isOn()) return;
     let changed = false;
     for (const node of smithStats.querySelectorAll('.ctile')) {
       const id = materialByName.get(node.querySelector('.cname')?.textContent.trim().toLowerCase() ?? '');
       const count = Number((node.querySelector('.cnum')?.textContent.split('/')[0] ?? '').replace(/[^\d]/g, ''));
-      if (id && node.querySelector('.cnum')?.textContent.includes('/') && Number.isSafeInteger(count)) {
-        meveinStorage.overrides.set(id, { value: count, at: Date.now() });
+      if (id && Number.isSafeInteger(count) && counts().have[id] !== count) {
+        counts().have[id] = count;
         changed = true;
       }
     }
-    if (changed) render();
+    if (changed) {
+      save();
+      render();
+    }
   }
   if (smithStats) {
     new MutationObserver(readSmith).observe(smithStats, { childList: true, subtree: true, characterData: true });
     readSmith();
   }
 
+  // The game's bag squares don't name their items; its tooltip does. While the bag is open, each square is
+  // hovered for an instant to read the tooltip's name. Only the bag page on screen can be read, so counts
+  // from other pages are kept from when they were last open.
   const tip = document.getElementById('tip');
-  meveinStorage.subscribe(() => render());
+  const inventory = document.getElementById('inv');
+  const bagGrid = document.getElementById('inv-bag') ?? inventory;
+  let scanQueued = false;
+  let bagObserver = null;
+  function queueScan(delay = 150) {
+    if (scanQueued) return;
+    scanQueued = true;
+    setTimeout(readBag, delay);
+  }
+  function readBag() {
+    scanQueued = false;
+    if (!isOn() || !inventory.getClientRects().length) return;
+    // The game ignores hovering while an item is dragged, so the tooltip would name the wrong item.
+    if (document.querySelector('.drag-ghost')) return queueScan(500);
+    const squares = [...bagGrid.querySelectorAll('.islot')].filter(square => /^\d+$/.test(square.dataset.ref ?? ''));
+    if (!squares.length) return;
+    const hovered = inventory.querySelector('.islot:hover');
+    const tipShown = getComputedStyle(tip).display !== 'none';
+    const slots = new Map();
+    for (const square of squares) {
+      slots.set(square.dataset.ref, null);
+      if (!square.classList.contains('has')) continue;
+      square.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      const name = tip.querySelector('.title')?.textContent.trim().replace(/\s+×\d+$/, '').toLowerCase() ?? '';
+      const id = materialByName.get(name);
+      const count = Number(square.querySelector('.count')?.textContent.replace(/[^\d]/g, '') || 1);
+      if (id && Number.isSafeInteger(count)) slots.set(square.dataset.ref, [id, count]);
+    }
+    // Leave the tooltip as the player had it.
+    if (hovered && tipShown) hovered.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    else inventory.dispatchEvent(new MouseEvent('mouseleave'));
+    // Anything the hovering itself changed in the bag is not a new bag.
+    bagObserver?.takeRecords();
+    const page = Math.floor(Number(squares[0].dataset.ref) / squares.length);
+    if (meveinBagScan(counts(), page, slots, data.materials)) {
+      save();
+      render();
+    }
+  }
+  if (inventory && tip) {
+    // Capture the original ref before hovering a page tab repaints the grid.
+    let drag = null;
+    bagGrid.addEventListener('pointerdown', event => {
+      const ref = event.target.closest?.('.islot.has')?.dataset.ref;
+      if (!isOn() || event.button !== 0 || !/^\d+$/.test(ref)) return;
+      const size = bagGrid.querySelectorAll('.islot').length;
+      drag = { ref, size, owner: counts(), pointer: event.pointerId };
+    }, true);
+    window.addEventListener('pointercancel', () => { drag = null; }, true);
+    window.addEventListener('pointerup', event => {
+      if (!drag || event.pointerId !== drag.pointer) return;
+      const { ref, size, owner } = drag;
+      drag = null;
+      if (!isOn() || owner !== counts() || !document.querySelector('.drag-ghost')) return;
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      const tab = target?.closest('#inv-pages button[data-page]');
+      const slot = target?.closest('.islot');
+      if (!tab && (!slot || !bagGrid.contains(slot))) return;
+      const to = tab ? Number(tab.dataset.page) : Math.floor(Number(slot.dataset.ref) / size);
+      if (meveinBagDrop(owner, ref, Math.floor(Number(ref) / size), to)) {
+        save();
+        render();
+        queueScan();
+      }
+    }, true);
+
+    // The game redraws the bag squares only when the bag's contents or page change, but rewrites other
+    // parts of the bag window, such as its gold line, on every update. So only the squares are watched,
+    // plus the window opening.
+    bagObserver = new MutationObserver(() => queueScan());
+    bagObserver.observe(bagGrid, { childList: true, subtree: true });
+    new MutationObserver(() => queueScan()).observe(inventory, { attributes: true, attributeFilter: ['style', 'class'] });
+    readBag();
+  }
 
   // Clicking gear in the bag or worn gear picks it with its level, read from the game's tooltip
   // (such as "Crimson Warhelm +7") while the item is hovered. Clicking never stops the game's own click.
@@ -1338,6 +1022,7 @@ const meveinStorage = (() => {
 
   new MutationObserver(() => render()).observe(gold, { childList: true, characterData: true, subtree: true });
   new MutationObserver(() => render()).observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
+  if (nameElement) new MutationObserver(() => render()).observe(nameElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
   render();
   layout.setMinimized(minimized);
 })();

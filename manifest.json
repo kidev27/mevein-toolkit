@@ -2,12 +2,12 @@
   "manifest_version": 3,
   "name": "Mevein Toolkit",
   "version": "0.7.0",
-  "description": "Track gold per hour, search storage, plan gear upgrades and export your gear in Mevein.",
+  "description": "Track gold per hour, plan gear upgrades and export your gear in Mevein.",
   "content_scripts": [
     {
       "matches": ["https://mevein.com/play*"],
-      "js": ["layout.js", "toolkit.js", "tracker.js", "upgrade-data.js", "upgrade-live.js", "upgrade-cost.js", "storage-model.js", "storage.js", "storage-panel.js", "upgrade.js", "gear-export-data.js", "gear-export-code.js", "gear-export.js"],
-      "css": ["tracker.css", "toolkit.css", "upgrade.css", "storage.css", "gear-export.css"],
+      "js": ["layout.js", "toolkit.js", "tracker.js", "upgrade-data.js", "upgrade-live.js", "upgrade-cost.js", "upgrade-bag.js", "upgrade.js", "gear-export-data.js", "gear-export-code.js", "gear-export.js"],
+      "css": ["tracker.css", "toolkit.css", "upgrade.css", "gear-export.css"],
       "run_at": "document_idle"
     }
   ]

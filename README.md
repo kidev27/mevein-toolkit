@@ -1,10 +1,9 @@
 # Mevein Toolkit
 
-A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds three panels. Press <kbd>]</kbd> in the game to open the toolkit's settings, where you can turn each panel on or off, and choose **Start panels minimized** so they open minimized each time the game loads.
+A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. It adds two panels. Press <kbd>]</kbd> in the game to open the toolkit's settings, where you can turn each panel on or off, and choose **Start panels minimized** so they open minimized each time the game loads.
 
 - **Gold Tracker** measures live gold per hour. It follows your wallet while you play, so Inventory and Character can both stay closed.
 - **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
-- **Storage Search** finds items in your bag and vaults, remembers pinned items and shows when you last checked each page.
 
 ## Install
 
@@ -16,7 +15,7 @@ Choose either installation method. The toolkit currently supports desktop browse
 2. Extract the archive into a folder you can leave in place.
 3. In desktop Chrome, open `chrome://extensions` and enable **Developer mode**.
 4. Select **Load unpacked**, then choose the extracted folder that contains `manifest.json`.
-5. Reload the Mevein play tab and enter the game. **Gold Tracker** appears at the top of the page, **Storage Search** on the left and **Upgrade Planner** on the right.
+5. Reload the Mevein play tab and enter the game. **Gold Tracker** appears at the top of the page and **Upgrade Planner** on the right.
 
 Chrome loads the extension from that folder. If you move it, remove the old entry in Chrome and load it again from the new location.
 
@@ -42,17 +41,13 @@ The rate is the **net wallet change divided by active session hours**. If you ga
 
 For a farming-only total, compare **Character → Statistics → More → Gold from monsters** before and after a run. Mevein’s stat includes Rift Stone gold. [Tracker behavior and troubleshooting](docs/tracker.md)
 
-## Search your storage
-
-Visit each bag page and the Character and Account tabs at a Storage Keeper, including their second tabs. Search by part of an item name. Click a result to see quantities and scan times. Click the star to pin it, then clear the search to see your pins while farming. **Scan details** lists the pages to revisit after transfers. [How counts and timestamps work](docs/storage.md)
-
 ## Plan an upgrade
 
 1. In **Upgrade Planner**, type an item name and pick it from the list. Or, with the planner open, click a piece of gear in your bag or one you're wearing. That picks the item and its current level. While a shop, vault, trade or guild chest is open, clicks are left to the game, since there a click sells or moves the item.
 2. Choose the item's current upgrade level and the blacksmith you use: a town smith, a Guild Blacksmith (less gold), or the Demon Spire's smith (half the materials, more gold).
 3. **Next upgrade** lists the gold and materials for the next attempt and what a failure does. **Total to +9** adds up every step from the current level.
 
-The planner checks your wallet, bag and stored materials. It shows what to withdraw when your vaults cover a shortfall. If counts are unconfirmed, open the requested page to refresh them. You can also type a temporary bag count or visit the blacksmith.
+Your gold comes from the wallet on screen. Material counts are read from your bag each time you open it, and from the blacksmith window. The bag shows one page at a time, so open each page that holds materials once. To change a count, click its number and type. Anything you don't have enough of is shown in red, and the bar at the bottom says whether you can make the next attempt.
 
 Mevein doesn't tell players the success chances, so the totals are the minimum: what the upgrade costs if every attempt succeeds. Materials are used up whether an attempt succeeds or fails. [Planner data and limits](docs/upgrade.md)
 
@@ -62,7 +57,7 @@ Open your Character window (<kbd>C</kbd>) and your inventory, then click **Copy*
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. It reads the displayed login label, the HUD, your bag, visible vault tabs, the blacksmith window, and the Character window and the tooltips of your worn gear when you click **Copy**. It keeps the gold session in the tab’s browser storage, and the upgrade plan, storage snapshots, pins and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. It reads the HUD, your bag, the blacksmith window, and the Character window and the tooltips of your worn gear when you click **Copy**. It keeps the gold session in the tab’s browser storage, and the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. It makes no other network requests and sends no game data to a server. It does not automate movement, combat, looting, or trading.
 
 ## Development
 
@@ -84,8 +79,6 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [upgrade-data.js](upgrade-data.js) | Upgrade costs and the gear list, generated from the game client. |
 | [upgrade-live.js](upgrade-live.js) | Upgrade rules the live server changes, copied from its `tune` message. See [docs/upgrade.md](docs/upgrade.md). |
 | [upgrade-cost.js](upgrade-cost.js) | Works out each upgrade step's gold and materials. |
-| [storage-model.js](storage-model.js), [storage.js](storage.js) | Local page snapshots, transfer tracking and upgrade readiness. |
-| [storage-panel.js](storage-panel.js), [storage.css](storage.css) | Storage Search, pins and scan times. |
 | [upgrade.js](upgrade.js) | The Upgrade Planner panel. |
 | [upgrade.css](upgrade.css) | Styles the planner. |
 | [docs/upgrade.md](docs/upgrade.md) | Planner data source, limits, and manual verification. |

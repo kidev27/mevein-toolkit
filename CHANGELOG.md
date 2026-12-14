@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Removed Storage Search and restored the previous Upgrade Planner, including the fix for double counting across bag pages. Reopen your bag pages to refresh material counts.
+
 ## 0.7.0
 
 - Search your bag, personal vault and account vault by name. Pin items per character and expand a result to see locations, quantities and scan times.
