@@ -2718,14 +2718,26 @@ function meveinInspectCode(data, name, sub) {
   // available across the small gap and for as long as the pointer is on it.
   document.addEventListener('mouseover', event => {
     if (!event.isTrusted || !isOn() || !panel.hidden || event.buttons) return;
-    if (actions.isConnected && (tip.contains(event.target) || hoveredItem?.contains(event.target))) {
+    if (actions.isConnected && tip.contains(event.target)) {
       clearTimeout(timeout);
       timeout = undefined;
       return;
     }
+    if (actions.isConnected && hoveredItem?.contains(event.target) && hoveredItem.contains(event.relatedTarget)) return;
     const source = event.target.closest?.('.islot.has, .ilink');
     if (!source) {
-      if (actions.isConnected && timeout === undefined) timeout = setTimeout(hideActions, 350);
+      if (!actions.isConnected) return;
+      const { left, right, top, bottom } = tip.getBoundingClientRect();
+      const dx = Math.max(left - event.clientX, event.clientX - right, 0);
+      const dy = Math.max(top - event.clientY, event.clientY - bottom, 0);
+      // Allow the small gap from the slot to the card. Leaving the card itself
+      // or moving elsewhere in the game should dismiss immediately.
+      if (hoveredItem?.contains(event.relatedTarget) && Math.hypot(dx, dy) <= 24) {
+        clearTimeout(timeout);
+        timeout = setTimeout(hideActions, 120);
+      } else {
+        hideActions();
+      }
       return;
     }
     hideActions();
