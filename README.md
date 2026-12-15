@@ -107,9 +107,9 @@ Hover over gear, a tool (pickaxe or fishing rod), a pet or a mount in your bag, 
 Open **Copy ▾** beside the tool slot in Inventory or Inspect. Choose one of the following options.
 
 - **Copy Character** copies `/playerstats code:mvc1:…` with the character and gear. Open your Character window (<kbd>C</kbd>) first for your own sheet. Inspect only shows the other player's name, class, level and gear, so points, Glory and guild perks are omitted.
-- **Copy Gear Only** copies `/viewgear code:mv1:…` with equipped gear, mount and pet. You can leave the Character window closed.
+- **Copy Gear Only** copies only the `mv1:` codes for equipped gear, mount and pet. Run `/viewgear` and paste them into the import box. You can leave the Character window closed.
 
-Use the English game client. If Discord treats a paste as ordinary text, select the slash command and paste the value after `code:` in its option. You can also run `/viewgear` and paste the gear value in the box. [Gear export format and limits](docs/gear-export.md)
+Use the English game client. If Discord treats the character command as ordinary text, select `/playerstats` and paste the value after `code:` in its option. [Gear export format and limits](docs/gear-export.md)
 
 ## Pin items
 

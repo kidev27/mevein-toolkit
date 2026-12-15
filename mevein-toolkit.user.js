@@ -2510,7 +2510,7 @@ function meveinInspectCode(data, name, sub) {
         show('bad', error.message);
         return;
       }
-      const text = (withCharacter ? '/playerstats code:' : '/viewgear code:') + meveinCopyText(data, equipment, character);
+      const text = (withCharacter ? '/playerstats code:' : '') + meveinCopyText(data, equipment, character);
       if (!navigator.clipboard?.writeText) return offerText(text);
       navigator.clipboard.writeText(text).then(() => {
         if (!inspect || !withCharacter) return show('ok');

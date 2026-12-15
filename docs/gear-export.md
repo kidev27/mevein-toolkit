@@ -24,7 +24,7 @@ The tooltip says how many bonuses and jewels the item holds ("Bonuses 4 / 4" on 
 
 ## Format
 
-The copied line starts with `/playerstats code:` and a character code, or `/viewgear code:` for gear alone. Each worn item adds a space-separated share code.
+The copied line starts with `/playerstats code:` and a character code, or just `mv1:` for gear alone. Each worn item adds a space-separated share code.
 
 ```text
 /playerstats code:mvc1:sigil:l83:int246:glory3:perk-luck3:name-legend27 mv1:sword_15:q100:u7:c5:bfind@74=0.231:jsapphire+4=27 mv1:helmet_15:q97:u5:bcrit@61=0.017 mv1:mount_firewolf:u5:bsta@53=14 mv1:pet_werewolf:bint@96=10
@@ -50,7 +50,7 @@ node --test
 2. With the Character window closed, choose **Copy Character**. Check that a red note says to open the Character window and that nothing was copied.
 3. Open the Character window (<kbd>C</kbd>) and choose **Copy Character** again. Check that it turns green, says "Copied", and turns back to "Copy" after a moment.
 4. Paste into a text editor. Check that the text starts with `/playerstats code:mvc1:` followed by your class, level, the points you put in each attribute, your glory tier and your name, and that each worn gear item, the mount and the pet follow with codes matching their tooltips. Paste into Discord and check the sheet against the Character window.
-5. Close Character and choose **Copy Gear Only**. Check for `/viewgear code:mv1:` without a character record. Check that the item's tooltip still behaves normally afterwards and nothing moved.
+5. Close Character and choose **Copy Gear Only**. Check for `mv1:` without a command prefix or character record. Paste directly into the `/viewgear` dialog. Check that the item's tooltip still behaves normally afterwards and nothing moved.
 6. Take off a piece of gear and copy again. Check that its slot is left out.
 7. Press <kbd>]</kbd>, turn off **Gear Export**, and check that the button disappears.
 8. Repeat steps 1 to 4 with the Tampermonkey script and the unpacked extension disabled.

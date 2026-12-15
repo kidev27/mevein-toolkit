@@ -118,7 +118,7 @@ module.exports = async function checkExports(page) {
   await page.locator('#mevein-inspect-export').click({ timeout: 3000 });
   const menu = page.locator('.mtk-copy-menu:visible');
   await menu.getByText('Copy Gear Only').click();
-  assert.equal(await page.evaluate(() => window.copied), '/viewgear code:' + expected);
+  assert.equal(await page.evaluate(() => window.copied), expected);
   await page.locator('#mevein-inspect-export').click();
   await menu.getByText('Copy Character').click();
   assert.equal(await page.evaluate(() => window.copied), '/playerstats code:mvc1:sigil:l83:name-River ' + expected);
@@ -144,7 +144,7 @@ module.exports = async function checkExports(page) {
   await page.getByText(/Open your Character window/).waitFor({ timeout: 3000 });
   await ownCopy.click();
   await menu.getByText('Copy Gear Only').click();
-  assert.equal(await page.evaluate(() => window.copied), '/viewgear code:' + expected);
+  assert.equal(await page.evaluate(() => window.copied), expected);
   await page.evaluate(() => {
     const sheet = document.createElement('div');
     sheet.id = 'charwin';
@@ -155,6 +155,12 @@ module.exports = async function checkExports(page) {
   await ownCopy.click();
   await menu.getByText('Copy Character').click();
   assert.equal(await page.evaluate(() => window.copied), '/playerstats code:mvc1:sigil:l83:name-Hero ' + expected);
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw Error('Denied'); }; });
+  await ownCopy.click();
+  await menu.getByText('Copy Gear Only').click();
+  const fallback = page.getByLabel('Gear export', { exact: true });
+  assert.equal(await fallback.inputValue({ timeout: 3000 }), expected);
+  await fallback.blur();
   await page.evaluate(() => {
     document.getElementById('inv').hidden = true;
     document.body.append(document.getElementById('inv-eq'));
