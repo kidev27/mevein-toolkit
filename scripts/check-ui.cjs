@@ -12,7 +12,7 @@ async function check(browser, userscript, incoming) {
   await page.route('**/*', route => route.request().url() === 'https://mevein.com/play'
     ? route.fulfill({ contentType: 'text/html', body: `
       <canvas id="game" style="position:fixed;inset:0"></canvas>
-      <div id="login"><div id="slots" hidden></div></div>
+      <div id="login"><form id="login-form" hidden></form><div id="slots" hidden></div></div>
       <div id="hud" hidden><span id="name"></span><span id="gold">500</span></div>
       <div id="inv-eq"><div class="islot empty-corner"></div></div>
       <style>
@@ -362,6 +362,28 @@ async function check(browser, userscript, incoming) {
   await click('delete');
   assert.equal(await page.locator('#mtp-library').isVisible(), false);
   assert.equal(await page.locator('#mtp-undo').isEnabled(), true);
+  // A character swap reuses the session. A full sign-out and re-entry must
+  // discover a new release despite a fresh cache, without polling the login UI.
+  assert.equal(checks, 5);
+  await page.evaluate(() => {
+    document.getElementById('login').hidden = false;
+    document.getElementById('slots').hidden = false;
+  });
+  await enter();
+  await page.evaluate(() => {
+    document.getElementById('login').hidden = false;
+    document.getElementById('slots').hidden = true;
+    document.getElementById('login-form').hidden = false;
+  });
+  await page.evaluate(() => {
+    document.getElementById('login-form').hidden = true;
+    document.getElementById('slots').hidden = false;
+  });
+  assert.equal(checks, 5);
+  tag = 'v9.10.3';
+  await enter();
+  await notice.getByText(/9\.10\.3/).waitFor({ timeout: 3000 });
+  assert.equal(checks, 6);
   assert.deepEqual(errors, []);
   await page.close();
   return exported;
