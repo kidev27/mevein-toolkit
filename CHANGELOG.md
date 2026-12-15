@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.13.1
 
 - Check GitHub for updates on each login and every 24 hours while playing. Switching characters or reloading a resumed session keeps the cached result.
 
