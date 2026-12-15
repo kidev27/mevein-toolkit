@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.16.3
 
 - Restore item pins by character across reloads and sign-ins. Keep pins when an item’s lock state or temporary binding-check flag changes.
 
