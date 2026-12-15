@@ -184,6 +184,12 @@
     updateScroll();
   }
 
+  meveinProfiles.register('chat', () => prefs, next => {
+    prefs = model.settings(JSON.stringify(next));
+    chat.removeAttribute('data-mtc');
+    change();
+  });
+
   function change() { controls(); apply(); persist(); }
   section.oninput = ({ target }) => {
     const id = target.name;

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Open **Settings → Profiles** to save named setups, switch layouts, share settings codes across devices and undo the last application.
+
 ## 0.12.0
 
 - Enable **Settings → Loot** for ground item rings and labels. Customize boss, rare and material colors, label size, minimum quality and individual items.

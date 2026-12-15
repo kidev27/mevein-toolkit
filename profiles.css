@@ -1,0 +1,19 @@
+#mevein-toolkit footer [data-view=profiles] { margin-left: auto; font-size: 12px; color: var(--mgt-gold); }
+#mevein-toolkit footer [data-view=profiles][aria-pressed=true] { border-color: var(--mgt-gold); }
+#mevein-toolkit [data-section=profiles] { padding: 8px 0; }
+.mtp-heading, .mtp-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.mtp-heading { justify-content: space-between; color: var(--mgt-gold); }
+.mtp-row > * { flex: 1 0 auto; }
+#mevein-toolkit [data-section=profiles] button { font-size: 12px; padding: 6px 8px; }
+#mtp-use, #mtp-save, #mtp-apply { color: var(--mgt-gold); border-color: #b59657; }
+#mtp-delete { color: #ffb29e; }
+#mtp-name, #mtp-code {
+  background: #081512; border: 1px solid #77948388; border-radius: 4px;
+  padding: 7px; color: #eee7d4; font: inherit; box-sizing: border-box;
+}
+#mtp-name { flex: 2 1 120px; min-width: 0; }
+#mtp-code { width: 100%; margin-top: 9px; font: 12px/1.4 monospace; resize: vertical; overflow-wrap: anywhere; }
+#mevein-toolkit #mtp-select { width: 100%; max-width: 100%; }
+#mtp-library { padding: 10px 0; border-block: 1px solid #cbd9ce1f; }
+#mtp-import small { margin: 8px 0; }
+#mtp-status { font-size: 12px; color: var(--mgt-gold); overflow-wrap: anywhere; margin: 6px 0; }

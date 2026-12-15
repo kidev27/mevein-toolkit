@@ -41,6 +41,19 @@ When an update is available, a gold dot appears on the settings buttons. Choose 
 
 Drag a header to move a panel. Use the lower-right corner to resize it. The minus and plus buttons minimize and expand a panel. Press <kbd>Esc</kbd> to close settings. Your preferences stay in this browser.
 
+## Settings profiles and share codes
+
+Press <kbd>]</kbd> and choose **Profiles** in the settings footer.
+
+- Enter a name such as Farming or Bosses and choose **Save new**. Each profile is a local snapshot. Change your setup and choose **Update** to replace the selected snapshot. You can also rename or delete it.
+- **Apply** switches to a saved setup immediately. **Undo apply** restores the previous setup, including after a page reload. Applying a profile that disables Gold Tracker pauses a running session.
+- **Copy current settings** exports your live setup. **Copy selected profile** exports a saved snapshot. Save the code outside your browser as a backup or send it to another player.
+- Paste an `mtk1:` code into Profiles, choose **Preview**, then **Apply code**. To keep it as a named profile, use **Save new** after applying. If clipboard access is blocked, copy the selected text manually.
+
+Snapshots include tool switches, panel positions and sizes, current and startup minimization, locking, grid snapping, opacity, chat settings and geometry, boss alert options, loot rules, and planner item, upgrade level and smith. Layouts fit the receiving viewport. The next launch uses the saved startup options.
+
+Codes contain one setup without the profile name, other profiles, character names, bag counts, gold sessions, boss observations or update history. Encoding is local and does not encrypt the settings. The format version is independent of the Toolkit release. Older codes use defaults for missing settings, unknown fields are ignored, and unsupported formats are rejected before applying.
+
 ## Customize chat
 
 Press <kbd>]</kbd> and open **Chat**. Turn on **Customize chat**, then close settings. Move chat by dragging the four-way arrow or an empty area of the tab bar. Drag any edge or corner to resize it. If the handles are hidden, turn off **Layout → Lock panel positions**. With either handle focused, use the arrow keys for fine adjustments or hold Shift for larger steps.
@@ -95,7 +108,7 @@ The extension runs only on Mevein’s play page. Chat customization stores layou
 
 ## Development
 
-With Playwright and Chromium available, run `node scripts/check-ui.cjs` to check login, character selection, settings, simulated update notifications, chat resizing and ground loot for both builds against a local fixture. Set `CHROMIUM_PATH` to use a system browser.
+With Playwright and Chromium available, run `node scripts/check-ui.cjs` to check login, character selection, settings, simulated update notifications, chat resizing, ground loot and profile transfers for both builds against a local fixture. Set `CHROMIUM_PATH` to use a system browser.
 
 The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome extension needs no build step or dependencies. Load this directory as an unpacked extension during development. After edits, reload it at `chrome://extensions`, then reload the game tab.
 
@@ -105,6 +118,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [layout.js](layout.js) | Moves and resizes the desktop panel and remembers its placement. |
 | [loot.js](loot.js), [loot-render.js](loot-render.js), [loot-data.js](loot-data.js) | Ground drop preferences, projection and bundled item names. |
 | [chat.js](chat.js), [chat-model.js](chat-model.js), [chat.css](chat.css) | Optional desktop chat controls, preferences and presentation. |
+| [profile-model.js](profile-model.js), [profiles.js](profiles.js) | Validated settings snapshots, local library, undo and versioned share codes. |
 | [toolkit.js](toolkit.js) | The settings panel opened with <kbd>]</kbd>, where each tool is turned on or off and panels can start minimized. |
 | [updates.js](updates.js) | Checks GitHub releases and shows update notices in-game. |
 | [toolkit.css](toolkit.css) | Styles the settings panel. |

@@ -44,6 +44,7 @@ const meveinToolkit = (() => {
       <button data-view="tools">Tools</button><button data-view="layout">Layout</button><button data-view="chat">Chat</button><button data-view="alerts">Alerts</button><button data-view="loot">Loot</button><button data-view="updates">Updates</button>
     </nav>
     <div class="mtk-content">
+      <section data-section="profiles" hidden></section>
       <section data-section="tools"><div class="mtk-tools"></div></section>
       <section data-section="layout" hidden>
         <h3>On game launch</h3>
@@ -67,11 +68,13 @@ const meveinToolkit = (() => {
         <small>Sound requires alerts and a click in the game.</small>
       </section>
     </div>
-    <footer><span>Settings saved automatically</span><span><kbd>]</kbd> Toggle</span></footer>
+    <footer><span>Settings saved automatically</span><button type="button" data-view="profiles">Profiles</button></footer>
     <button class="mgt-resize" type="button" aria-label="Resize Toolkit settings with arrow keys" title="Drag to resize"></button>`;
   document.body.append(panel);
   const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.settings-layout.v2', width: 366, align: 'settings' });
-  const tabs = [...panel.querySelectorAll('nav button')];
+  // Refit after a preview, status or other dynamic section changes the panel height.
+  new ResizeObserver(() => { if (!panel.hidden) layout.fit(); }).observe(panel);
+  const tabs = [...panel.querySelectorAll('button[data-view]')];
   const lock = panel.querySelector('[data-section="layout"] input[type="checkbox"]');
   const range = panel.querySelector('input[type="range"]');
   const grid = panel.querySelector('[name="snap"]');
@@ -101,6 +104,7 @@ const meveinToolkit = (() => {
   };
 
   function view(name) {
+    panel.querySelector('footer span').hidden = name === 'profiles';
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.view === name));
     panel.querySelector('.mtk-content').scrollTop = 0;
     for (const page of panel.querySelectorAll('section')) page.hidden = page.dataset.section !== name;
@@ -127,14 +131,15 @@ const meveinToolkit = (() => {
   }, true);
 
   function isOn(id) { return playing && enabled[id] !== false; }
-  function register({ id, name, description, onChange, panel: overlay, layout: geometry }) {
-    tools.set(id, { onChange, layout: geometry });
+  function register({ id, name, description, onChange, panel: overlay, layout: geometry, setCollapsed }) {
     const row = document.createElement('label');
     row.className = 'mtk-tool';
     row.innerHTML = icon(id) + '<span><b></b><small></small></span><input type="checkbox" role="switch">';
     row.querySelector('b').textContent = name;
     row.querySelector('small').textContent = description;
     const box = row.querySelector('input');
+    const tool = { onChange, layout: geometry, box, setCollapsed };
+    tools.set(id, tool);
     box.checked = enabled[id] !== false;
     box.onchange = () => { enabled[id] = box.checked; save(); onChange(isOn(id)); };
     panel.querySelector('.mtk-tools').append(row);
@@ -156,11 +161,41 @@ const meveinToolkit = (() => {
       minimized[id] = startMinimized(id);
       select.value = minimized[id] ? 'mini' : 'full';
       select.onchange = () => { minimized[id] = select.value === 'mini'; save(); };
+      tool.select = select;
       launch.append(select);
       panel.querySelector('.mtk-launch').append(launch);
     }
     return () => isOn(id);
   }
+
+  meveinProfiles.register('layout', () => {
+    const result = { enabled, minimized, locked, opacity, snap, settings: layout.snapshot(), collapsed: {} };
+    for (const [id, tool] of tools) {
+      if (!tool.layout) continue;
+      result[id] = tool.layout.snapshot();
+      result.collapsed[id] = tool.layout.collapsed();
+    }
+    return result;
+  }, next => {
+    grid.checked = snap = next.snap ?? false;
+    lock.checked = locked = next.locked ?? false;
+    opacity = next.opacity ?? 98;
+    range.value = String(opacity);
+    apply();
+    for (const [id, tool] of tools) {
+      tool.box.checked = enabled[id] = next.enabled[id] ?? true;
+      if (tool.layout) {
+        minimized[id] = next.minimized[id] ?? false;
+        tool.select.value = minimized[id] ? 'mini' : 'full';
+        tool.setCollapsed(next.collapsed[id] ?? minimized[id]);
+        tool.layout.restore(next[id]);
+      }
+      tool.onChange(isOn(id));
+      tool.layout?.fit();
+    }
+    layout.restore(next.settings);
+    save();
+  });
 
   function setToggle(button, small) {
     const title = small ? 'Expand' : 'Minimize';
