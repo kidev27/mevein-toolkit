@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Reach the Code and camera buttons of any equipped item. Moving toward them no longer opens the tooltip of an item you pass over on the way.
+
 ## 0.16.4
 
 - Sweep the mouse across items and each one shows its own tooltip. The tooltip no longer blocks the items under it. Pause on an item briefly to use its Code and camera buttons.
