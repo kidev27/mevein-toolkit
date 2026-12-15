@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.16.4
 
 - Sweep the mouse across items and each one shows its own tooltip. The tooltip no longer blocks the items under it. Pause on an item briefly to use its Code and camera buttons.
 
