@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Dismiss item tooltips promptly when the pointer leaves the item or card.
+- Show shortcuts on bag page one for items pinned on later pages. Keep pins when Sort merges pickups into a uniquely matched stack.
+
 ## 0.16.0
 
 - Copy a single item code from its tooltip for MeveinX.

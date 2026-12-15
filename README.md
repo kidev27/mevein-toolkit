@@ -115,9 +115,9 @@ Use the English game client. If Discord treats the character command as ordinary
 
 ## Pin items
 
-Click the pushpin in the Inventory or Storage title bar. Click items to pin or unpin them, then click the pushpin again or press Escape. Pinned items appear first on their current bag page or storage tab. The game keeps its original slot numbers. Pins do not prevent selling or dropping items. Missing items lose their pins silently.
+Click the pushpin in the Inventory or Storage title bar. Click items to pin or unpin them, then click the pushpin again or press Escape. Pinned items appear first in the open bag page or storage tab. Page one also shows shortcuts for pins on later bag pages. Click a shortcut to jump to the item, or click it in pin mode to unpin it. The game keeps its original slot numbers. Pins do not prevent selling or dropping items. Missing items lose their pins silently.
 
-Pins stay local to this browser and character, including markers in account storage. They follow items across sorting, page changes, transfers and reloads. The Toolkit reads the game's loaded inventory and uses serials when available. Without serials, it matches unique item details including stack size. Identical copies cannot be distinguished. If a match disappears or becomes ambiguous, pin the item again after changes such as splitting, merging or upgrading. An identical replacement between observations can look like the original. Turn off **Item Pins** under **Settings → Tools**. Pin records are excluded from shared profiles.
+Pins stay local to this browser and character, including markers in account storage. They follow items across sorting, page changes, transfers and reloads. The Toolkit reads the game's loaded inventory and uses serials when available. Without serials, it matches unique item details including stack size. Identical copies cannot be distinguished. If a pickup or Sort leaves one matching larger stack, its pin follows it. A split, upgrade or persistently ambiguous match can require re-pinning. An identical replacement between observations can look like the original. Turn off **Item Pins** under **Settings → Tools**. Pin records are excluded from shared profiles.
 
 ## Privacy and permissions
 

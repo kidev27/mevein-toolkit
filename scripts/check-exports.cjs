@@ -60,7 +60,7 @@ module.exports = async function checkExports(page) {
   }
   await checkPosition();
   await page.mouse.move(1, 1);
-  await camera.waitFor({ state: 'hidden', timeout: 1000 });
+  assert.equal(await camera.isVisible(), false, 'Tooltip dismisses immediately when moving away from the item');
   // A material mentioning gear in its description must not show a camera.
   for (const lines of [
     ["Flame King's Crown ×20", "Used for: upgrading Red gear", "Amount: 20"],
@@ -100,10 +100,18 @@ module.exports = async function checkExports(page) {
   await slot.hover();
   await checkPosition();
   const card = await page.locator('#tip').boundingBox();
-  await page.mouse.move(card.x + 12, card.y + 32, { steps: 14 });
+  const itemBox = await slot.boundingBox();
+  const entryY = Math.max(card.y + 8, Math.min(card.y + card.height - 8, itemBox.y + itemBox.height / 2));
+  await page.mouse.move(card.x - 3, entryY);
+  assert.equal(await camera.isVisible(), true, 'Camera stays visible in the small gap from the item');
+  await page.mouse.move(card.x + 12, entryY);
+  await page.mouse.move(card.x + 12, card.y + 32, { steps: 10 });
   await page.waitForTimeout(500);
   assert.equal(await camera.isVisible(), true, 'Camera stays visible while the pointer rests on the tooltip');
   assert.equal(await page.locator('#tip').evaluate(el => el.style.display), 'none', 'The game tried to hide the tooltip');
+  await page.mouse.move(1, 1);
+  assert.equal(await camera.isVisible(), false, 'Tooltip dismisses immediately when leaving the card');
+  await slot.hover();
   await copyItemCode.click({ timeout: 3000 });
   await page.getByText('Copied for /builditem', { exact: true }).waitFor({ timeout: 3000 });
   assert.equal(await page.evaluate(() => window.copied), expected);

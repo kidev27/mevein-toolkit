@@ -10,7 +10,15 @@
   const state = () => (typeof unsafeWindow === 'undefined' ? window : unsafeWindow).m2?.state;
   const current = () => root.hasAttribute('data-mtk-pins') && root.hasAttribute('data-mtk-playing');
   const keyFor = s => s?.myId > 0 ? 'mevein-toolkit.pins.v1.' + s.myId : '';
-  let key, pins = new Set(), editing, frame, timer;
+  let key, pins = new Map(), editing, frame, timer, settleTimer;
+  const missing = new Map();
+  const bag = grids.find(group => group.grid.id === 'inv-bag');
+  const pages = document.getElementById('inv-pages');
+  const shelf = document.createElement('div');
+  shelf.id = 'mtk-pinned-bag';
+  shelf.hidden = true;
+  shelf.setAttribute('aria-label', 'Pinned items on other bag pages');
+  bag?.grid.before(shelf);
   const note = document.createElement('div');
   note.id = 'mtk-pin-note';
   note.setAttribute('role', 'status');
@@ -25,7 +33,7 @@
   }
 
   // Ordinary items may have no serial. Match the complete item, independent
-  // of object property order and inventory position. Stack count is intentional.
+  // of object property order and inventory position.
   function identity(item) {
     if (!item?.id) return null;
     if (item.sn) return JSON.stringify([item.id, item.sn]);
@@ -44,24 +52,28 @@
 
   function inventory(s, wanted) {
     // Serialize only item types with active pins, once per inventory change.
-    const types = new Set([...wanted].map(key => {
+    const types = new Set(Array.from(wanted, key => {
       const record = JSON.parse(key);
       return Array.isArray(record) ? record[0] : record.id;
     }));
     const counts = new Map();
-    function add(item) {
+    function add(item, index = -1) {
       if (!types.has(item?.id)) return;
       const id = identity(item);
-      if (id) counts.set(id, (counts.get(id) || 0) + 1);
+      if (!id) return;
+      const match = counts.get(id);
+      if (match) match.count++;
+      else counts.set(id, { count: 1, index, item });
     }
-    for (const name of ['bag', ...Object.values(stores), 'lost']) s[name]?.forEach(add);
-    Object.values(s.eq || {}).forEach(add);
+    s.bag?.forEach(add);
+    for (const name of [...Object.values(stores), 'lost']) s[name]?.forEach(item => add(item));
+    Object.values(s.eq || {}).forEach(item => add(item));
     return counts;
   }
 
   function store(next) {
     try {
-      if (next.size) localStorage.setItem(key, JSON.stringify([...next]));
+      if (next.size) localStorage.setItem(key, JSON.stringify([...next.entries()]));
       else localStorage.removeItem(key);
       pins = next;
       return true;
@@ -78,6 +90,88 @@
     }
   }
 
+  // When Sort merges pickups into a stack, its identity apart from count is
+  // unchanged. Follow only a single larger match, never a split or a duplicate.
+  function growth(id, inventory) {
+    const old = JSON.parse(id);
+    if (Array.isArray(old)) return;
+    const { count = 1, ...details } = old;
+    const comparable = identity(details);
+    let grown;
+    for (const [candidate, entry] of inventory) {
+      const { count: next = 1, ...value } = entry.item;
+      if (identity(value) !== comparable) continue;
+      if (entry.count !== 1 || grown || next <= count || pins.has(candidate)) return;
+      grown = candidate;
+    }
+    return grown;
+  }
+
+  function matchPins(counts, complete) {
+    clearTimeout(settleTimer);
+    if (!counts || !complete) return;
+    const next = new Map();
+    const now = performance.now();
+    for (const [id, label] of pins) {
+      const exact = counts.get(id);
+      const replacement = !exact && growth(id, counts);
+      if (exact?.count === 1 || replacement) {
+        missing.delete(id);
+        next.set(replacement || id, label);
+        continue;
+      }
+      const since = missing.get(id) ?? now;
+      if (now - since >= 450) {
+        missing.delete(id);
+        continue;
+      }
+      missing.set(id, since);
+      next.set(id, label);
+    }
+    if (missing.size) settleTimer = setTimeout(queue, 475);
+    if (next.size !== pins.size || [...next.keys()].some(id => !pins.has(id))) store(next);
+  }
+
+  function itemLabel(item) {
+    return item.name || item.id.replaceAll('_', ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
+  }
+
+  function drawShelf(counts, visible) {
+    const first = visible && bag?.grid.firstElementChild?.dataset.ref === '0';
+    const pageSize = bag?.grid.children.length;
+    const entries = first && pages && counts && pageSize ? [...pins].flatMap(([id, label]) => {
+      const match = counts.get(id);
+      if (match?.count !== 1 || match.index < pageSize) return [];
+      return [{ id, label: label || itemLabel(match.item), index: match.index, page: Math.floor(match.index / pageSize) }];
+    }) : [];
+    shelf.hidden = !entries.length;
+    // Keep existing controls and focus when inventory changes do not affect the shortcuts.
+    const signature = JSON.stringify(entries);
+    if (shelf.dataset.entries === signature) return;
+    shelf.dataset.entries = signature;
+    shelf.replaceChildren(...entries.map(entry => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn';
+      button.textContent = entry.label + ' · ' + (entry.page + 1);
+      button.title = 'Find ' + entry.label + ' on bag page ' + (entry.page + 1);
+      button.onclick = () => {
+        if (editing === bag) return togglePin(entry.id);
+        const s = state();
+        if (!current() || key !== keyFor(s)) return;
+        const match = inventory(s, [entry.id]).get(entry.id);
+        if (match?.count !== 1 || match.index < 0) return queue();
+        const page = Math.floor(match.index / pageSize);
+        pages.querySelector(`[data-page="${page}"]`)?.click();
+        requestAnimationFrame(() => {
+          const slot = bag.grid.querySelector(`[data-ref="${match.index}"]`);
+          slot?.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], 650);
+        });
+      };
+      return button;
+    }));
+  }
+
   function refresh() {
     frame = null;
     const s = current() && state();
@@ -85,27 +179,27 @@
     if (key !== nextKey) {
       mode(null);
       key = nextKey;
-      pins = new Set();
+      pins = new Map();
+      missing.clear();
       try {
         const saved = key && JSON.parse(localStorage.getItem(key));
-        if (Array.isArray(saved)) pins = new Set(saved.filter(id => {
-          if (typeof id !== 'string') return false;
+        if (Array.isArray(saved)) for (const entry of saved) {
+          const [id, label] = Array.isArray(entry) ? entry : [entry, ''];
+          if (typeof id !== 'string') continue;
           const record = JSON.parse(id);
-          return typeof (Array.isArray(record) ? record[0] : record?.id) === 'string';
-        }));
+          if (typeof (Array.isArray(record) ? record[0] : record?.id) === 'string') {
+            pins.set(id, typeof label === 'string' ? label : '');
+          }
+        }
       } catch { message('Could not read saved pins.'); }
     }
     if (editing && !editing.panel.getClientRects().length) mode(null);
     if (!current()) note.hidden = true;
     const visible = grids.filter(group => group.panel.getClientRects().length);
     const ready = key && Array.isArray(s.bag) && s.bag.length;
-    const counts = ready && pins.size && visible.length ? inventory(s, pins) : null;
-    // Retire an observed missing or ambiguous match. Never let a remaining
-    // duplicate inherit the marker after a split, removal or sale.
-    if (counts && Object.values(stores).every(name => s[name]?.length)) {
-      const next = new Set([...pins].filter(id => counts.get(id) === 1));
-      if (next.size !== pins.size) store(next);
-    }
+    const counts = ready && pins.size && visible.length ? inventory(s, pins.keys()) : null;
+    matchPins(counts, ready && Object.values(stores).every(name => s[name]?.length));
+    drawShelf(counts, current() && visible.includes(bag));
     for (const group of grids) {
       group.button.hidden = !current();
       if (current() && !visible.includes(group)) continue;
@@ -115,7 +209,7 @@
       }
       for (const slot of group.grid.children) {
         const id = identity(at(s, slot));
-        slot.toggleAttribute('data-mtk-pinned', !!id && pins.has(id) && counts.get(id) === 1);
+        slot.toggleAttribute('data-mtk-pinned', !!id && pins.has(id) && counts.get(id)?.count === 1);
       }
     }
   }
@@ -126,13 +220,24 @@
   function toggle(slot) {
     const s = state();
     if (!current() || !key || key !== keyFor(s)) return queue();
-    const id = identity(at(s, slot));
+    const item = at(s, slot);
+    const id = identity(item);
     if (!id) return message('Choose an item in your bag or personal or account storage.');
-    const next = new Set(pins);
-    if (next.has(id)) next.delete(id);
-    else {
-      if (inventory(s, [id]).get(id) !== 1) return message('Identical items found. Cannot tell which one to pin.');
-      next.add(id);
+    const tip = document.getElementById('tip');
+    const title = tip?.getClientRects().length && tip.querySelector('.title')?.textContent?.trim();
+    togglePin(id, title && slot.matches(':hover') ? title.replace(/\s+×[\d,.]+$/, '') : itemLabel(item));
+  }
+
+  function togglePin(id, label) {
+    const s = state();
+    if (!current() || !key || key !== keyFor(s)) return queue();
+    const next = new Map(pins);
+    if (next.has(id)) {
+      next.delete(id);
+      missing.delete(id);
+    } else {
+      if (inventory(s, [id]).get(id)?.count !== 1) return message('Identical items found. Cannot tell which one to pin.');
+      next.set(id, label);
     }
     note.hidden = true;
     if (store(next)) queue();

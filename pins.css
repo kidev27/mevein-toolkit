@@ -24,3 +24,11 @@ html:not([data-mtk-pins]) .win .head .mtk-pin-toggle { display: none; }
   padding: 7px 12px; color: #f6da98; background: #091813; border: 1px solid #a88f57;
   font: 600 13px Inter, sans-serif; border-radius: 5px; pointer-events: none;
 }
+
+#mtk-pinned-bag:not([hidden]) {
+  display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 7px;
+}
+#mtk-pinned-bag .btn {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 3px 6px; color: #ffda83; border-color: #b99a55;
+}

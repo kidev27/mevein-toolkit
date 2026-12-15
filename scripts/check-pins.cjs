@@ -10,27 +10,33 @@ module.exports = async function checkPins(page, load, enter) {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.deepEqual(await pinned.evaluateAll(nodes => nodes.map(n => n.dataset.ref)), ref ? [ref] : []);
   };
-  async function render(bag, personal = null, shared = null, myId = 7) {
-    await page.evaluate(({ bag, personal, shared, myId }) => {
+  async function render(bag, personal = null, shared = null, myId = 7, bagPage = 0) {
+    await page.evaluate(({ bag, personal, shared, myId, bagPage }) => {
       window.m2 = { state: { myId, bag, cvault: [personal], vault: [shared], cvault2: [null], avault2: [null] } };
-      for (const name of ['inv', 'vault']) {
+      function renderGrid(name, bagPage) {
+        const start = bagPage * 2;
         const panel = document.getElementById(name);
         panel.classList.add('win');
         panel.hidden = false;
         const grid = document.getElementById(name + '-bag');
         grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,36px);gap:4px';
-        const refs = name === 'inv' ? bag.map((_, i) => String(i)) : ['cv:0', 'v:0'];
+        const refs = name === 'inv' ? [String(start), String(start + 1)] : ['cv:0', 'v:0'];
         grid.replaceChildren(...refs.map((ref, i) => {
           const slot = document.createElement('div');
           slot.dataset.ref = ref;
-          slot.className = (name === 'inv' ? bag : [personal, shared])[i] ? 'islot has' : 'islot';
+          slot.className = (name === 'inv' ? bag[start + i] : [personal, shared][i]) ? 'islot has' : 'islot';
           slot.style.cssText = 'width:36px;height:36px';
           slot.onpointerdown = () => { window.dragStart = slot.dataset.ref; };
           slot.onclick = () => { window.lastRef = slot.dataset.ref; window.gameClicks = (window.gameClicks || 0) + 1; };
           return slot;
         }));
       }
-    }, { bag, personal, shared, myId });
+      renderGrid('inv', bagPage);
+      renderGrid('vault', 0);
+      for (const button of document.querySelectorAll('#inv-pages button')) {
+        button.onclick = () => renderGrid('inv', Number(button.dataset.page));
+      }
+    }, { bag, personal, shared, myId, bagPage });
   }
   async function checkFirst(id, ref) {
     const grid = page.locator('#' + id + '-bag');
@@ -87,6 +93,7 @@ module.exports = async function checkPins(page, load, enter) {
   await wait('0');
   await render([first, first]);
   await wait(null);
+  await page.waitForTimeout(550);
   await render([first]);
   await wait(null);
   await render([{ id: 'stone', count: 10 }]);
@@ -105,6 +112,7 @@ module.exports = async function checkPins(page, load, enter) {
   await wait('0');
   await render([{ id: 'stone', count: 6 }, { id: 'stone', count: 4 }]);
   await wait(null);
+  await page.waitForTimeout(550);
   await render([{ id: 'stone', count: 10 }]);
   await wait(null);
   await render([{ ...first, sn: 11 }, { ...first, sn: 12 }]);
@@ -112,4 +120,28 @@ module.exports = async function checkPins(page, load, enter) {
   await wait('0');
   await render([{ ...first, sn: 12 }, { ...other, sn: 11 }]);
   await wait('1');
+  // A pin can be made on page two and reached through its shortcut on page one.
+  const material = { id: 'refine_stone', count: 10 };
+  await render([other, null, material], null, null, 7, 1);
+  await bag.click();
+  await wait('2');
+  await page.keyboard.press('Escape');
+  await page.locator('#inv-pages [data-page="0"]').click();
+  const shortcut = page.locator('#mtk-pinned-bag button');
+  await shortcut.waitFor({ timeout: 3000 });
+  await shortcut.click();
+  await wait('2');
+  assert.equal(await shortcut.isVisible(), false);
+  // A pickup can briefly create a duplicate before Sort merges it.
+  await render([other, null, material, material], null, null, 7, 1);
+  await wait(null);
+  await render([other, null, null, { ...material, count: 20 }], null, null, 7, 1);
+  await wait('3');
+  await page.locator('#inv-pages [data-page="0"]').click();
+  await shortcut.waitFor({ timeout: 3000 });
+  await load();
+  await enter();
+  await render([other, null, null, { ...material, count: 20 }]);
+  await shortcut.click();
+  await wait('3');
 };
