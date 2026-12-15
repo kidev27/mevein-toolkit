@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Sweep the mouse across items and each one shows its own tooltip. The tooltip no longer blocks the items under it. Rest on an item for a moment to use its Code and camera buttons.
+
 ## 0.16.3
 
 - Restore item pins by character across reloads and sign-ins. Keep pins when an item’s lock state or temporary binding-check flag changes.

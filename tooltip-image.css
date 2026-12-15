@@ -4,7 +4,9 @@
   box-shadow: 0 4px 18px #0009; border-radius: 6px;
 }
 #mti-actions[hidden], #mti-preview[hidden], html:not([data-mtk-playing]) :is(#mti-actions, #mti-preview) { display: none !important; }
-html[data-mtk-playing] #tip:has(> #mti-actions) { display: block !important; pointer-events: auto !important; z-index: 10020; }
+html[data-mtk-playing] #tip:has(> #mti-actions) { display: block !important; z-index: 10020; }
+/* The card takes the pointer only once tooltip-image.js arms it, so fast hovering passes through to other items. */
+html[data-mtk-playing] #tip[data-mti-armed]:has(> #mti-actions) { pointer-events: auto !important; }
 #tip:has(> #mti-actions) > .title { padding-right: 66px; min-height: 22px; }
 #mti-actions { position: absolute; top: 6px; right: 7px; display: flex; gap: 4px; }
 #mti-actions button {

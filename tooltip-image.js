@@ -27,11 +27,16 @@
   const [close, copy, save] = panel.querySelectorAll('button');
   const status = panel.querySelector('small');
   const preview = panel.querySelector('section');
-  let selection, png, timeout, frame, hoveredItem;
+  // Resting on an item this long makes its tooltip clickable. Until then the tooltip lets the pointer
+  // through, as the game's does, so sweeping across items shows each one instead of the card blocking them.
+  const armDelay = 350;
+  let selection, png, timeout, frame, hoveredItem, arming;
   function hideActions() {
     cancelAnimationFrame(frame);
     clearTimeout(timeout);
+    clearTimeout(arming);
     timeout = undefined;
+    delete tip.dataset.mtiArmed;
     actions.remove();
     codeStatus.remove();
     codeStatus.replaceChildren();
@@ -180,6 +185,7 @@
       if (!selection) return;
       hoveredItem = source;
       tip.append(actions, codeStatus);
+      arming = setTimeout(() => { tip.dataset.mtiArmed = ''; }, armDelay);
     });
   }, true);
   document.documentElement.addEventListener('mouseleave', hideActions);
