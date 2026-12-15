@@ -100,7 +100,7 @@ Mevein doesn't tell players the success chances, so the totals are the minimum: 
 
 ## Copy an item image
 
-Hover an item in your bag, equipment or Inspect window, then click the camera on the edge of the tooltip nearest the item. The preview stays open when you move away. Choose **Copy image** and paste into Discord with Ctrl+V, or **Save PNG** if your browser blocks clipboard access. The Toolkit draws the image locally from the tooltip and never uploads it. Disable the camera under **Settings → Tools → Tooltip Images**.
+Hover an item in your bag, equipment or Inspect window, then click the camera just above the tooltip or beside it when space is tight. The preview stays open when you move away. Choose **Copy image** and paste into Discord with Ctrl+V, or **Save PNG** if your browser blocks clipboard access. The Toolkit draws the image locally from the tooltip and never uploads it. Disable the camera under **Settings → Tools → Tooltip Images**.
 
 ## Copy your character and gear for Discord
 

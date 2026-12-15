@@ -48,6 +48,21 @@ module.exports = async function checkExports(page) {
   const slot = page.locator('#in-eq .has');
   await slot.hover({ timeout: 3000 });
   const camera = page.locator('#mti-camera');
+  async function checkPosition() {
+    await camera.waitFor({ state: 'visible', timeout: 3000 });
+    const icon = await camera.boundingBox();
+    for (const target of [slot, page.locator('#tip')]) {
+      const box = await target.boundingBox();
+      assert.ok(icon.x + icon.width <= box.x || icon.x >= box.x + box.width ||
+        icon.y + icon.height <= box.y || icon.y >= box.y + box.height);
+    }
+  }
+  await checkPosition();
+  await page.mouse.move(1, 1);
+  await camera.waitFor({ state: 'hidden', timeout: 3000 });
+  await page.locator('#tip').evaluate(node => { node.style.top = '0px'; });
+  await slot.hover();
+  await checkPosition();
   await camera.click({ timeout: 3000 });
   const canvas = page.locator('#mti-preview canvas');
   assert.equal(await canvas.getAttribute('aria-label'), weapon[0]);

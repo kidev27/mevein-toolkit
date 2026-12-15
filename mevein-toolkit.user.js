@@ -162,6 +162,12 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
     // Positioning still works when local storage is unavailable.
   }
 
+  // Older layouts stored raw drag positions even when fit() kept the panel visible.
+  for (const axis of ['left', 'top']) {
+    if (Number.isFinite(saved[axis])) saved[axis] = Math.max(margin, saved[axis]);
+    else delete saved[axis];
+  }
+
   const limited = (value, min, max) => Math.max(min, Math.min(max, value));
   const valid = (value, fallback) => Number.isFinite(value) ? value : fallback;
 
@@ -208,8 +214,8 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
       saved.width = limited(x - saved.left, Math.min(230, maxWidth), maxWidth);
       saved.height = limited(y - saved.top, Math.min(168, maxHeight), maxHeight);
     } else {
-      saved.left = x;
-      saved.top = y;
+      saved.left = Math.max(margin, x);
+      saved.top = Math.max(margin, y);
     }
     fit();
   }
@@ -2638,10 +2644,24 @@ function meveinInspectCode(data, name, sub) {
       if (!selection) return;
       const box = tip.getBoundingClientRect();
       const slot = source.getBoundingClientRect();
-      const x = box.left >= slot.right ? box.left + 6 : box.right - 6;
-      const y = Math.max(box.top + 14, Math.min(box.bottom - 14, slot.top + slot.height / 2));
-      camera.style.left = Math.max(0, Math.min(innerWidth - 28, x - 14)) + 'px';
-      camera.style.top = Math.max(0, Math.min(innerHeight - 28, y - 14)) + 'px';
+      // Prefer the near corner above the tooltip. Keep both the item and its text clear.
+      const size = 28, gap = 4;
+      const right = box.left + box.width / 2 > slot.left + slot.width / 2;
+      const edge = right ? box.left - size - gap : box.right + gap;
+      const near = right ? box.left : box.right - size;
+      const positions = [
+        [near, box.top - size - gap],
+        [edge, slot.top - size - gap],
+        [edge, slot.bottom + gap],
+        [near, box.bottom + gap],
+        [right ? box.right + gap : box.left - size - gap, box.top]
+      ];
+      const point = positions.find(([x, y]) =>
+        x >= 0 && y >= 0 && x + size <= innerWidth && y + size <= innerHeight &&
+        [slot, box].every(r => x + size <= r.left || x >= r.right || y + size <= r.top || y >= r.bottom));
+      if (!point) return hideCamera();
+      camera.style.left = point[0] + 'px';
+      camera.style.top = point[1] + 'px';
       camera.hidden = false;
     });
   }, true);
