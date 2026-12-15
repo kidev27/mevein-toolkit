@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Sweep the mouse across items and each one shows its own tooltip. The tooltip no longer blocks the items under it. Rest on an item for a moment to use its Code and camera buttons.
+- Sweep the mouse across items and each one shows its own tooltip. The tooltip no longer blocks the items under it. Pause on an item briefly to use its Code and camera buttons.
 
 ## 0.16.3
 

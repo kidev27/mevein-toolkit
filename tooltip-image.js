@@ -29,7 +29,7 @@
   const preview = panel.querySelector('section');
   // Resting on an item this long makes its tooltip clickable. Until then the tooltip lets the pointer
   // through, as the game's does, so sweeping across items shows each one instead of the card blocking them.
-  const armDelay = 350;
+  const armDelay = 150;
   let selection, png, timeout, frame, hoveredItem, arming;
   function hideActions() {
     cancelAnimationFrame(frame);
