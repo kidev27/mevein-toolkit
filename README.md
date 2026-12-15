@@ -100,9 +100,9 @@ Mevein doesn't tell players the success chances, so the totals are the minimum: 
 
 ## Copy an item code or image
 
-Hover over gear, a tool (pickaxe or fishing rod), a pet or a mount in your bag, equipment or Inspect window, then move onto the tooltip and click the camera in its upper-right corner. The preview stays open when you move away. Choose **Copy image** and paste into Discord with Ctrl+V, or **Save PNG** if your browser blocks clipboard access. The Toolkit draws the image locally from the tooltip and never uploads it. Disable the camera under **Settings → Tools → Tooltip Images**.
+Right-click gear, a tool (pickaxe or fishing rod), a pet or a mount in your bag, equipment, Inspect window, a stall or a chat link, and choose **Item image** in the menu. Choose **Copy image** and paste into Discord with Ctrl+V, or **Save PNG** if your browser blocks clipboard access. The Toolkit draws the image locally from the tooltip and never uploads it. Turn the menu options off under **Settings → Tools → Tooltip Images**.
 
-Click **Code** beside the camera to copy the hovered item's `mv1:` code. Paste it into the `code` field of `/builditem` in Discord. The Toolkit reads matching gear, mount, pet and tool tooltips from the English game client.
+Choose **Copy code** in the same menu to copy the item's `mv1:` code. Paste it into the `code` field of `/builditem` in Discord. The Toolkit reads matching gear, mount, pet and tool tooltips from the English game client.
 
 ## Copy your character and gear for Discord
 

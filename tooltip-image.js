@@ -1,23 +1,11 @@
 (() => {
   const tip = document.getElementById('tip');
-  if (!tip) return;
-  const camera = document.createElement('button');
-  camera.id = 'mti-camera';
-  camera.type = 'button';
-  camera.title = 'Export tooltip image';
-  camera.setAttribute('aria-label', camera.title);
-  camera.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>';
-  const actions = document.createElement('div');
-  actions.id = 'mti-actions';
-  const copyCode = document.createElement('button');
-  copyCode.type = 'button';
-  copyCode.textContent = 'Code';
-  copyCode.title = 'Copy item code for MeveinX';
-  copyCode.setAttribute('aria-label', 'Copy item code');
-  actions.append(copyCode, camera);
-  const codeStatus = document.createElement('div');
-  codeStatus.id = 'mti-code-status';
-  codeStatus.setAttribute('role', 'status');
+  const menu = document.getElementById('menu');
+  if (!tip || !menu) return;
+  // Copy feedback, shown just above where the item was right-clicked.
+  const toast = document.createElement('div');
+  toast.id = 'mti-toast';
+  toast.setAttribute('role', 'status');
   const panel = document.createElement('aside');
   panel.id = 'mti-preview';
   panel.setAttribute('aria-label', 'Item image preview');
@@ -27,34 +15,29 @@
   const [close, copy, save] = panel.querySelectorAll('button');
   const status = panel.querySelector('small');
   const preview = panel.querySelector('section');
-  // Resting on an item this long makes its tooltip clickable. Until then the tooltip lets the pointer
-  // through, as the game's does, so sweeping across items shows each one instead of the card blocking them.
-  const armDelay = 150;
-  let selection, png, timeout, frame, hoveredItem, arming;
-  function hideActions() {
-    cancelAnimationFrame(frame);
-    clearTimeout(timeout);
-    clearTimeout(arming);
-    timeout = undefined;
-    delete tip.dataset.mtiArmed;
-    actions.remove();
-    codeStatus.remove();
-    codeStatus.replaceChildren();
-    hoveredItem = null;
-    selection = null;
+  // The options added to the game's right-click menu. Add, remove or reorder entries here.
+  const options = [
+    ['Copy code', (selection, at) => copyCode(selection, at)],
+    ['Item image', selection => exportImage(selection)]
+  ];
+  let png, toastTimer;
+  function hideToast() {
+    clearTimeout(toastTimer);
+    toast.hidden = true;
+    toast.replaceChildren();
   }
   function dismiss() {
-    hideActions();
+    hideToast();
     panel.hidden = true;
     preview.replaceChildren();
     png = null;
     status.textContent = '';
   }
   dismiss();
-  document.body.append(panel);
+  document.body.append(panel, toast);
   const isOn = meveinToolkit.register({
     id: 'tooltip-image', name: 'Tooltip Images',
-    description: 'Hover gear, tools, pets or mounts and use the tooltip to copy a code or export a PNG.',
+    description: 'Right-click gear, tools, pets or mounts to copy a code for MeveinX or export a PNG.',
     onChange: on => { if (!on) dismiss(); }
   });
 
@@ -152,99 +135,100 @@
     return canvas;
   }
 
-  // The game hides the tooltip when the pointer leaves the item. Keep it
-  // available across the small gap and for as long as the pointer is on it.
-  document.addEventListener('mouseover', event => {
-    if (!event.isTrusted || !isOn() || !panel.hidden || event.buttons) return;
-    if (actions.isConnected && tip.contains(event.target)) {
-      clearTimeout(timeout);
-      timeout = undefined;
-      return;
-    }
-    if (actions.isConnected && hoveredItem?.contains(event.target) && hoveredItem.contains(event.relatedTarget)) return;
-    const source = event.target.closest?.('.islot.has, .ilink');
-    if (!source) {
-      if (!actions.isConnected) return;
-      const { left, right, top, bottom } = tip.getBoundingClientRect();
-      const dx = Math.max(left - event.clientX, event.clientX - right, 0);
-      const dy = Math.max(top - event.clientY, event.clientY - bottom, 0);
-      // Allow the small gap from the slot to the card. Leaving the card itself
-      // or moving elsewhere in the game should dismiss immediately.
-      if (hoveredItem?.contains(event.relatedTarget) && Math.hypot(dx, dy) <= 24) {
-        clearTimeout(timeout);
-        timeout = setTimeout(hideActions, 120);
-      } else {
-        hideActions();
-      }
-      return;
-    }
-    hideActions();
-    frame = requestAnimationFrame(() => {
-      if (!source.isConnected || !source.contains(document.elementFromPoint(event.clientX, event.clientY))) return;
-      selection = read(source);
-      if (!selection) return;
-      hoveredItem = source;
-      tip.append(actions, codeStatus);
-      arming = setTimeout(() => { tip.dataset.mtiArmed = ''; }, armDelay);
-    });
-  }, true);
-  document.documentElement.addEventListener('mouseleave', hideActions);
-  window.addEventListener('blur', hideActions);
-  document.addEventListener('pointerdown', event => {
-    if (!actions.contains(event.target) && !codeStatus.contains(event.target)) hideActions();
-  }, true);
-  for (const type of ['pointerdown', 'mousedown']) {
-    actions.addEventListener(type, event => event.stopPropagation());
-    codeStatus.addEventListener(type, event => event.stopPropagation());
+  function say(at, ...content) {
+    hideToast();
+    toast.append(...content);
+    toast.hidden = false;
+    toast.style.left = Math.max(4, Math.min(at.x, innerWidth - toast.offsetWidth - 4)) + 'px';
+    toast.style.top = Math.max(4, at.y - toast.offsetHeight - 8) + 'px';
   }
-  copyCode.onclick = async event => {
-    event.stopPropagation();
-    const snapshot = selection;
-    if (!snapshot) return;
+  async function copyCode(selection, at) {
     let code;
     try {
-      code = meveinItemCode(MEVEIN_GEAR_DATA, snapshot.item, snapshot.rows.map(row => row.text));
+      code = meveinItemCode(MEVEIN_GEAR_DATA, selection.item, selection.rows.map(row => row.text));
     } catch (error) {
-      codeStatus.textContent = error.message;
+      say(at, error.message);
+      toastTimer = setTimeout(hideToast, 4000);
       return;
     }
     try {
       await navigator.clipboard.writeText(code);
-      if (selection === snapshot) codeStatus.textContent = 'Copied for /builditem';
+      say(at, 'Copied for /builditem');
+      toastTimer = setTimeout(hideToast, 1500);
     } catch {
-      if (selection !== snapshot) return;
       const field = document.createElement('textarea');
       field.readOnly = true;
       field.value = code;
       field.setAttribute('aria-label', 'Item share code');
-      codeStatus.replaceChildren('Press Ctrl+C or ⌘C to copy.', field);
+      say(at, 'Press Ctrl+C or ⌘C to copy.', field);
       field.focus();
       field.select();
     }
-  };
-  camera.onclick = event => {
-    event.stopPropagation();
-    if (!selection) return;
-    tip.style.display = 'none';
+  }
+  function exportImage(selection) {
     const canvas = render(selection);
     canvas.setAttribute('aria-label', selection.name);
-    hideActions();
+    hideToast();
     preview.replaceChildren(canvas);
     panel.hidden = false;
     copy.disabled = save.disabled = true;
     canvas.toBlob(blob => {
       if (!preview.contains(canvas)) return;
       png = blob;
-      if (!blob) { status.textContent = 'Could not create image. Hover the item again.'; return; }
+      if (!blob) { status.textContent = 'Could not create image. Right-click the item again.'; return; }
       save.disabled = false;
       copy.disabled = !navigator.clipboard?.write || typeof ClipboardItem === 'undefined';
       if (copy.disabled) status.textContent = 'Clipboard images unavailable. Save the PNG instead.';
     }, 'image/png');
-  };
+  }
+  function addOptions(selection, at) {
+    const entries = options.map(([label, run]) => {
+      const entry = document.createElement('div');
+      entry.className = 'opt mti-opt';
+      entry.textContent = label;
+      entry.onclick = event => {
+        event.stopPropagation();
+        menu.style.display = 'none';
+        run(selection, at);
+      };
+      return entry;
+    });
+    if (menu.style.display !== 'none') {
+      menu.append(...entries);
+    } else {
+      // Windows with no item menu of their own (another player's gear, stalls, chat links): open the
+      // game's menu with just these options.
+      const title = document.createElement('div');
+      title.className = 'title';
+      title.textContent = selection.name;
+      menu.replaceChildren(title, ...entries);
+      menu.style.display = '';
+      menu.style.left = menu.style.top = '0px';
+    }
+    // Place in the game's units (its UI scale), keeping the longer menu on screen.
+    const scale = menu.getBoundingClientRect().width / menu.offsetWidth || 1;
+    const { width, height } = menu.getBoundingClientRect();
+    menu.style.left = Math.max(4, Math.min(at.x, innerWidth - width - 4)) / scale + 'px';
+    menu.style.top = Math.max(4, Math.min(at.y, innerHeight - height - 4)) / scale + 'px';
+  }
+
+  document.addEventListener('contextmenu', event => {
+    if (!event.isTrusted || !isOn()) return;
+    const source = event.target.closest?.('.islot.has, .ilink');
+    // The game shows the hovered item's tooltip; right-clicking reads that before its menu hides it.
+    const selection = source && read(source);
+    if (!selection) return;
+    event.preventDefault();
+    const at = { x: event.clientX, y: event.clientY };
+    // The game builds its own menu in a later contextmenu listener.
+    setTimeout(() => addOptions(selection, at));
+  }, true);
+  document.addEventListener('pointerdown', event => {
+    if (!toast.contains(event.target)) hideToast();
+  }, true);
   close.onclick = dismiss;
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    if (panel.hidden) return hideActions();
+    if (event.key !== 'Escape' || panel.hidden && toast.hidden) return;
     event.preventDefault();
     event.stopPropagation();
     dismiss();

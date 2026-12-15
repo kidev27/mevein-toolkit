@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Right-click an item and choose **Copy code** or **Item image**. These replace the Code and camera buttons on the tooltip, so you no longer need to reach the tooltip. Items without a game menu, such as another player's gear, stalls and chat links, get a menu with just these two.
+
 ## 0.16.4
 
 - Sweep the mouse across items and each one shows its own tooltip. The tooltip no longer blocks the items under it. Pause on an item briefly to use its Code and camera buttons.
