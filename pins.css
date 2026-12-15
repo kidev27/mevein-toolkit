@@ -10,7 +10,7 @@ html:not([data-mtk-pins]) .win .head .mtk-pin-toggle { display: none; }
 :is(#inv-bag, #vault-bag) .islot.has[data-mtk-pinned] {
   order: -1; outline: 1px solid #ffda83; outline-offset: -1px;
 }
-.mtk-pin-toggle::before, .islot.has[data-mtk-pinned]::after {
+.mtk-pin-toggle::before, .islot.has[data-mtk-pinned]::after, .mtk-pin-tile::after {
   content: ''; display: block; width: 16px; height: 16px;
   background: currentColor; pointer-events: none; transform: rotate(40deg);
   clip-path: polygon(19% 0,81% 0,81% 15%,71% 15%,71% 42%,92% 58%,92% 65%,56% 65%,50% 100%,44% 65%,8% 65%,8% 58%,29% 42%,29% 15%,19% 15%);
@@ -19,16 +19,33 @@ html:not([data-mtk-pins]) .win .head .mtk-pin-toggle { display: none; }
   position: absolute; top: 0; left: calc(50% - 6px); width: 12px; height: 12px;
   background: #ffda83; z-index: 2;
 }
+.mtk-pin-tile::after { position: absolute; top: 0; left: 1px; width: 9px; height: 9px; }
 #mtk-pin-note {
   position: fixed; top: 9%; left: 50%; transform: translateX(-50%); z-index: 10040;
   padding: 7px 12px; color: #f6da98; background: #091813; border: 1px solid #a88f57;
   font: 600 13px Inter, sans-serif; border-radius: 5px; pointer-events: none;
 }
 
-#mtk-pinned-bag:not([hidden]) {
-  display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 7px;
+/* Match the native 36 px slots. Keep large pin lists in a two-row scroll area. */
+.mtk-pin-shelf:not([hidden]) {
+  display: grid; grid-template-columns: repeat(auto-fill, 36px); gap: 4px;
+  justify-content: center; max-height: 80px; overflow-y: auto;
+  box-sizing: border-box; margin: 0 0 6px; padding: 2px;
+  scrollbar-width: thin; border-bottom: 1px solid #b99a555e;
 }
-#mtk-pinned-bag .btn {
-  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  padding: 3px 6px; color: #ffda83; border-color: #b99a55;
+.mtk-pin-tile {
+  position: relative; display: grid; place-items: center;
+  width: 36px; height: 36px; padding: 0; box-sizing: border-box;
+  border-radius: 4px; border: 1px solid #a88f57; background: #0b1713;
+  color: #ffda83; cursor: pointer;
 }
+.mtk-pin-tile:hover, .mtk-pin-tile:focus-visible { border-color: #ffda83; background: #1c3126; }
+.mtk-pin-tile img { position: absolute; inset: 1px; width: 32px; height: 32px; object-fit: contain; }
+.mtk-pin-tile img:not([src]) { display: none; }
+.mtk-pin-tile .count, .mtk-pin-tile .plus {
+  position: absolute; right: 2px; color: white;
+  font: 700 10px/1 system-ui, sans-serif; text-shadow: 0 1px 2px black, 0 0 2px black;
+}
+.mtk-pin-tile .count { bottom: 2px; }
+.mtk-pin-tile .plus { top: 2px; }
+.mtk-pin-initials { font: 600 11px/1 system-ui, sans-serif; }

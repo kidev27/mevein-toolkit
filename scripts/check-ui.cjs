@@ -25,6 +25,7 @@ async function check(browser, userscript, incoming) {
       </div>
       <div id="vault" hidden style="position:fixed;top:150px;left:240px;z-index:30000">
         <div class="head"><button class="x">×</button></div>
+        <div id="vault-tabs"><button id="vault-tab-char">Character</button><button id="vault-tab-acct">Account</button></div>
         <div id="vault-bag"></div>
       </div>
       <div id="inv-eq"><div class="islot empty-corner"></div></div>
@@ -43,6 +44,14 @@ async function check(browser, userscript, incoming) {
       </div>
       <script>window.GM_addStyle = css => document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));</script>` })
     : route.abort());
+  await page.route('https://mevein.com/wiki/items', route => route.fulfill({
+    contentType: 'text/html',
+    body: `<html><body><script>
+      document.addEventListener('DOMContentLoaded', () => {
+        for (const canvas of document.querySelectorAll('canvas[data-item]')) canvas.getContext('2d').fillRect(2, 2, 12, 12);
+      });
+    </script></body></html>`
+  }));
   let checks = 0, tag = 'v0.1.0';
   await page.route('https://api.github.com/repos/kidev27/mevein-toolkit/releases/latest', route => {
     checks++;
@@ -273,27 +282,29 @@ async function check(browser, userscript, incoming) {
   await page.evaluate(() => {
     const drop = (id, extra = {}) => ({ x: 110, y: 120, item: { id }, ...extra });
     window.m2 = { zoom: 1, cam: { x: 100, y: 100 }, state: { loot: [
-      drop('refine_stone'), drop('pet_skaldir'), drop('sword_1', { boss: true }),
+      drop('refine_stone'), drop('wolf_pelt'), drop('flame_crown'), drop('pet_skaldir'), drop('sword_1', { boss: true }),
       drop('refine_stone', { locked: 1 }), drop('sword_2'), drop('sword_1', { x: 99999, boss: true })
     ] } };
   });
   assert.equal(await markers.count(), 0);
   await page.locator('#mtl-on').click();
   const count = n => page.waitForFunction(n => document.querySelectorAll('#mtl-layer > div').length === n, n, { timeout: 2000 });
-  await count(3);
+  await count(4);
+  assert.match(await markers.allTextContents().then(names => names.join(' ')), /Flame King's Crown/);
+  assert.doesNotMatch(await markers.allTextContents().then(names => names.join(' ')), /Wolf Pelt/);
   const tops = await markers.locator('span').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().top));
-  assert.equal(new Set(tops).size, 3);
+  assert.equal(new Set(tops).size, 4);
   assert.equal(await markers.first().evaluate(el => getComputedStyle(el).pointerEvents), 'none');
   await page.evaluate(() => { m2.cam.x = 95; m2.zoom = 2; });
   await page.waitForFunction(() => document.querySelector('#mtl-layer > div')?.getBoundingClientRect().x === innerWidth / 2 + 30, null, { timeout: 2000 });
   await page.locator('#mtl-search').fill('sword_2');
   await page.locator('#mtl-results button').first().click();
-  await count(4);
+  await count(5);
   await page.locator('#mtl-items select').selectOption('Exclude');
-  await count(3);
+  await count(4);
   await page.evaluate(() => { m2.state.loot.shift(); });
-  await count(2);
-  await page.evaluate(() => { m2.state.loot = Array.from({length: 500}, () => m2.state.loot[0]); });
+  await count(3);
+  await page.evaluate(() => { m2.state.loot = Array.from({length: 500}, () => m2.state.loot.find(drop => drop.item.id === 'flame_crown')); });
   await count(64);
   assert.ok(await page.locator('#mtl-layer span:visible').count() <= 6);
   await page.evaluate(() => { m2.state.loot = []; });

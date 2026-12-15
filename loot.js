@@ -4,13 +4,25 @@
   const key = 'mevein-toolkit.loot.v1';
   const catalog = Object.create(null);
   for (const [id, item] of Object.entries(MEVEIN_UPGRADE_DATA.items)) catalog[id] = [item.name, ''];
-  for (const [id, name] of Object.entries(MEVEIN_UPGRADE_DATA.materials)) catalog[id] = [name, 'materials'];
+  const upgradeRules = MEVEIN_UPGRADE_DATA.rules;
+  const redMaterials = new Set(['refine_stone', 'primordial_core']);
+  // The special cape recipes are for level 75 wings and cloaks.
+  for (const tier of ['red', 'abyssal', 'capes']) {
+    for (const table of Object.values(upgradeRules.materials[tier])) {
+      for (const step of Object.values(table)) {
+        for (const [id, cost] of Object.entries(step)) if (cost > 0) redMaterials.add(id);
+      }
+    }
+  }
+  for (const [id, name] of Object.entries(MEVEIN_UPGRADE_DATA.materials)) {
+    catalog[id] = [name, redMaterials.has(id) ? 'materials' : ''];
+  }
   for (const [id, [name, rare]] of Object.entries(MEVEIN_LOOT_DATA)) catalog[id] = [name, rare ? 'rare' : ''];
   const entries = Object.entries(catalog).sort((a, b) => a[1][0].localeCompare(b[1][0]));
   const groups = {
     boss: ['World boss drops', '#ffcd68'],
     rare: ['Rare loot', '#ddacff'],
-    materials: ['Upgrade materials', '#77edc0']
+    materials: ['Upgrade materials (Red tier and above)', '#77edc0']
   };
   const valid = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
   let saved;

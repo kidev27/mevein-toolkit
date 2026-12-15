@@ -12,13 +12,17 @@
   const keyFor = s => s?.myId > 0 ? 'mevein-toolkit.pins.v1.' + s.myId : '';
   let key, pins = new Map(), editing, frame, timer, settleTimer;
   const missing = new Map();
-  const bag = grids.find(group => group.grid.id === 'inv-bag');
-  const pages = document.getElementById('inv-pages');
-  const shelf = document.createElement('div');
-  shelf.id = 'mtk-pinned-bag';
-  shelf.hidden = true;
-  shelf.setAttribute('aria-label', 'Pinned items on other bag pages');
-  bag?.grid.before(shelf);
+  let previousCounts;
+  const vaultTabs = { cv: 'char', cv2: 'char2', v: 'acct', av2: 'acct2' };
+  for (const group of grids) {
+    const shelf = document.createElement('div');
+    shelf.className = 'mtk-pin-shelf';
+    shelf.id = group.grid.id === 'inv-bag' ? 'mtk-pinned-bag' : 'mtk-pinned-vault';
+    shelf.hidden = true;
+    shelf.setAttribute('aria-label', 'Pinned items in other slots');
+    group.grid.before(shelf);
+    group.shelf = shelf;
+  }
   const note = document.createElement('div');
   note.id = 'mtk-pin-note';
   note.setAttribute('role', 'status');
@@ -45,28 +49,31 @@
 
   function at(s, slot) {
     const ref = slot.dataset.ref || '';
-    if (/^\d+$/.test(ref)) return s.bag?.[Number(ref)];
+    if (/^\d+$/.test(ref)) return s?.bag?.[Number(ref)];
     const match = /^(cv2?|v|av2):(\d+)$/.exec(ref);
-    return match && s[stores[match[1]]]?.[Number(match[2])];
+    return match && s?.[stores[match[1]]]?.[Number(match[2])];
+  }
+
+  function pinType(key) {
+    const record = JSON.parse(key);
+    return Array.isArray(record) ? record[0] : record.id;
   }
 
   function inventory(s, wanted) {
     // Serialize only item types with active pins, once per inventory change.
-    const types = new Set(Array.from(wanted, key => {
-      const record = JSON.parse(key);
-      return Array.isArray(record) ? record[0] : record.id;
-    }));
+    const types = new Set(Array.from(wanted, pinType));
     const counts = new Map();
-    function add(item, index = -1) {
+    function add(item, index = -1, storage = null) {
       if (!types.has(item?.id)) return;
       const id = identity(item);
       if (!id) return;
       const match = counts.get(id);
       if (match) match.count++;
-      else counts.set(id, { count: 1, index, item });
+      else counts.set(id, { count: 1, index, item, storage });
     }
-    s.bag?.forEach(add);
-    for (const name of [...Object.values(stores), 'lost']) s[name]?.forEach(item => add(item));
+    s.bag?.forEach((item, index) => add(item, index));
+    for (const [ref, name] of Object.entries(stores)) s[name]?.forEach((item, index) => add(item, index, ref));
+    s.lost?.forEach(item => add(item));
     Object.values(s.eq || {}).forEach(item => add(item));
     return counts;
   }
@@ -90,43 +97,46 @@
     }
   }
 
-  // When Sort merges pickups into a stack, its identity apart from count is
-  // unchanged. Follow only a single larger match, never a split or a duplicate.
-  function growth(id, inventory) {
+  // Stack quantities can change during use, pickups or Sort. Match the
+  // remaining stack only when its other fields identify exactly one candidate.
+  function changedStack(id, inventory) {
     const old = JSON.parse(id);
     if (Array.isArray(old)) return;
     const { count = 1, ...details } = old;
     const comparable = identity(details);
-    let grown;
+    let match;
     for (const [candidate, entry] of inventory) {
       const { count: next = 1, ...value } = entry.item;
       if (identity(value) !== comparable) continue;
-      if (entry.count !== 1 || grown || next <= count || pins.has(candidate)) return;
-      grown = candidate;
+      // An unchanged stack already present elsewhere cannot have inherited
+      // the pin just because the original was sold or dropped.
+      if (entry.count !== 1 || match || next === count || pins.has(candidate) || previousCounts?.has(candidate)) return;
+      match = candidate;
     }
-    return grown;
+    return match;
   }
 
   function matchPins(counts, complete) {
     clearTimeout(settleTimer);
     if (!counts || !complete) return;
     const next = new Map();
+    const present = new Set(Array.from(counts.values(), entry => entry.item.id));
     const now = performance.now();
-    for (const [id, label] of pins) {
+    for (const [id, saved] of pins) {
       const exact = counts.get(id);
-      const replacement = !exact && growth(id, counts);
+      const replacement = !exact && changedStack(id, counts);
       if (exact?.count === 1 || replacement) {
         missing.delete(id);
-        next.set(replacement || id, label);
+        next.set(replacement || id, saved);
         continue;
       }
       const since = missing.get(id) ?? now;
-      if (now - since >= 450) {
+      if (!present.has(pinType(id)) || now - since >= 450) {
         missing.delete(id);
         continue;
       }
       missing.set(id, since);
-      next.set(id, label);
+      next.set(id, saved);
     }
     if (missing.size) settleTimer = setTimeout(queue, 475);
     if (next.size !== pins.size || [...next.keys()].some(id => !pins.has(id))) store(next);
@@ -136,40 +146,79 @@
     return item.name || item.id.replaceAll('_', ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
   }
 
-  function drawShelf(counts, visible) {
-    const first = visible && bag?.grid.firstElementChild?.dataset.ref === '0';
-    const pageSize = bag?.grid.children.length;
-    const entries = first && pages && counts && pageSize ? [...pins].flatMap(([id, label]) => {
+  function drawShelf(group, counts, visible) {
+    const { grid, shelf } = group;
+    const bag = grid.id === 'inv-bag';
+    const firstRef = grid.firstElementChild?.dataset.ref;
+    const primary = firstRef === (bag ? '0' : 'cv:0');
+    const pageSize = grid.children.length;
+    const entries = visible && primary && counts && pageSize ? [...pins].flatMap(([id, saved]) => {
       const match = counts.get(id);
-      if (match?.count !== 1 || match.index < pageSize) return [];
-      return [{ id, label: label || itemLabel(match.item), index: match.index, page: Math.floor(match.index / pageSize) }];
+      if (match?.count !== 1 || match.index < 0) return [];
+      if (bag ? match.storage || match.index < pageSize : !match.storage || match.storage === 'cv') return [];
+      const target = targetFor(match);
+      if (!target.control) return [];
+      return [{ id, label: saved.label || itemLabel(match.item), icon: saved.icon, type: match.item.id,
+        quantity: match.item.count ?? 1, plus: match.item.plus ?? 0, destination: target.destination }];
     }) : [];
     shelf.hidden = !entries.length;
-    // Keep existing controls and focus when inventory changes do not affect the shortcuts.
     const signature = JSON.stringify(entries);
-    if (shelf.dataset.entries === signature) return;
-    shelf.dataset.entries = signature;
+    if (group.shelfSignature === signature) return;
+    group.shelfSignature = signature;
     shelf.replaceChildren(...entries.map(entry => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'btn';
-      button.textContent = entry.label + ' · ' + (entry.page + 1);
-      button.title = 'Find ' + entry.label + ' on bag page ' + (entry.page + 1);
+      button.className = 'mtk-pin-tile';
+      button.title = entry.label + ' · ' + entry.destination;
+      button.setAttribute('aria-label', button.title);
+      const image = document.createElement('img');
+      image.alt = '';
+      image.draggable = false;
+      image.dataset.item = entry.type;
+      const fallback = document.createElement('span');
+      fallback.className = 'mtk-pin-initials';
+      fallback.textContent = entry.label.split(/\s+/).slice(0, 2).map(word => word[0]).join('');
+      button.append(fallback, image);
+      image.onload = () => { fallback.hidden = true; };
+      if (entry.icon) image.src = entry.icon;
+      for (const [className, text] of [['count', entry.quantity > 1 ? entry.quantity : ''],
+        ['plus', entry.plus ? '+' + entry.plus : '']]) {
+        if (!text) continue;
+        const badge = document.createElement('span');
+        badge.className = className;
+        badge.textContent = text;
+        button.append(badge);
+      }
       button.onclick = () => {
-        if (editing === bag) return togglePin(entry.id);
+        if (editing === group) return togglePin(entry.id);
         const s = state();
         if (!current() || key !== keyFor(s)) return;
         const match = inventory(s, [entry.id]).get(entry.id);
-        if (match?.count !== 1 || match.index < 0) return queue();
-        const page = Math.floor(match.index / pageSize);
-        pages.querySelector(`[data-page="${page}"]`)?.click();
+        if (match?.count !== 1 || match.index < 0 || !!match.storage === bag) return queue();
+        const { control, ref } = targetFor(match);
+        control?.click();
         requestAnimationFrame(() => {
-          const slot = bag.grid.querySelector(`[data-ref="${match.index}"]`);
-          slot?.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], 650);
+          const slot = grid.querySelector(`[data-ref="${ref}"]`);
+          if (slot && identity(at(state(), slot)) === entry.id) {
+            slot.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], 650);
+          }
         });
       };
       return button;
     }));
+    for (const image of shelf.querySelectorAll('img:not([src])')) {
+      image.dispatchEvent(new Event('mtk-request-pin-icon', { bubbles: true }));
+    }
+
+    function targetFor(match) {
+      if (bag) {
+        const page = Math.floor(match.index / pageSize);
+        return { control: document.querySelector(`#inv-pages [data-page="${page}"]`),
+          ref: match.index, destination: 'Bag page ' + (page + 1) };
+      }
+      const control = document.getElementById('vault-tab-' + vaultTabs[match.storage]);
+      return { control, ref: match.storage + ':' + match.index, destination: control?.textContent.trim() };
+    }
   }
 
   function refresh() {
@@ -181,14 +230,18 @@
       key = nextKey;
       pins = new Map();
       missing.clear();
+      previousCounts = undefined;
       try {
         const saved = key && JSON.parse(localStorage.getItem(key));
         if (Array.isArray(saved)) for (const entry of saved) {
-          const [id, label] = Array.isArray(entry) ? entry : [entry, ''];
+          const [id, savedPin] = Array.isArray(entry) ? entry : [entry, ''];
           if (typeof id !== 'string') continue;
           const record = JSON.parse(id);
           if (typeof (Array.isArray(record) ? record[0] : record?.id) === 'string') {
-            pins.set(id, typeof label === 'string' ? label : '');
+            const label = typeof savedPin === 'string' ? savedPin : savedPin?.label;
+            const icon = savedPin?.icon;
+            pins.set(id, { label: typeof label === 'string' ? label : '',
+              icon: typeof icon === 'string' && /^data:image\/png;base64,[a-z0-9+/=]+$/i.test(icon) ? icon : undefined });
           }
         }
       } catch { message('Could not read saved pins.'); }
@@ -199,9 +252,10 @@
     const ready = key && Array.isArray(s.bag) && s.bag.length;
     const counts = ready && pins.size && visible.length ? inventory(s, pins.keys()) : null;
     matchPins(counts, ready && Object.values(stores).every(name => s[name]?.length));
-    drawShelf(counts, current() && visible.includes(bag));
+    if (counts) previousCounts = counts;
     for (const group of grids) {
       group.button.hidden = !current();
+      drawShelf(group, counts, current() && visible.includes(group));
       if (current() && !visible.includes(group)) continue;
       if (!counts) {
         for (const slot of group.grid.querySelectorAll('[data-mtk-pinned]')) slot.removeAttribute('data-mtk-pinned');
@@ -225,10 +279,23 @@
     if (!id) return message('Choose an item in your bag or personal or account storage.');
     const tip = document.getElementById('tip');
     const title = tip?.getClientRects().length && tip.querySelector('.title')?.textContent?.trim();
-    togglePin(id, title && slot.matches(':hover') ? title.replace(/\s+×[\d,.]+$/, '') : itemLabel(item));
+    const label = title && slot.matches(':hover') ? title.replace(/\s+×[\d,.]+$/, '') : itemLabel(item);
+    let icon;
+    try {
+      const canvas = slot.querySelector('canvas');
+      if (canvas?.width && canvas.height) {
+        const thumbnail = document.createElement('canvas');
+        const scale = Math.min(1, 64 / Math.max(canvas.width, canvas.height));
+        thumbnail.width = Math.max(1, Math.round(canvas.width * scale));
+        thumbnail.height = Math.max(1, Math.round(canvas.height * scale));
+        thumbnail.getContext('2d').drawImage(canvas, 0, 0, thumbnail.width, thumbnail.height);
+        icon = thumbnail.toDataURL('image/png');
+      }
+    } catch { /* The wiki renderer can supply a fallback. */ }
+    togglePin(id, { label, icon });
   }
 
-  function togglePin(id, label) {
+  function togglePin(id, saved) {
     const s = state();
     if (!current() || !key || key !== keyFor(s)) return queue();
     const next = new Map(pins);
@@ -237,7 +304,7 @@
       missing.delete(id);
     } else {
       if (inventory(s, [id]).get(id)?.count !== 1) return message('Identical items found. Cannot tell which one to pin.');
-      next.set(id, label);
+      next.set(id, saved);
     }
     note.hidden = true;
     if (store(next)) queue();
