@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.14.1
 
 - Fix profile saving and settings sharing after dragging a panel past the top or left screen edge. Existing layouts work without a reset.
 - Show the camera only for gear, tools, pets and mounts. Keep it clear of both the hovered item and its tooltip. Hide it promptly when the pointer moves away.
