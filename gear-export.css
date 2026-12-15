@@ -1,4 +1,4 @@
-#mevein-gear-export {
+:is(#mevein-gear-export, #mevein-inspect-export) {
   width: 100%;
   height: 100%;
   display: grid;
@@ -14,13 +14,13 @@
   cursor: pointer;
 }
 
-#mevein-gear-export[hidden] { display: none; }
-#mevein-gear-export:hover { background: #10201b; box-shadow: inset 0 0 0 1px #e2c88a; }
-#mevein-gear-export:focus-visible { outline: 2px solid #e2c88a; outline-offset: 1px; }
-#mevein-gear-export.mtk-ok { color: #5fd068; border-color: #5fd06888; }
-#mevein-gear-export.mtk-bad { color: #ff7a6b; border-color: #ff7a6b88; }
+:is(#mevein-gear-export, #mevein-inspect-export)[hidden] { display: none; }
+:is(#mevein-gear-export, #mevein-inspect-export):hover { background: #10201b; box-shadow: inset 0 0 0 1px #e2c88a; }
+:is(#mevein-gear-export, #mevein-inspect-export):focus-visible { outline: 2px solid #e2c88a; outline-offset: 1px; }
+:is(#mevein-gear-export, #mevein-inspect-export).mtk-ok { color: #5fd068; border-color: #5fd06888; }
+:is(#mevein-gear-export, #mevein-inspect-export).mtk-bad { color: #ff7a6b; border-color: #ff7a6b88; }
 
-#mevein-gear-export svg {
+:is(#mevein-gear-export, #mevein-inspect-export) svg {
   width: 16px;
   height: 16px;
   fill: none;

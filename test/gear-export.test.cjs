@@ -113,3 +113,10 @@ test('refuses mount and pet tooltips it cannot read for sure', () => {
   assert.throws(() => meveinGearCode(data, 'pet', ['loup', 'Louveteau', 'Bonus 4 / 4']), /isn't in English/);
   assert.throws(() => meveinGearCode(data, 'pet', pet.map(line => line.replace('INT', 'Mana'))), /Couldn't read the bonus/);
 });
+
+test('Inspect uses only the visible identity and falls back to gear alone for an unknown class', () => {
+  const inspect = vm.runInNewContext('meveinInspectCode', context);
+  assert.equal(inspect(data, 'River 2', 'Level 83 Dark Sigil'), 'mvc1:sigil:l83:name-River%202');
+  assert.equal(inspect(data, 'River', 'Level 83 Unknown'), null);
+  assert.equal(inspect(data, '', 'Level 83 Dark Sigil'), null);
+});

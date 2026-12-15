@@ -8,78 +8,26 @@
     done: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
   };
 
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.id = 'mevein-gear-export';
-  button.title = 'Copy your character, equipped gear, mount and pet for MeveinX';
-  // Screen readers announce "Copied" when the label changes.
-  button.setAttribute('aria-live', 'polite');
-  const note = document.createElement('div');
-  note.className = 'mtk-gear-note';
-  note.setAttribute('role', 'status');
-  note.hidden = true;
-  let timer = 0;
-
   const isOn = meveinToolkit.register({
     id: 'gear-export',
     name: 'Gear Export',
-    description: 'Copy your character and gear to MeveinX from inventory.',
-    onChange: place
+    description: 'Copy equipped gear from Inventory or Inspect for MeveinX.',
+    onChange: () => { for (const place of buttons) place(); }
   });
 
-  function show(state, message, keep = false) {
-    clearTimeout(timer);
-    button.className = state ? `mtk-${state}` : '';
-    button.innerHTML = `${state === 'ok' ? icons.done : icons.copy}<span>${state === 'ok' ? 'Copied' : 'Copy'}</span>`;
-    if (!message) {
-      note.hidden = true;
-      // "Copied" on the button is the whole success message; it turns back to "Copy" after a moment.
-      if (state === 'ok') timer = setTimeout(() => show(''), 1500);
-      return;
-    }
-    note.className = `mtk-gear-note mtk-${state}`;
-    note.replaceChildren(...[].concat(message));
-    note.hidden = false;
-    // Beside the button, or to its left when the inventory is at the screen's right edge.
-    // Measured at the left edge first, so the screen edge can't squeeze it into a narrow column.
-    note.style.left = '0px';
-    const box = button.getBoundingClientRect();
-    const right = box.right + 6 + note.offsetWidth <= document.documentElement.clientWidth - 4;
-    note.style.left = `${right ? box.right + 6 : Math.max(4, box.left - 6 - note.offsetWidth)}px`;
-    note.style.top = `${box.top}px`;
-    note.classList.remove('mtk-fade');
-    // The note covers part of the inventory, so it fades out on its own.
-    if (!keep) timer = setTimeout(() => {
-      note.classList.add('mtk-fade');
-      timer = setTimeout(() => show(''), 400);
-    }, 4000);
-  }
-
-  // The game fills its equipment grid with ten slots and two empty corners; the last corner, beside the
-  // tool slot, is never drawn into, so the button lives there.
-  function place() {
-    const corner = [...document.querySelectorAll('#inv-eq .islot.empty-corner')].pop();
-    if (!corner) return false;
-    if (button.parentElement !== corner) corner.append(button);
-    if (!note.isConnected) document.body.append(note);
-    button.hidden = !isOn();
-    if (button.hidden) show('');
-    return true;
-  }
-
   // Each worn item's tooltip is shown for an instant, read, and the tooltip put back as it was.
-  function capture() {
-    const inventory = document.getElementById('inv');
+  function capture(inspect) {
+    const inventory = document.getElementById(inspect ? 'inspwin' : 'inv');
     const tip = document.getElementById('tip');
-    if (!inventory || !tip || !inventory.getClientRects().length) throw new Error('Open your inventory first.');
+    if (!inventory || !tip || !inventory.getClientRects().length) throw new Error(inspect ? 'Inspect a player first.' : 'Open your inventory first.');
     const hovered = inventory.querySelector('.islot:hover');
     const tipShown = getComputedStyle(tip).display !== 'none';
     const equipment = [];
     const problems = [];
     try {
       for (const slot of data.slots) {
-        const square = document.querySelector(`#inv-eq .islot.eq[data-ref="${slot}"]`);
-        if (!square) throw new Error(`Couldn't find your ${names[slot]} slot.`);
+        const square = inventory.querySelector(`.islot.eq[data-ref="${inspect ? 'ins:' : ''}${slot}"]`);
+        if (!square) throw new Error(`Couldn't find the ${names[slot]} slot.`);
         if (!square.classList.contains('has')) continue;
         // Mark the old tooltip, so a hover the game ignored can't pass off the last item's lines as this one's.
         const old = tip.querySelector('.title');
@@ -89,7 +37,7 @@
         old?.removeAttribute('data-mtk-old');
         const title = tip.querySelector('.title');
         if (getComputedStyle(tip).display === 'none' || !title || title === old) {
-          problems.push(`Couldn't read your ${names[slot]}.`);
+          problems.push(`Couldn't read the ${names[slot]}.`);
           continue;
         }
         try {
@@ -105,7 +53,7 @@
     if (problems.length) {
       throw new Error(`${problems[0]}${problems.length > 1 ? ` (and ${problems.length - 1} more)` : ''} Nothing was copied. Try again.`);
     }
-    if (!equipment.length) throw new Error("You aren't wearing any gear to copy.");
+    if (!equipment.length) throw new Error('No equipped gear to copy.');
     return equipment;
   }
 
@@ -130,40 +78,103 @@
     }
   }
 
-  // Without clipboard access, the export is shown selected so Ctrl+C copies it.
-  function offerText(text) {
-    const field = document.createElement('textarea');
-    field.readOnly = true;
-    field.value = text;
-    field.setAttribute('aria-label', 'Gear export');
-    field.addEventListener('blur', () => show(''));
-    show('bad', ["The clipboard is blocked. Press Ctrl+C to copy:", field], true);
-    field.focus();
-    field.select();
+  function createButton(inspect) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = inspect ? 'mevein-inspect-export' : 'mevein-gear-export';
+    button.title = inspect ? 'Copy inspected gear, name, class and level. Attribute points and perks are unavailable.' : 'Copy your character, equipped gear, mount and pet for MeveinX';
+    // Screen readers announce "Copied" when the label changes.
+    button.setAttribute('aria-live', 'polite');
+    const note = document.createElement('div');
+    note.className = 'mtk-gear-note';
+    note.setAttribute('role', 'status');
+    note.hidden = true;
+    let timer = 0;
+
+    function show(state, message, keep = false) {
+      clearTimeout(timer);
+      button.className = state ? `mtk-${state}` : '';
+      button.innerHTML = `${state === 'ok' ? icons.done : icons.copy}<span>${state === 'ok' ? 'Copied' : 'Copy'}</span>`;
+      if (!message) {
+        note.hidden = true;
+        // "Copied" on the button is the whole success message; it turns back to "Copy" after a moment.
+        if (state === 'ok') timer = setTimeout(() => show(''), 1500);
+        return;
+      }
+      note.className = `mtk-gear-note mtk-${state}`;
+      note.replaceChildren(...[].concat(message));
+      note.hidden = false;
+      // Beside the button, or to its left when the inventory is at the screen's right edge.
+      // Measured at the left edge first, so the screen edge can't squeeze it into a narrow column.
+      note.style.left = '0px';
+      const box = button.getBoundingClientRect();
+      const right = box.right + 6 + note.offsetWidth <= document.documentElement.clientWidth - 4;
+      note.style.left = `${right ? box.right + 6 : Math.max(4, box.left - 6 - note.offsetWidth)}px`;
+      note.style.top = `${box.top}px`;
+      note.classList.remove('mtk-fade');
+      // The note covers part of the inventory, so it fades out on its own.
+      if (!keep) timer = setTimeout(() => {
+        note.classList.add('mtk-fade');
+        timer = setTimeout(() => show(''), 400);
+      }, 4000);
+    }
+
+    // The game fills its equipment grid with ten slots and two empty corners; the last corner, beside the
+    // tool slot, is never drawn into, so the button lives there.
+    function place() {
+      const corner = [...document.querySelectorAll(inspect ? '#in-eq .islot.empty-corner' : '#inv-eq .islot.empty-corner')].pop();
+      if (!corner) return false;
+      if (button.parentElement !== corner) corner.append(button);
+      if (!note.isConnected) document.body.append(note);
+      button.hidden = !isOn();
+      if (button.hidden) show('');
+      return true;
+    }
+
+    // Without clipboard access, the export is shown selected so Ctrl+C copies it.
+    function offerText(text) {
+      const field = document.createElement('textarea');
+      field.readOnly = true;
+      field.value = text;
+      field.setAttribute('aria-label', 'Gear export');
+      field.addEventListener('blur', () => show(''));
+      show('bad', ["The clipboard is blocked. Press Ctrl+C to copy:", field], true);
+      field.focus();
+      field.select();
+    }
+
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      let equipment;
+      try {
+        equipment = capture(inspect);
+      } catch (error) {
+        show('bad', error.message);
+        return;
+      }
+      const character = inspect ? meveinInspectCode(data,
+        document.getElementById('in-name')?.firstChild?.textContent,
+        document.getElementById('in-sub')?.textContent) : readCharacter();
+      if (!inspect && !character) {
+        show('bad', 'Open your Character window (C) too, then click Copy. Your level and stat points are read from it. Nothing was copied.');
+        return;
+      }
+      const text = meveinCopyText(data, equipment, character);
+      if (!navigator.clipboard?.writeText) return offerText(text);
+      navigator.clipboard.writeText(text).then(() => {
+        if (!inspect) return show('ok');
+        show('ok', character ? 'Copied gear, name, class and level. Stat points, Glory and perks are unavailable.' : 'Copied gear only. Use /viewgear.');
+      }, () => offerText(text));
+    });
+
+    show('');
+    if (!place()) {
+      const observer = new MutationObserver(() => place() && observer.disconnect());
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+    return place;
   }
 
-  button.addEventListener('click', event => {
-    event.stopPropagation();
-    let equipment;
-    try {
-      equipment = capture();
-    } catch (error) {
-      show('bad', error.message);
-      return;
-    }
-    const character = readCharacter();
-    if (!character) {
-      show('bad', 'Open your Character window (C) too, then click Copy. Your level and stat points are read from it. Nothing was copied.');
-      return;
-    }
-    const text = meveinCopyText(data, equipment, character);
-    if (!navigator.clipboard?.writeText) return offerText(text);
-    navigator.clipboard.writeText(text).then(() => show('ok'), () => offerText(text));
-  });
-
-  show('');
-  if (!place()) {
-    const observer = new MutationObserver(() => place() && observer.disconnect());
-    observer.observe(document.body, { childList: true, subtree: true });
-  }
+  const buttons = [createButton(false)];
+  if (document.getElementById('inspwin')) buttons.push(createButton(true));
 })();

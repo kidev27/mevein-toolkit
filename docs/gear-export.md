@@ -2,6 +2,8 @@
 
 The **Copy** button in the empty square beside the tool slot of your inventory copies your character and equipped gear as one line of text. In Discord, paste it into `/playerstats code:` for a character sheet, or into `/viewgear` for a collage of your gear as item cards.
 
+In **Inspect**, the same button copies the inspected player's visible equipment. It reads their name, level and class from Inspect alone. The code omits allocated points, Glory and guild perks because Inspect does not show them. If character details cannot be decoded, the gear alone can still be used with `/viewgear`.
+
 ## What it reads
 
 The game's equipment squares don't say which item they hold, but each item's tooltip lists everything about it. When you click **Copy**, the toolkit shows the tooltip of each worn gear slot, the mount and the pet for an instant, reads it, and puts the tooltip back as it was. It never clicks, moves, equips or sells an item. The whole capture happens at once, so the game can't change your gear partway through.
