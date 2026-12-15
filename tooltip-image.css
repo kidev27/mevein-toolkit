@@ -1,12 +1,18 @@
 #mti-camera, #mti-preview {
-  position: fixed; z-index: 10020; zoom: 1 !important; box-sizing: border-box;
+  box-sizing: border-box;
   color: #f3d895; background: #0d201b; border: 1px solid #b79b61;
   box-shadow: 0 4px 18px #0009; border-radius: 6px;
 }
 #mti-camera[hidden], #mti-preview[hidden], html:not([data-mtk-playing]) :is(#mti-camera, #mti-preview) { display: none !important; }
-#mti-camera { width: 28px; height: 28px; padding: 4px; cursor: pointer; }
+html[data-mtk-playing] #tip:has(> #mti-camera) { display: block !important; pointer-events: auto !important; z-index: 10020; }
+#tip:has(> #mti-camera) > .title { padding-right: 28px; min-height: 22px; }
+#mti-camera {
+  position: absolute; top: 6px; right: 7px; width: 23px; height: 23px;
+  padding: 3px; border-radius: 4px; cursor: pointer;
+}
 #mti-camera svg { stroke: currentColor; fill: none; stroke-width: 1.8; pointer-events: none; }
 #mti-preview {
+  position: fixed; z-index: 10020; zoom: 1 !important;
   left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px;
   max-height: 94vh; max-width: 96vw; width: max-content; overflow: auto;
   font: 13px/1.4 Inter, system-ui, sans-serif;
