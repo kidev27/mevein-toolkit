@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Restore item pins by character across reloads and sign-ins. Keep pins when an item’s lock state or temporary binding-check flag changes.
+
 ## 0.16.2
 
 - Show pinned items from other bag pages and storage tabs in a compact icon grid with stack counts. Sold, dropped and consumed items clear silently.
