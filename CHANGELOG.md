@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.14.0
 
 - Hover an item and click the camera beside its tooltip to copy an image or save a PNG.
 - Click **Copy** beside the tool slot in Inspect to share another player's visible equipment with MeveinX.
