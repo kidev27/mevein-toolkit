@@ -10,21 +10,29 @@ module.exports = async function checkPins(page, load, enter) {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.deepEqual(await pinned.evaluateAll(nodes => nodes.map(n => n.dataset.ref)), ref ? [ref] : []);
   };
-  async function render(bag, personal = null, shared = null, myId = 7, bagPage = 0) {
-    await page.evaluate(({ bag, personal, shared, myId, bagPage }) => {
+  async function render(bag, personal = null, shared = null, myId = 7, bagPage = 0, storageTab = null) {
+    await page.evaluate(({ bag, personal, shared, myId, bagPage, storageTab }) => {
       window.m2 = { state: { myId, bag, cvault: [personal], vault: [shared], cvault2: [null], avault2: [null] } };
-      function renderGrid(name, bagPage) {
+      function renderGrid(name, bagPage, storageTab) {
         const start = bagPage * 2;
         const panel = document.getElementById(name);
         panel.classList.add('win');
         panel.hidden = false;
         const grid = document.getElementById(name + '-bag');
         grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,36px);gap:4px';
-        const refs = name === 'inv' ? [String(start), String(start + 1)] : ['cv:0', 'v:0'];
+        const refs = name === 'inv' ? [String(start), String(start + 1)] : storageTab ? [storageTab + ':0'] : ['cv:0', 'v:0'];
         grid.replaceChildren(...refs.map((ref, i) => {
           const slot = document.createElement('div');
           slot.dataset.ref = ref;
-          slot.className = (name === 'inv' ? bag[start + i] : [personal, shared][i]) ? 'islot has' : 'islot';
+          const data = name === 'inv' ? bag[start + i] : ref === 'v:0' ? shared : personal;
+          slot.className = data ? 'islot has' : 'islot';
+          if (data) {
+            const icon = document.createElement('canvas');
+            icon.width = icon.height = 96;
+            icon.style.cssText = 'pointer-events:none;width:32px;height:32px';
+            icon.getContext('2d').fillRect(2, 2, 18, 18);
+            slot.append(icon);
+          }
           slot.style.cssText = 'width:36px;height:36px';
           slot.onpointerdown = () => { window.dragStart = slot.dataset.ref; };
           slot.onclick = () => { window.lastRef = slot.dataset.ref; window.gameClicks = (window.gameClicks || 0) + 1; };
@@ -32,11 +40,13 @@ module.exports = async function checkPins(page, load, enter) {
         }));
       }
       renderGrid('inv', bagPage);
-      renderGrid('vault', 0);
+      renderGrid('vault', 0, storageTab);
+      document.getElementById('vault-tab-char').onclick = () => renderGrid('vault', 0, 'cv');
+      document.getElementById('vault-tab-acct').onclick = () => renderGrid('vault', 0, 'v');
       for (const button of document.querySelectorAll('#inv-pages button')) {
         button.onclick = () => renderGrid('inv', Number(button.dataset.page));
       }
-    }, { bag, personal, shared, myId, bagPage });
+    }, { bag, personal, shared, myId, bagPage, storageTab });
   }
   async function checkFirst(id, ref) {
     const grid = page.locator('#' + id + '-bag');
@@ -100,10 +110,8 @@ module.exports = async function checkPins(page, load, enter) {
   await bag.click();
   await wait('0');
   await render([{ id: 'stone', count: 9 }]);
-  await wait(null);
-  assert.equal(await page.locator('#mtk-pin-note').isVisible(), false);
-  await bag.click();
   await wait('0');
+  assert.equal(await page.locator('#mtk-pin-note').isVisible(), false);
   await render([null]);
   await wait(null);
   assert.equal(await page.locator('#mtk-pin-note').isVisible(), false);
@@ -129,6 +137,8 @@ module.exports = async function checkPins(page, load, enter) {
   await page.locator('#inv-pages [data-page="0"]').click();
   const shortcut = page.locator('#mtk-pinned-bag button');
   await shortcut.waitFor({ timeout: 3000 });
+  assert.equal(await shortcut.locator('.count').innerText(), '10');
+  assert.match(await shortcut.locator('img').getAttribute('src'), /^data:image\/png/);
   await shortcut.click();
   await wait('2');
   assert.equal(await shortcut.isVisible(), false);
@@ -142,6 +152,69 @@ module.exports = async function checkPins(page, load, enter) {
   await load();
   await enter();
   await render([other, null, null, { ...material, count: 20 }]);
+  assert.equal(await shortcut.locator('.count').innerText(), '20');
   await shortcut.click();
   await wait('3');
+  await render([other], null, { ...material, count: 20 }, 7, 0, 'cv');
+  const storage = page.locator('#mtk-pinned-vault button');
+  await storage.waitFor({ timeout: 3000 });
+  assert.equal(await storage.locator('.count').innerText(), '20');
+  assert.match(await storage.locator('img').getAttribute('src'), /^data:image\/png/);
+  await render([other], null, { ...material, count: 19 }, 7, 0, 'cv');
+  await storage.waitFor({ timeout: 3000 });
+  await storage.getByText('19', { exact: true }).waitFor({ timeout: 3000 });
+  await storage.click();
+  await wait('v:0');
+
+  // A sold stack must disappear from the shortcuts even if its slot is immediately reused.
+  const replacement = { id: 'wolf_pelt', count: 20 };
+  const otherStack = { ...material, count: 22 };
+  await render([other, otherStack], null, { ...material, count: 19 }, 7, 0, 'cv');
+  await storage.waitFor({ timeout: 3000 });
+  await wait(null);
+  await render([other, otherStack], null, replacement, 7, 0, 'cv');
+  await storage.waitFor({ state: 'hidden', timeout: 3000 });
+  await page.waitForTimeout(550);
+  assert.equal(await page.locator('#mtk-pin-note').isVisible(), false);
+  await render([other], null, { ...material, count: 20 }, 7, 0, 'cv');
+  await wait(null);
+  assert.equal(await storage.isVisible(), false);
+  // Dropping a pinned item produces an empty slot. Remove the pin silently.
+  await render([other, null, material], null, null, 7, 1);
+  await toggle('inv');
+  await bag.click();
+  await wait('2');
+  await render([other, null, null], null, null, 7, 1);
+  await wait(null);
+  await page.waitForTimeout(550);
+  await page.locator('#inv-pages [data-page="0"]').click();
+  assert.equal(await shortcut.isVisible(), false);
+  assert.equal(await page.locator('#mtk-pin-note').isVisible(), false);
+
+  // Existing pins without cached art use the wiki. A long list scrolls inside the shelf.
+  const legacy = Array.from({ length: 12 }, (_, index) => ({ id: 'flame_crown', count: index + 1 }));
+  await page.evaluate(items => {
+    const key = 'mevein-toolkit.pins.v1.7';
+    localStorage.setItem(key, JSON.stringify(items.map(({ id, count }) =>
+      [JSON.stringify({ count, id }), "Flame King's Crown"])));
+  }, legacy);
+  await load();
+  await enter();
+  await page.evaluate(() => {
+    const pages = document.getElementById('inv-pages');
+    for (let page = 2; page < 7; page++) {
+      const button = document.createElement('button');
+      button.dataset.page = String(page);
+      pages.append(button);
+    }
+  });
+  await render([other, null, ...legacy]);
+  await page.waitForFunction(() => {
+    const shelf = document.getElementById('mtk-pinned-bag');
+    return shelf?.querySelector('img[src]')?.complete && shelf.scrollHeight > shelf.clientHeight;
+  }, null, { timeout: 5000 });
+  assert.equal(await shortcut.count(), 12);
+  assert.equal(await shortcut.first().evaluate(tile => tile.offsetWidth), 36);
+  assert.ok(await page.locator('#mtk-pinned-bag').evaluate(shelf =>
+    shelf.clientHeight <= 80 && shelf.scrollWidth <= shelf.clientWidth));
 };

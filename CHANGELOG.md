@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Show pinned items from other bag pages and storage tabs in a compact icon grid with stack counts. Sold, dropped and consumed items clear silently.
+- Limit the default upgrade materials highlight to materials used for Red gear and above.
+
 ## 0.16.1
 
 - Dismiss item tooltips promptly when the pointer leaves the item or card.

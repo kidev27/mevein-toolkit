@@ -120,6 +120,18 @@
   // Icons come from Mevein's own wiki page, drawn by the game's renderer, so no game art ships with this tool.
   const icons = new Map();
   let iconFrame = null;
+  let iconsLoaded = false;
+  const pinIconRequests = new Set();
+  document.addEventListener('mtk-request-pin-icon', event => {
+    const image = event.target;
+    if (!image.matches?.('.mtk-pin-shelf img[data-item]') || !/^[a-z0-9_]+$/.test(image.dataset.item)) return;
+    const source = icons.get(image.dataset.item);
+    if (source) image.src = source;
+    else if (!iconsLoaded) {
+      pinIconRequests.add(image);
+      loadIcons();
+    }
+  });
   async function loadIcons() {
     if (iconFrame) return;
     iconFrame = document.createElement('iframe');
@@ -132,7 +144,10 @@
       // so a canvas is added for each item the planner can show before the page runs.
       const page = await (await fetch('/wiki/items', { credentials: 'same-origin' })).text();
       const listed = new Set(Array.from(page.matchAll(/data-item="([^"]+)"/g), match => match[1]));
-      const extra = [...itemIds, ...Object.keys(data.materials)].filter(id => !listed.has(id))
+      const known = new Set([...itemIds, ...Object.keys(data.materials), ...Object.keys(MEVEIN_LOOT_DATA),
+        ...Object.values(MEVEIN_GEAR_DATA.items).map(([id]) => id),
+        ...Array.from(pinIconRequests, image => image.dataset.item)]);
+      const extra = [...known].filter(id => !listed.has(id))
         .map(id => `<canvas data-item="${id}" width="48" height="48"></canvas>`).join('');
       iconFrame.srcdoc = page.includes('</body>') ? page.replace('</body>', `${extra}</body>`) : page + extra;
     } catch {
@@ -153,6 +168,12 @@
       if (!drawn.length && ++tries < 20) return setTimeout(copy, 500);
       for (const canvas of drawn) icons.set(canvas.dataset.item, canvas.toDataURL('image/png'));
       iconFrame.remove();
+      iconsLoaded = true;
+      for (const image of pinIconRequests) {
+        const source = icons.get(image.dataset.item);
+        if (image.isConnected && source) image.src = source;
+      }
+      pinIconRequests.clear();
       render();
     };
     iconFrame.addEventListener('load', () => setTimeout(copy, 300));
