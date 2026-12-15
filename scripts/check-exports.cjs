@@ -64,14 +64,29 @@ module.exports = async function checkExports(page) {
   // A material mentioning gear in its description must not show a camera.
   for (const lines of [
     ["Flame King's Crown ×20", "Used for: upgrading Red gear", "Amount: 20"],
-    ["Health Potion", "Amount: 1"],
-    ["Black Cat", "Picks up gold every 3s"]
+    ["Health Potion", "Amount: 1"]
   ]) {
     await page.mouse.move(1, 1);
     await slot.evaluate((el, lines) => { el.testLines = lines; }, lines);
     await slot.hover();
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal(await camera.isVisible(), false, lines[0]);
+  }
+  for (const lines of [
+    ['Pickaxe +3', 'Tool'],
+    ['Fishing Rod', 'Tool'],
+    ['Black Cat', 'Picks up gold every 3s'],
+    ['Midnight', 'Black Cat', 'Picks up gold every 3s'],
+    ['Brown Horse +2', 'Mount']
+  ]) {
+    await page.mouse.move(1, 1);
+    await camera.waitFor({ state: 'hidden', timeout: 3000 });
+    await slot.evaluate((el, lines) => { el.testLines = lines; }, lines);
+    await slot.hover();
+    await checkPosition();
+    await camera.click();
+    assert.equal(await page.locator('#mti-preview canvas').getAttribute('aria-label'), lines[0]);
+    await page.keyboard.press('Escape');
   }
   await slot.evaluate(el => { delete el.testLines; });
   await page.mouse.move(1, 1);

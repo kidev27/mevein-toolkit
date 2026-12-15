@@ -34,7 +34,7 @@
   document.body.append(camera, panel);
   const isOn = meveinToolkit.register({
     id: 'tooltip-image', name: 'Tooltip Images',
-    description: 'Hover gear and click the camera to copy or save a PNG.',
+    description: 'Hover gear, tools, pets or mounts and click the camera to copy or save a PNG.',
     onChange: on => { if (!on) dismiss(); }
   });
 
@@ -43,10 +43,14 @@
   function read(source) {
     const title = tip.querySelector('.title');
     if (!title || !tip.getClientRects().length) return;
-    // Reject non-gear before measuring tooltip rows or copying the icon.
+    // Check eligibility before measuring rows or copying the icon.
     const name = title.textContent.trim().replace(/\s+\+\d+$/, '').toLowerCase();
-    const slot = MEVEIN_GEAR_DATA.items[name]?.[1];
-    if (!slot || slot === 'mount' || slot === 'pet') return;
+    const { items, toolNames } = MEVEIN_GEAR_DATA;
+    if (!Object.hasOwn(items, name) && !toolNames.includes(name)) {
+      // Renamed pets display their species directly beneath the custom name.
+      const species = title.nextElementSibling?.textContent.trim().toLowerCase();
+      if (items[species]?.[1] !== 'pet') return;
+    }
     const rows = [];
     for (const line of tip.children) {
       if (!line.getClientRects().length) continue;
@@ -208,7 +212,7 @@
     canvas.toBlob(blob => {
       if (!preview.contains(canvas)) return;
       png = blob;
-      if (!blob) { status.textContent = 'Could not create image. Hover the gear again.'; return; }
+      if (!blob) { status.textContent = 'Could not create image. Hover the item again.'; return; }
       save.disabled = false;
       copy.disabled = !navigator.clipboard?.write || typeof ClipboardItem === 'undefined';
       if (copy.disabled) status.textContent = 'Clipboard images unavailable. Save the PNG instead.';
