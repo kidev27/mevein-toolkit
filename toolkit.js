@@ -18,7 +18,7 @@ const meveinToolkit = (() => {
   let previousFocus;
 
   const paths = {
-    pins: 'M5 3h14v18l-7-5-7 5z',
+    pins: 'M14 3l7 7-2 2-1-1-5 5v3L5 11h3l5-5-1-1zM9 15l-6 6',
     gold: 'M4 8a8 4 0 1 0 16 0a8 4 0 1 0-16 0M4 8v8a8 4 0 0 0 16 0V8M4 12a8 4 0 0 0 16 0',
     timers: 'M9 2h6M12 2v3m7 0 2 2m-1 7a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8 0 4-4',
     upgrade: 'M3 10l4-6h10l4 6-9 11ZM3 10h18M12 21 8 10l4-6 4 6-4 11',

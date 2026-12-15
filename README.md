@@ -113,7 +113,7 @@ Use the English game client. If Discord treats a paste as ordinary text, select 
 
 ## Pin items
 
-In Inventory or Storage select **Pin items** in the title bar. Click an item to add or remove a gold bookmark. Choose **Done** or press Escape before moving items. A pin is a visual marker and does not prevent selling or dropping the item.
+Click the pushpin in the Inventory or Storage title bar. Click items to pin or unpin them, then click the pushpin again or press Escape. Pinned items appear first on their current bag page or storage tab. The game keeps its original slot numbers. Pins do not prevent selling or dropping items. Missing items lose their pins silently.
 
 Pins stay local to this browser and character, including markers in account storage. They follow items across sorting, page changes, transfers and reloads. The Toolkit reads the game's loaded inventory and uses serials when available. Without serials, it matches unique item details including stack size. Identical copies cannot be distinguished. If a match disappears or becomes ambiguous, pin the item again after changes such as splitting, merging or upgrading. An identical replacement between observations can look like the original. Turn off **Item Pins** under **Settings → Tools**. Pin records are excluded from shared profiles.
 

@@ -15,22 +15,41 @@ module.exports = async function checkPins(page, load, enter) {
       window.m2 = { state: { myId, bag, cvault: [personal], vault: [shared], cvault2: [null], avault2: [null] } };
       for (const name of ['inv', 'vault']) {
         const panel = document.getElementById(name);
+        panel.classList.add('win');
         panel.hidden = false;
         const grid = document.getElementById(name + '-bag');
+        grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,36px);gap:4px';
         const refs = name === 'inv' ? bag.map((_, i) => String(i)) : ['cv:0', 'v:0'];
         grid.replaceChildren(...refs.map((ref, i) => {
           const slot = document.createElement('div');
           slot.dataset.ref = ref;
           slot.className = (name === 'inv' ? bag : [personal, shared])[i] ? 'islot has' : 'islot';
           slot.style.cssText = 'width:36px;height:36px';
-          slot.onclick = () => { window.gameClicks = (window.gameClicks || 0) + 1; };
+          slot.onpointerdown = () => { window.dragStart = slot.dataset.ref; };
+          slot.onclick = () => { window.lastRef = slot.dataset.ref; window.gameClicks = (window.gameClicks || 0) + 1; };
           return slot;
         }));
       }
     }, { bag, personal, shared, myId });
   }
+  async function checkFirst(id, ref) {
+    const grid = page.locator('#' + id + '-bag');
+    const origin = await grid.boundingBox();
+    const [x, y] = [origin.x + 18, origin.y + 18];
+    assert.equal(await grid.locator('.islot').first().getAttribute('data-ref'), id === 'inv' ? '0' : 'cv:0');
+    await page.mouse.click(x, y);
+    assert.equal(await page.evaluate(() => window.lastRef), ref);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 40, y, { steps: 4 });
+    await page.mouse.up();
+    assert.equal(await page.evaluate(() => window.dragStart), ref);
+  }
   await render([first, other]);
   await toggle('inv');
+  const button = page.locator('#inv .mtk-pin-toggle');
+  assert.equal(await button.textContent(), '');
+  assert.equal(await button.getAttribute('aria-pressed'), 'true');
   await bag.click();
   await wait('0');
   assert.equal(await page.evaluate(() => window.gameClicks), undefined);
@@ -39,10 +58,12 @@ module.exports = async function checkPins(page, load, enter) {
   assert.equal(await page.evaluate(() => window.gameClicks), 1);
   await render([other, first]);
   await wait('1');
+  await checkFirst('inv', '1');
   await render([other], first);
   await wait('cv:0');
   await render([other], null, first);
   await wait('v:0');
+  await checkFirst('vault', 'v:0');
   await load();
   await enter();
   await render([other], null, first);
@@ -54,6 +75,8 @@ module.exports = async function checkPins(page, load, enter) {
   await toggle('vault');
   await page.locator('[data-ref="v:0"]').click();
   await wait(null);
+  await toggle('vault');
+  await checkFirst('vault', 'cv:0');
   await toggle('inv');
   await render([first, first]);
   await bag.click();
@@ -66,6 +89,17 @@ module.exports = async function checkPins(page, load, enter) {
   await wait(null);
   await render([first]);
   await wait(null);
+  await render([{ id: 'stone', count: 10 }]);
+  await bag.click();
+  await wait('0');
+  await render([{ id: 'stone', count: 9 }]);
+  await wait(null);
+  assert.equal(await page.locator('#mtk-pin-note').isVisible(), false);
+  await bag.click();
+  await wait('0');
+  await render([null]);
+  await wait(null);
+  assert.equal(await page.locator('#mtk-pin-note').isVisible(), false);
   await render([{ id: 'stone', count: 10 }]);
   await bag.click();
   await wait('0');

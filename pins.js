@@ -73,7 +73,7 @@
     for (const group of grids) {
       const active = group === editing;
       group.button.setAttribute('aria-pressed', String(active));
-      group.button.textContent = active ? 'Done' : 'Pin items';
+      group.button.title = active ? 'Finish pinning (Esc)' : 'Pin or unpin items';
       group.grid.toggleAttribute('data-pinning', active);
     }
   }
@@ -104,7 +104,7 @@
     // duplicate inherit the marker after a split, removal or sale.
     if (counts && Object.values(stores).every(name => s[name]?.length)) {
       const next = new Set([...pins].filter(id => counts.get(id) === 1));
-      if (next.size !== pins.size && store(next)) message('Item changed, missing or duplicated. Pin it again to confirm.');
+      if (next.size !== pins.size) store(next);
     }
     for (const group of grids) {
       group.button.hidden = !current();
@@ -134,6 +134,7 @@
       if (inventory(s, [id]).get(id) !== 1) return message('Identical items found. Cannot tell which one to pin.');
       next.add(id);
     }
+    note.hidden = true;
     if (store(next)) queue();
   }
 
@@ -142,13 +143,13 @@
     group.button = button;
     button.className = 'btn mtk-pin-toggle';
     button.type = 'button';
-    button.title = 'Click items to pin or unpin. Unique matches only. Esc to finish.';
+    button.setAttribute('aria-label', 'Pin or unpin items');
     button.onpointerdown = event => event.stopPropagation();
     button.onclick = event => {
       event.stopPropagation();
       if (!keyFor(state())) return message('Inventory unavailable. Reopen after entering the game.');
       mode(editing === group ? null : group);
-      if (editing) message('Click an item to pin or unpin. Done or Esc to finish.');
+      note.hidden = true;
     };
     group.panel.querySelector('.head').insertBefore(button, group.panel.querySelector('.head .x'));
   }

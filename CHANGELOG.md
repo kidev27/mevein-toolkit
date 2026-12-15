@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Choose Copy Character or Copy Gear Only in Inventory and Inspect to copy full MeveinX commands.
-- Pin unique items in Inventory and Storage. Matching uses locally available item details when serials are unavailable.
+- Use the pushpin in Inventory or Storage to show pinned items first on each page or tab. Matching uses locally available item details when serials are unavailable.
 
 ## 0.14.1
 
