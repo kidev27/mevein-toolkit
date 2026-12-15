@@ -2618,10 +2618,11 @@ function meveinInspectCode(data, name, sub) {
   // Resting on an item this long makes its tooltip clickable. Until then the tooltip lets the pointer
   // through, as the game's does, so sweeping across items shows each one instead of the card blocking them.
   const armDelay = 150;
-  // After that rest, moving toward the buttons keeps this tooltip even when the path crosses
-  // other items, for at most aimTime. The game draws the card beside the item, so from a middle
-  // or right column item the way to the buttons runs over its neighbours.
-  const aimTime = 300;
+  // After that rest, moving toward the buttons keeps this tooltip even when the path crosses other
+  // items. The game draws the card beside the item, so from a middle or right column item the way
+  // to the buttons runs over its neighbours. Pausing aimStall, or backing off more than aimSlack
+  // pixels, hands hovering back.
+  const aimStall = 200, aimSlack = 16;
   let selection, png, timeout, frame, hoveredItem, arming, aim, aimEnd, pointer = { x: 0, y: 0 };
   function hideActions() {
     cancelAnimationFrame(frame);
@@ -2756,18 +2757,21 @@ function meveinInspectCode(data, name, sub) {
       arming = setTimeout(() => { tip.dataset.mtiArmed = ''; }, armDelay);
     });
   }
-  // Inside the shape spanned by where the pointer left the item and the buttons (padded): the
-  // pointer is still on its way there.
-  function aiming({ x, y }) {
-    const pad = 12, r = actions.getBoundingClientRect();
-    const box = [[r.left - pad, r.top - pad], [r.right + pad, r.top - pad], [r.right + pad, r.bottom + pad], [r.left - pad, r.bottom + pad]];
-    if (x >= box[0][0] && x <= box[1][0] && y >= box[0][1] && y <= box[2][1]) return true;
-    const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-    const p = [x, y], from = [aim.x, aim.y];
-    return box.some((corner, i) => {
-      const next = box[(i + 1) % 4], d = [cross(from, corner, p), cross(corner, next, p), cross(next, from, p)];
-      return !(d.some(v => v < 0) && d.some(v => v > 0));
-    });
+  // Distance from the pointer to the buttons.
+  function toButtons({ x, y }) {
+    const r = actions.getBoundingClientRect();
+    return Math.hypot(Math.max(r.left - x, x - r.right, 0), Math.max(r.top - y, y - r.bottom, 0));
+  }
+  // Still on the way: no further from the buttons than the closest point so far, give or take aimSlack.
+  function approach(at) {
+    const d = toButtons(at);
+    if (d > aim.best + aimSlack) return false;
+    if (d < aim.best) {
+      aim.best = d;
+      clearTimeout(aimEnd);
+      aimEnd = setTimeout(releaseAim, aimStall);
+    }
+    return true;
   }
   // The pointer stopped short or turned away: hand hovering back to the item under it.
   function releaseAim() {
@@ -2792,11 +2796,11 @@ function meveinInspectCode(data, name, sub) {
     }
     if (actions.isConnected && hoveredItem?.contains(event.target) && hoveredItem.contains(event.relatedTarget)) return;
     if (aim || 'mtiArmed' in tip.dataset && hoveredItem?.contains(event.relatedTarget)) {
-      aim ??= { ...pointer };
-      if (aiming({ x: event.clientX, y: event.clientY })) {
+      aim ??= { best: toButtons(pointer) };
+      if (approach({ x: event.clientX, y: event.clientY })) {
         // Keep the game from swapping in the item the pointer is crossing.
         event.stopPropagation();
-        aimEnd ??= setTimeout(releaseAim, aimTime);
+        aimEnd ??= setTimeout(releaseAim, aimStall);
         return;
       }
       clearTimeout(aimEnd);
@@ -2823,7 +2827,7 @@ function meveinInspectCode(data, name, sub) {
   }, true);
   document.addEventListener('mousemove', event => {
     pointer = { x: event.clientX, y: event.clientY };
-    if (aim && !aiming(pointer)) releaseAim();
+    if (aim && !approach(pointer)) releaseAim();
   }, { capture: true, passive: true });
   document.documentElement.addEventListener('mouseleave', hideActions);
   window.addEventListener('blur', hideActions);
