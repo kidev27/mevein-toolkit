@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- Highlight your character name and custom words or phrases in chat with individual colors.
 - Enable **Settings → Loot** for ground item rings and labels. Customize boss, rare and material colors, label size, minimum quality and individual items.
 
 ## 0.11.0

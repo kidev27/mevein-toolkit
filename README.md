@@ -47,8 +47,6 @@ Press <kbd>]</kbd> and open **Chat**. Turn on **Customize chat**, then close set
 
 Turn on **Always show chat** to keep messages visible when chat is idle. Choose font size, spacing, background color and opacity. Set separate colors for zone, party, guild, whispers, global, loot and system messages. Click **×** beside a color to restore the game’s colors. Item links retain their original colors. Optional timestamps show local arrival times for new lines observed while customization is enabled. Existing history stays undated. Scroll up to read older messages and click **↓ Latest** to return to the bottom.
 
-Under **Highlights**, enable **My character name** for whole-name matches including @mentions. **Add keyword** lets you choose up to 12 words or phrases with separate colors. Keywords match literal text anywhere in a message, ignoring case. Sender labels are skipped. Text that spans separate links or formatting nodes is matched separately. Highlights require browser support for the CSS Custom Highlight API.
-
 **Reset layout** resets chat position and dimensions while keeping appearance preferences. **Reset all chat** also clears these preferences and turns customization off. Temporarily turn off **Customize chat** to use native chat without losing your changes. The Toolkit leaves chat alone during Mevein’s layout editor and on touch layouts.
 
 ## Highlight ground loot
@@ -93,11 +91,11 @@ Open your Character window (<kbd>C</kbd>) and your inventory, then click **Copy*
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. Chat customization stores preferences and keywords locally. Matching reads the current character name and chat text without saving messages or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Only display preferences are saved. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and the Character window and the tooltips of your worn gear when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Only display preferences are saved. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and the Character window and the tooltips of your worn gear when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
 
 ## Development
 
-With Playwright and Chromium available, run `node scripts/check-ui.cjs` to check login, character selection, settings, simulated update notifications, chat matching, resizing and ground loot for both builds against a local fixture. Set `CHROMIUM_PATH` to use a system browser.
+With Playwright and Chromium available, run `node scripts/check-ui.cjs` to check login, character selection, settings, simulated update notifications, chat resizing and ground loot for both builds against a local fixture. Set `CHROMIUM_PATH` to use a system browser.
 
 The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome extension needs no build step or dependencies. Load this directory as an unpacked extension during development. After edits, reload it at `chrome://extensions`, then reload the game tab.
 
@@ -106,7 +104,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [manifest.json](manifest.json) | Extension metadata and page scope. |
 | [layout.js](layout.js) | Moves and resizes the desktop panel and remembers its placement. |
 | [loot.js](loot.js), [loot-render.js](loot-render.js), [loot-data.js](loot-data.js) | Ground drop preferences, projection and bundled item names. |
-| [chat-highlights.js](chat-highlights.js), [chat.js](chat.js), [chat-model.js](chat-model.js), [chat.css](chat.css) | Optional desktop chat controls, preferences and presentation. |
+| [chat.js](chat.js), [chat-model.js](chat-model.js), [chat.css](chat.css) | Optional desktop chat controls, preferences and presentation. |
 | [toolkit.js](toolkit.js) | The settings panel opened with <kbd>]</kbd>, where each tool is turned on or off and panels can start minimized. |
 | [updates.js](updates.js) | Checks GitHub releases and shows update notices in-game. |
 | [toolkit.css](toolkit.css) | Styles the settings panel. |

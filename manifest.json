@@ -6,7 +6,7 @@
   "content_scripts": [
     {
       "matches": ["https://mevein.com/play*"],
-      "js": ["layout.js", "toolkit.js", "updates.js", "chat-model.js", "chat-highlights.js", "chat.js", "tracker.js", "timer-model.js", "timers.js", "upgrade-data.js", "upgrade-live.js", "upgrade-cost.js", "upgrade-bag.js", "upgrade.js", "gear-export-data.js", "gear-export-code.js", "gear-export.js", "loot-data.js", "loot.js"],
+      "js": ["layout.js", "toolkit.js", "updates.js", "chat-model.js", "chat.js", "tracker.js", "timer-model.js", "timers.js", "upgrade-data.js", "upgrade-live.js", "upgrade-cost.js", "upgrade-bag.js", "upgrade.js", "gear-export-data.js", "gear-export-code.js", "gear-export.js", "loot-data.js", "loot.js"],
       "css": ["tracker.css", "timers.css", "toolkit.css", "chat.css", "upgrade.css", "gear-export.css", "loot.css"],
       "run_at": "document_idle"
     },

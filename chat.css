@@ -118,23 +118,3 @@ html[data-mtk-locked] #chat[data-mtc] .mtc-edges { display: none; }
   width: 13px;
   height: 13px;
 }
-
-.mtc-mention, .mtc-keywords > div { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
-.mtc-mention label, .mtc-keywords input[type=text] { flex: 1; min-width: 0; }
-.mtc-keywords input[type=text], #mtl-search {
-  background: #081512; border: 1px solid #77948388; border-radius: 4px;
-  padding: 6px; color: #eee7d4; font: inherit;
-}
-#chat-lines ::highlight(mtc-0) { background-color: var(--mtc-0); color: var(--mtc-0-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-1) { background-color: var(--mtc-1); color: var(--mtc-1-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-2) { background-color: var(--mtc-2); color: var(--mtc-2-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-3) { background-color: var(--mtc-3); color: var(--mtc-3-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-4) { background-color: var(--mtc-4); color: var(--mtc-4-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-5) { background-color: var(--mtc-5); color: var(--mtc-5-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-6) { background-color: var(--mtc-6); color: var(--mtc-6-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-7) { background-color: var(--mtc-7); color: var(--mtc-7-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-8) { background-color: var(--mtc-8); color: var(--mtc-8-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-9) { background-color: var(--mtc-9); color: var(--mtc-9-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-10) { background-color: var(--mtc-10); color: var(--mtc-10-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-11) { background-color: var(--mtc-11); color: var(--mtc-11-ink); text-shadow: none; }
-#chat-lines ::highlight(mtc-12) { background-color: var(--mtc-12); color: var(--mtc-12-ink); text-shadow: none; }

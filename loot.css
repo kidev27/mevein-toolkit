@@ -26,3 +26,7 @@
 html[data-mtl-rules]:has(#mtl-layer[data-unavailable]) #mtl-status::after {
   content: " Ground data unavailable in this client."; color: #ffce84;
 }
+#mtl-search {
+  background: #081512; border: 1px solid #77948388; border-radius: 4px;
+  padding: 6px; color: #eee7d4; font: inherit;
+}

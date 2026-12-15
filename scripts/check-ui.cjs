@@ -94,25 +94,6 @@ async function check(browser, userscript) {
     line.querySelector('.ilink').onclick = () => { line.dataset.clicked = 'yes'; };
     document.getElementById('chat-lines').append(line);
   });
-  await page.getByRole('switch', { name: 'My character name' }).click();
-  await page.locator('[name=mentionColor]').fill('#ff8800');
-  await page.locator('.mtc-add').click();
-  await page.locator('.mtc-keywords input[type=text]').fill('Amber');
-  await page.locator('.mtc-keywords input[type=color]').fill('#00ffee');
-  await page.evaluate(() => {
-    const row = document.createElement('div');
-    row.className = 'line';
-    row.hidden = true;
-    row.dataset.ch = 'party';
-    row.textContent = 'Heroic @Hero HERO Hero_2';
-    document.getElementById('chat-lines').append(row);
-  });
-  const matches = () => page.evaluate(() => ['mtc-0', 'mtc-1'].map(key =>
-    [...(CSS.highlights.get(key) || [])].map(range => range.toString())));
-  assert.deepEqual(await matches(), [['@Hero', 'HERO'], ['Amber']]);
-  await page.evaluate(() => { document.getElementById('name').title = 'NewPlayer'; });
-  assert.deepEqual(await matches(), [[], ['Amber']]);
-  await page.evaluate(() => { document.getElementById('name').title = 'Hero'; });
   const line = page.locator('.line[data-ch="clan"]');
   assert.match(await line.getAttribute('data-mtc-time'), /^\d\d:\d\d$/);
   assert.equal(await line.evaluate(el => getComputedStyle(el).color), 'rgb(0, 221, 255)');
@@ -207,8 +188,6 @@ async function check(browser, userscript) {
   await page.keyboard.press(']');
   await page.locator('[data-view="chat"]').click();
   assert.ok(await page.locator('[name=alwaysShow]').isChecked());
-  assert.ok(await page.locator('[name=mentions]').isChecked());
-  assert.equal(await page.locator('.mtc-keywords input[type=text]').inputValue(), 'Amber');
   await page.getByRole('button', { name: 'Reset all chat' }).click();
   assert.equal(await chat.getAttribute('data-mtc-always'), null);
   assert.equal(await handles.count(), 0);

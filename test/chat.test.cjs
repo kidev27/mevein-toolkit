@@ -40,10 +40,3 @@ test('chat resizing stops at the minimum size and the viewport without moving th
   assert.deepEqual(resize('ne', 900, -600), { left: 80, bottom: 40, width: 820, height: 510 });
   assert.deepEqual(resize('ne', -900, 600), { left: 80, bottom: 40, width: 260, height: 72 });
 });
-
-test('mentions respect Unicode name boundaries and keywords are literal', () => {
-  assert.deepEqual(Array.from('aFelí @Felí Felí_x FELÍ'.match(chat.pattern('Felí', true))), ['@Felí', 'FELÍ']);
-  assert.deepEqual(Array.from('DEX +7.1% dex +7x1%'.match(chat.pattern('dex +7.1%', false))), ['DEX +7.1%']);
-  assert.equal(chat.pattern('[A]*', false).test('AAA'), false);
-  assert.equal(chat.settings('{"keywords":[null,{"text":"x","color":"bad"}]}').keywords.length, 0);
-});
