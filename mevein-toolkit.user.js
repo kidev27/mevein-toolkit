@@ -2516,7 +2516,7 @@ function meveinInspectCode(data, name, sub) {
   let selection, png, timeout, frame;
   function hideCamera() {
     cancelAnimationFrame(frame);
-    clearTimeout(timeout);
+    stopExit();
     camera.hidden = true;
     selection = null;
   }
@@ -2531,7 +2531,7 @@ function meveinInspectCode(data, name, sub) {
   document.body.append(camera, panel);
   const isOn = meveinToolkit.register({
     id: 'tooltip-image', name: 'Tooltip Images',
-    description: 'Hover an item and click the camera to copy or save a PNG.',
+    description: 'Hover gear and click the camera to copy or save a PNG.',
     onChange: on => { if (!on) dismiss(); }
   });
 
@@ -2540,6 +2540,10 @@ function meveinInspectCode(data, name, sub) {
   function read(source) {
     const title = tip.querySelector('.title');
     if (!title || !tip.getClientRects().length) return;
+    // Reject non-gear before measuring tooltip rows or copying the icon.
+    const name = title.textContent.trim().replace(/\s+\+\d+$/, '').toLowerCase();
+    const slot = MEVEIN_GEAR_DATA.items[name]?.[1];
+    if (!slot || slot === 'mount' || slot === 'pet') return;
     const rows = [];
     for (const line of tip.children) {
       if (!line.getClientRects().length) continue;
@@ -2627,16 +2631,32 @@ function meveinInspectCode(data, name, sub) {
     return canvas;
   }
 
-  function linger() {
+  // Only track motion while crossing the gap between the item and the camera.
+  let distance, centerX, centerY;
+  function stopExit() {
     clearTimeout(timeout);
-    timeout = setTimeout(hideCamera, 650);
+    timeout = undefined;
+    document.removeEventListener('mousemove', approach, true);
+  }
+  function approach(event) {
+    const next = (event.clientX - centerX) ** 2 + (event.clientY - centerY) ** 2;
+    if (next >= distance) return;
+    distance = next;
+    clearTimeout(timeout);
+    timeout = setTimeout(hideCamera, 120);
+  }
+  function startExit(event) {
+    if (camera.hidden || timeout !== undefined) return;
+    distance = Infinity;
+    approach(event);
+    document.addEventListener('mousemove', approach, true);
   }
   // Ignore synthetic hover events from inventory scanning and gear export.
   document.addEventListener('mouseover', event => {
     if (!event.isTrusted || !isOn() || !panel.hidden || event.buttons) return;
-    if (camera.contains(event.target)) { clearTimeout(timeout); return; }
+    if (camera.contains(event.target)) return stopExit();
     const source = event.target.closest?.('.islot.has, .ilink');
-    if (!source) { if (!camera.hidden) linger(); return; }
+    if (!source) return startExit(event);
     hideCamera();
     frame = requestAnimationFrame(() => {
       if (!source.isConnected || !source.contains(document.elementFromPoint(event.clientX, event.clientY))) return;
@@ -2662,10 +2682,14 @@ function meveinInspectCode(data, name, sub) {
       if (!point) return hideCamera();
       camera.style.left = point[0] + 'px';
       camera.style.top = point[1] + 'px';
+      centerX = point[0] + size / 2;
+      centerY = point[1] + size / 2;
       camera.hidden = false;
     });
   }, true);
-  camera.onmouseleave = linger;
+  camera.onmouseleave = hideCamera;
+  document.documentElement.addEventListener('mouseleave', hideCamera);
+  window.addEventListener('blur', hideCamera);
   document.addEventListener('pointerdown', event => {
     if (!camera.contains(event.target)) hideCamera();
   }, true);
@@ -2681,7 +2705,7 @@ function meveinInspectCode(data, name, sub) {
     canvas.toBlob(blob => {
       if (!preview.contains(canvas)) return;
       png = blob;
-      if (!blob) { status.textContent = 'Could not create image. Hover the item again.'; return; }
+      if (!blob) { status.textContent = 'Could not create image. Hover the gear again.'; return; }
       save.disabled = false;
       copy.disabled = !navigator.clipboard?.write || typeof ClipboardItem === 'undefined';
       if (copy.disabled) status.textContent = 'Clipboard images unavailable. Save the PNG instead.';

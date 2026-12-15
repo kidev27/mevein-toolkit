@@ -25,7 +25,7 @@ module.exports = async function checkExports(page) {
     slot.append(icon);
     grid.append(Object.assign(document.createElement('div'), { className: 'islot empty-corner' }));
     slot.onmouseover = () => {
-      tip.replaceChildren(...lines.map((text, i) => {
+      tip.replaceChildren(...(slot.testLines || lines).map((text, i) => {
         const row = document.createElement('div');
         row.textContent = text;
         if (!i) row.className = 'title';
@@ -59,10 +59,30 @@ module.exports = async function checkExports(page) {
   }
   await checkPosition();
   await page.mouse.move(1, 1);
+  await page.waitForTimeout(220);
+  assert.equal(await camera.isVisible(), false, 'Camera should disappear promptly after leaving gear');
+  // A material mentioning gear in its description must not show a camera.
+  for (const lines of [
+    ["Flame King's Crown ×20", "Used for: upgrading Red gear", "Amount: 20"],
+    ["Health Potion", "Amount: 1"],
+    ["Black Cat", "Picks up gold every 3s"]
+  ]) {
+    await page.mouse.move(1, 1);
+    await slot.evaluate((el, lines) => { el.testLines = lines; }, lines);
+    await slot.hover();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await camera.isVisible(), false, lines[0]);
+  }
+  await slot.evaluate(el => { delete el.testLines; });
+  await page.mouse.move(1, 1);
   await camera.waitFor({ state: 'hidden', timeout: 3000 });
   await page.locator('#tip').evaluate(node => { node.style.top = '0px'; });
   await slot.hover();
   await checkPosition();
+  const button = await camera.boundingBox();
+  await page.mouse.move(button.x + button.width / 2, button.y + button.height / 2, { steps: 14 });
+  await page.waitForTimeout(180);
+  assert.equal(await camera.isVisible(), true, 'Camera should stay visible while hovered');
   await camera.click({ timeout: 3000 });
   const canvas = page.locator('#mti-preview canvas');
   assert.equal(await canvas.getAttribute('aria-label'), weapon[0]);
