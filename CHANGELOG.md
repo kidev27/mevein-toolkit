@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.16.0
 
 - Copy a single item code from its tooltip for MeveinX.
 
