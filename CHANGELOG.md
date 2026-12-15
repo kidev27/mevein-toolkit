@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add a **Read full changelog** link under What's new in the update notice. The link opens that version's section of the changelog.
+
 ## 0.17.0
 
 - Right-click an item and choose **Copy code** or **Item image**. These replace the Code and camera buttons on the tooltip, so you no longer need to reach the tooltip. Items without a game menu, such as another player's gear, stalls and chat links, get a menu with just these two.

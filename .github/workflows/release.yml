@@ -61,5 +61,7 @@ jobs:
           - **Tampermonkey:** open the [$TAG userscript](https://raw.githubusercontent.com/${{ github.repository }}/$TAG/mevein-toolkit.user.js) and click **Install** or **Update**.
 
           Reload Mevein afterwards. Your settings, gold session and panel positions are kept.
+
+          [Read full changelog](https://github.com/${{ github.repository }}/blob/$TAG/CHANGELOG.md#${version//./})
           NOTES
           gh release create "$TAG" --verify-tag --title "Mevein Toolkit $TAG" --notes-file notes.md

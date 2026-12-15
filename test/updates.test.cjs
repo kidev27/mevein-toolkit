@@ -14,6 +14,11 @@ test('only a newer stable version prompts an update', () => {
   }
 });
 
+test('the changelog link opens that version\'s section at its tag', () => {
+  assert.equal(release.changelog('kidev27/mevein-toolkit', 'v0.17.0'),
+    'https://github.com/kidev27/mevein-toolkit/blob/v0.17.0/CHANGELOG.md#0170');
+});
+
 test('release metadata excludes installation instructions and rejects invalid responses', () => {
   const data = { tag_name: 'v0.11.0', body: 'New features\r\n## Install or update\r\nLinks' };
   assert.equal(release.parse(data).notes, 'New features');

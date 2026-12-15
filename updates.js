@@ -15,7 +15,9 @@ const meveinRelease = (() => {
     if (!valid(data?.tag_name) || data.draft || data.prerelease) throw Error('Invalid release');
     return { tag: data.tag_name, notes: String(data.body || '').split(/^## Install or update/m)[0].trim().slice(0, 4000) };
   }
-  return { valid, newer, parse };
+  // That version's section of CHANGELOG.md, as released. GitHub's heading anchor drops the dots.
+  const changelog = (repo, tag) => 'https://github.com/' + repo + '/blob/' + tag + '/CHANGELOG.md#' + tag.slice(1).replaceAll('.', '');
+  return { valid, newer, parse, changelog };
 })();
 
 (() => {
@@ -66,7 +68,7 @@ const meveinRelease = (() => {
       <a target="_blank" rel="noopener noreferrer"></a>
       <button type="button" data-reload hidden>Reload</button>
       <small></small>
-      <details><summary>What's new</summary><p></p></details>
+      <details><summary>What's new</summary><p></p><a data-changelog target="_blank" rel="noopener noreferrer">Read full changelog ↗</a></details>
       <button type="button">Skip this version</button>
     </div>`;
   const check = panel.querySelector('button');
@@ -128,6 +130,7 @@ const meveinRelease = (() => {
     notice.querySelector('span').textContent = installed + ' → ' + tag;
     skip.textContent = skipped === tag ? 'Resume notifications' : 'Skip this version';
     release.querySelector('details p').textContent = notes || 'See GitHub for release notes.';
+    release.querySelector('[data-changelog]').href = meveinRelease.changelog(repo, tag);
     link.href = script ? 'https://raw.githubusercontent.com/' + repo + '/' + tag + '/mevein-toolkit.user.js'
       : 'https://github.com/' + repo + '/releases/tag/' + tag;
     noticeLink.href = link.href;

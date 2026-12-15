@@ -148,6 +148,7 @@ html[data-mtk-locked] .mgt-panel:not(#mevein-toolkit) .mgt-resize { display: non
 .mtk-release details { margin: 12px 0; }
 .mtk-release summary { cursor: pointer; }
 .mtk-release p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.mtk-release [data-changelog] { font-size: 12px; }
 html[data-mtk-update] :is(.mgt-panel [aria-label="Toolkit settings"], #mevein-toolkit [data-view="updates"]) {
   position: relative;
 }
