@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.18.0
 
 - Add a **Read full changelog** link under What's new in the update notice. The link opens that version's section of the changelog.
 
