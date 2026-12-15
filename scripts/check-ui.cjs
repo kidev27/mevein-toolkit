@@ -20,6 +20,7 @@ async function check(browser, userscript, incoming) {
       <div id="tip" style="display:none;position:fixed;left:450px;top:230px;pointer-events:none;font-size:12px;line-height:18px"></div>
       <div id="inv" hidden style="position:fixed;top:150px;left:40px;z-index:30000">
         <div class="head"><button class="x">×</button></div>
+        <div id="inv-pages"><button data-page="0">I</button><button data-page="1">II</button></div>
         <div id="inv-bag"></div>
       </div>
       <div id="vault" hidden style="position:fixed;top:150px;left:240px;z-index:30000">
