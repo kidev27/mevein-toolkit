@@ -12,6 +12,11 @@ const meveinChatModel = (() => {
     return {
       enabled: value?.enabled === true,
       alwaysShow: value?.alwaysShow === true,
+      mentions: value?.mentions === true,
+      mentionColor: hex(value?.mentionColor) ? value.mentionColor : '#ffe290',
+      keywords: Array.isArray(value?.keywords) ? value.keywords.slice(0, 12)
+        .filter(k => typeof k?.text === 'string' && hex(k.color))
+        .map(k => ({ text: k.text.slice(0, 48), color: k.color })) : [],
       timestamps: value?.timestamps === true,
       size: number('size', 14, 10, 24),
       gap: number('gap', 2, 0, 10),
@@ -56,5 +61,10 @@ const meveinChatModel = (() => {
     if (!code) return sender ? 'zone' : 'system';
     return Object.hasOwn(channels, code) ? code : null;
   }
-  return { channels, settings, fit, resize, channel };
+  function pattern(text, mention) {
+    const literal = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const word = '[\\p{L}\\p{N}\\p{M}_]';
+    return new RegExp(mention ? '(?<!' + word + ')@?' + literal + '(?!' + word + ')' : literal, 'giu');
+  }
+  return { channels, pattern, settings, fit, resize, channel };
 })();

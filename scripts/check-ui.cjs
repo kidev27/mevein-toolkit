@@ -11,6 +11,7 @@ async function check(browser, userscript) {
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => route.request().url() === 'https://mevein.com/play'
     ? route.fulfill({ contentType: 'text/html', body: `
+      <canvas id="game" style="position:fixed;inset:0"></canvas>
       <div id="login"><div id="slots" hidden></div></div>
       <div id="hud" hidden><span id="name"></span><span id="gold">500</span></div>
       <div id="inv-eq"><div class="islot empty-corner"></div></div>
@@ -37,6 +38,7 @@ async function check(browser, userscript) {
     await page.goto('https://mevein.com/play');
     await page.evaluate(({ userscript, version }) => {
       if (userscript) {
+        window.unsafeWindow = window;
         window.GM_info = { script: { version } };
         window.GM_xmlhttpRequest = async options => {
           const r = await fetch(options.url);
@@ -47,7 +49,7 @@ async function check(browser, userscript) {
     if (userscript) await page.addScriptTag({ path: file('mevein-toolkit.user.js') });
     else {
       for (const name of manifest.css) await page.addStyleTag({ path: file(name) });
-      for (const name of manifest.js) await page.addScriptTag({ path: file(name) });
+      for (const name of require('../manifest.json').content_scripts.flatMap(script => script.js)) await page.addScriptTag({ path: file(name) });
     }
   }
   const visible = () => page.locator('.mgt-panel:visible, #mevein-gear-export:visible').count();
@@ -92,6 +94,25 @@ async function check(browser, userscript) {
     line.querySelector('.ilink').onclick = () => { line.dataset.clicked = 'yes'; };
     document.getElementById('chat-lines').append(line);
   });
+  await page.getByRole('switch', { name: 'My character name' }).click();
+  await page.locator('[name=mentionColor]').fill('#ff8800');
+  await page.locator('.mtc-add').click();
+  await page.locator('.mtc-keywords input[type=text]').fill('Amber');
+  await page.locator('.mtc-keywords input[type=color]').fill('#00ffee');
+  await page.evaluate(() => {
+    const row = document.createElement('div');
+    row.className = 'line';
+    row.hidden = true;
+    row.dataset.ch = 'party';
+    row.textContent = 'Heroic @Hero HERO Hero_2';
+    document.getElementById('chat-lines').append(row);
+  });
+  const matches = () => page.evaluate(() => ['mtc-0', 'mtc-1'].map(key =>
+    [...(CSS.highlights.get(key) || [])].map(range => range.toString())));
+  assert.deepEqual(await matches(), [['@Hero', 'HERO'], ['Amber']]);
+  await page.evaluate(() => { document.getElementById('name').title = 'NewPlayer'; });
+  assert.deepEqual(await matches(), [[], ['Amber']]);
+  await page.evaluate(() => { document.getElementById('name').title = 'Hero'; });
   const line = page.locator('.line[data-ch="clan"]');
   assert.match(await line.getAttribute('data-mtc-time'), /^\d\d:\d\d$/);
   assert.equal(await line.evaluate(el => getComputedStyle(el).color), 'rgb(0, 221, 255)');
@@ -186,6 +207,8 @@ async function check(browser, userscript) {
   await page.keyboard.press(']');
   await page.locator('[data-view="chat"]').click();
   assert.ok(await page.locator('[name=alwaysShow]').isChecked());
+  assert.ok(await page.locator('[name=mentions]').isChecked());
+  assert.equal(await page.locator('.mtc-keywords input[type=text]').inputValue(), 'Amber');
   await page.getByRole('button', { name: 'Reset all chat' }).click();
   assert.equal(await chat.getAttribute('data-mtc-always'), null);
   assert.equal(await handles.count(), 0);
@@ -232,6 +255,60 @@ async function check(browser, userscript) {
   assert.equal(checks, 5);
   await page.evaluate(() => { document.getElementById('login').hidden = false; });
   assert.equal(await notice.isVisible(), false);
+  await enter();
+  await page.keyboard.press(']');
+  await page.locator('[data-view=loot]').click();
+  const markers = page.locator('#mtl-layer > div');
+  await page.evaluate(() => {
+    const drop = (id, extra = {}) => ({ x: 110, y: 120, item: { id }, ...extra });
+    window.m2 = { zoom: 1, cam: { x: 100, y: 100 }, state: { loot: [
+      drop('refine_stone'), drop('pet_skaldir'), drop('sword_1', { boss: true }),
+      drop('refine_stone', { locked: 1 }), drop('sword_2'), drop('sword_1', { x: 99999, boss: true })
+    ] } };
+  });
+  assert.equal(await markers.count(), 0);
+  await page.locator('#mtl-on').click();
+  const count = n => page.waitForFunction(n => document.querySelectorAll('#mtl-layer > div').length === n, n, { timeout: 2000 });
+  await count(3);
+  const tops = await markers.locator('span').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().top));
+  assert.equal(new Set(tops).size, 3);
+  assert.equal(await markers.first().evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+  await page.evaluate(() => { m2.cam.x = 95; m2.zoom = 2; });
+  await page.waitForFunction(() => document.querySelector('#mtl-layer > div')?.getBoundingClientRect().x === innerWidth / 2 + 30, null, { timeout: 2000 });
+  await page.locator('#mtl-search').fill('sword_2');
+  await page.locator('#mtl-results button').first().click();
+  await count(4);
+  await page.locator('#mtl-items select').selectOption('Exclude');
+  await count(3);
+  await page.evaluate(() => { m2.state.loot.shift(); });
+  await count(2);
+  await page.evaluate(() => { m2.state.loot = Array.from({length: 500}, () => m2.state.loot[0]); });
+  await count(64);
+  assert.ok(await page.locator('#mtl-layer span:visible').count() <= 6);
+  await page.evaluate(() => { m2.state.loot = []; });
+  await count(0);
+  await page.evaluate(() => { delete window.m2; });
+  await page.locator('#mtl-layer[data-unavailable]').waitFor({ state: 'attached', timeout: 2000 });
+  await load();
+  await enter();
+  await page.evaluate(() => {
+    window.m2 = { zoom: 1, cam: { x: 0, y: 0 }, state: { loot: [
+      { x: 0, y: 0, item: { id: 'sword_2', q: 99 }, boss: true },
+      { x: 0, y: 0, item: { id: 'sword_1', q: 30 }, boss: true },
+      { x: 0, y: 0, item: { id: 'refine_stone' } }
+    ] } };
+  });
+  await count(2);
+  await page.keyboard.press(']');
+  await page.locator('[data-view=loot]').click();
+  await page.locator('[data-section=loot] input[type=range]').last().evaluate(input => {
+    input.value = '50';
+    input.dispatchEvent(new Event('input'));
+  });
+  await count(1);
+  assert.equal(await markers.innerText(), 'Refinement Stone');
+  await page.locator('#mtl-on').click();
+  await count(0);
   assert.deepEqual(errors, []);
   await page.close();
 }
@@ -240,7 +317,7 @@ async function check(browser, userscript) {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     for (const userscript of [false, true]) await check(browser, userscript);
-    console.log('Login, settings, updates and chat checks passed for both builds.');
+    console.log('Login, settings, updates, chat and loot checks passed for both builds.');
   } finally {
     await browser.close();
   }

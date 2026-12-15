@@ -28,6 +28,14 @@
       <label class="mtk-setting">Background<input type="color" name="background"></label>
       <div class="mtc-ranges"></div>
       <label class="mtk-setting">Local timestamps<input type="checkbox" role="switch" name="timestamps"></label>
+      <h3>Highlights</h3>
+      <div class="mtc-mention">
+        <label class="mtk-setting">My character name<input type="checkbox" name="mentions" role="switch"></label>
+        <input type="color" name="mentionColor" aria-label="Mention color">
+      </div>
+      <div class="mtc-keywords"></div>
+      <button type="button" class="mtc-add">+ Add keyword</button>
+      <small>Names match whole words. Keywords match anywhere, ignoring case.</small>
       <h3>Channel colors</h3>
       <div class="mtc-colors"></div>
       <small>Choose a color or press × to restore the original.</small>
@@ -47,9 +55,11 @@
     section.querySelector('.mtc-colors').append(row);
   }
 
+  const highlights = createChatHighlights(lines, section, persist);
   function controls() {
+    highlights.editor(prefs);
     section.querySelector('fieldset').disabled = !prefs.enabled;
-    for (const input of section.querySelectorAll('input')) {
+    for (const input of section.querySelectorAll('input[name]')) {
       const id = input.name;
       if (input.type === 'checkbox') input.checked = prefs[id];
       else if (Object.hasOwn(model.channels, id)) {
@@ -99,7 +109,13 @@
   const observer = new MutationObserver(records => {
     // A timestamp can wrap the newest line after the game has scrolled to it.
     const following = atBottom();
-    for (const record of records) for (const node of record.addedNodes) decorate(node, true);
+    for (const record of records) {
+      for (const node of record.removedNodes) highlights.unmark(node);
+      for (const node of record.addedNodes) {
+        decorate(node, true);
+        highlights.mark(node);
+      }
+    }
     if (following) lines.scrollTop = lines.scrollHeight;
     updateScroll();
   });
@@ -180,6 +196,7 @@
       else tab.style.removeProperty('--mtc-tab');
     }
     for (const line of lines.children) decorate(line, false);
+    highlights.configure(prefs, active);
     if (following) lines.scrollTop = lines.scrollHeight;
     updateScroll();
   }

@@ -1,0 +1,28 @@
+#mevein-toolkit nav { gap: 5px; padding: 0 8px; }
+#mevein-toolkit [data-section=loot] { padding: 8px 0; }
+.mtl-row { display: flex; gap: 6px; align-items: center; }
+.mtl-row :is(label, span) { flex: 1; overflow-wrap: anywhere; }
+.mtl-row input[type=color] { background: #13251e; border: 1px solid #77948388; width: 32px; padding: 1px; cursor: pointer; }
+#mtl-search { width: 100%; margin: 8px 0; box-sizing: border-box; }
+#mtl-results { max-height: 115px; overflow: auto; }
+#mtl-results button { width: 100%; text-align: left; }
+#mtl-items .mtl-row { margin-top: 6px; }
+#mevein-toolkit [data-section=loot] input[type=range] { width: 40%; }
+#mtl-layer {
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none; user-select: none;
+  zoom: 1 !important; contain: strict;
+}
+#mtl-layer > div { position: absolute; left: 0; top: 0; color: var(--loot); }
+#mtl-layer i {
+  position: absolute; inset: -15px auto auto -15px; width: 26px; height: 26px;
+  border: 2px solid; border-radius: 50%; box-shadow: 0 0 7px currentColor, inset 0 0 3px #000;
+}
+#mtl-layer span {
+  position: absolute; width: max-content; max-width: 210px; box-sizing: border-box;
+  font: 650 var(--loot-size)/1.25 system-ui, sans-serif; padding: 2px 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: #07100ef2; border: 1px solid; border-radius: 4px;
+}
+html[data-mtl-rules]:has(#mtl-layer[data-unavailable]) #mtl-status::after {
+  content: " Ground data unavailable in this client."; color: #ffce84;
+}
