@@ -18,6 +18,7 @@ const meveinToolkit = (() => {
   let previousFocus;
 
   const paths = {
+    pins: 'M5 3h14v18l-7-5-7 5z',
     gold: 'M4 8a8 4 0 1 0 16 0a8 4 0 1 0-16 0M4 8v8a8 4 0 0 0 16 0V8M4 12a8 4 0 0 0 16 0',
     timers: 'M9 2h6M12 2v3m7 0 2 2m-1 7a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8 0 4-4',
     upgrade: 'M3 10l4-6h10l4 6-9 11ZM3 10h18M12 21 8 10l4-6 4 6-4 11',
@@ -222,6 +223,12 @@ const meveinToolkit = (() => {
     if (node) observer.observe(node, { attributes: true, attributeFilter: ['hidden', 'class', 'style', 'title'],
       childList: node === player, subtree: node === player, characterData: node === player });
   }
+  const pinsOn = register({
+    id: 'pins', name: 'Item Pins',
+    description: 'Pin unique items in Inventory or Storage. Pins stay on this browser and character.',
+    onChange: on => root.toggleAttribute('data-mtk-pins', on)
+  });
   checkGame();
+  root.toggleAttribute('data-mtk-pins', pinsOn());
   return { register, isOn, toggle, startMinimized, setToggle, alerts: panel.querySelector('[data-section="alerts"]') };
 })();

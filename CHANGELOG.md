@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Choose Copy Character or Copy Gear Only in Inventory and Inspect to copy full MeveinX commands.
+- Pin unique items in Inventory and Storage. Matching uses locally available item details when serials are unavailable.
+
 ## 0.14.1
 
 - Fix profile saving and settings sharing after dragging a panel past the top or left screen edge. Existing layouts work without a reset.

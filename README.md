@@ -104,9 +104,18 @@ Hover over gear, a tool (pickaxe or fishing rod), a pet or a mount in your bag, 
 
 ## Copy your character and gear for Discord
 
-Open your Character window (<kbd>C</kbd>) and your inventory, then click **Copy** in the empty square beside your tool slot. The toolkit reads your class, level, attribute points, glory and name from the Character window and the tooltips of your worn gear, mount and pet, and copies them as one line. In Discord, paste it into `/playerstats code:` for a character sheet, or run `/viewgear` and paste it for a collage of your gear as item cards. The button turns green and says "Copied". If the Character window isn't open, a red note says to open it, and nothing is copied. If any piece can't be read, a red note beside it says which one, and nothing is copied. The game must be in English. The tool isn't exported. [Gear export format and limits](docs/gear-export.md)
+Open **Copy ▾** beside the tool slot in Inventory or Inspect. Choose one of the following options.
 
-When inspecting another player, click **Copy** beside the tool slot in **Inspect**. The code includes their visible gear, name, class and level. Inspect omits allocated points, Glory and guild perks, so a character sheet may show incomplete stats. If the character details cannot be read, use the gear-only code with `/viewgear`.
+- **Copy Character** copies `/playerstats code:mvc1:…` with the character and gear. Open your Character window (<kbd>C</kbd>) first for your own sheet. Inspect only shows the other player's name, class, level and gear, so points, Glory and guild perks are omitted.
+- **Copy Gear Only** copies `/viewgear code:mv1:…` with equipped gear, mount and pet. You can leave the Character window closed.
+
+Use the English game client. If Discord treats a paste as ordinary text, select the slash command and paste the value after `code:` in its option. You can also run `/viewgear` and paste the gear value in the box. [Gear export format and limits](docs/gear-export.md)
+
+## Pin items
+
+In Inventory or Storage select **Pin items** in the title bar. Click an item to add or remove a gold bookmark. Choose **Done** or press Escape before moving items. A pin is a visual marker and does not prevent selling or dropping the item.
+
+Pins stay local to this browser and character, including markers in account storage. They follow items across sorting, page changes, transfers and reloads. The Toolkit reads the game's loaded inventory and uses serials when available. Without serials, it matches unique item details including stack size. Identical copies cannot be distinguished. If a match disappears or becomes ambiguous, pin the item again after changes such as splitting, merging or upgrading. An identical replacement between observations can look like the original. Turn off **Item Pins** under **Settings → Tools**. Pin records are excluded from shared profiles.
 
 ## Privacy and permissions
 

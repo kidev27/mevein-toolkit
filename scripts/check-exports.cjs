@@ -116,10 +116,49 @@ module.exports = async function checkExports(page) {
   assert.equal((await download).suggestedFilename(), 'mevein-item.png');
   await page.keyboard.press('Escape');
   await page.locator('#mevein-inspect-export').click({ timeout: 3000 });
-  assert.equal(await page.evaluate(() => window.copied), 'mvc1:sigil:l83:name-River ' + expected);
+  const menu = page.locator('.mtk-copy-menu:visible');
+  await menu.getByText('Copy Gear Only').click();
+  assert.equal(await page.evaluate(() => window.copied), '/viewgear code:' + expected);
+  await page.locator('#mevein-inspect-export').click();
+  await menu.getByText('Copy Character').click();
+  assert.equal(await page.evaluate(() => window.copied), '/playerstats code:mvc1:sigil:l83:name-River ' + expected);
+  await page.locator('#mevein-inspect-export').click();
+  await page.keyboard.press('Escape');
+  assert.equal(await menu.count(), 0);
   assert.equal(await camera.isVisible(), false);
   await page.evaluate(() => {
     document.getElementById('inspwin').hidden = true;
+    const own = document.getElementById('inv');
+    own.hidden = false;
+    const grid = document.getElementById('inv-eq');
+    own.append(grid);
+    for (const slot of document.querySelectorAll('#in-eq [data-ref]')) {
+      slot.dataset.ref = slot.dataset.ref.slice(4);
+      grid.append(slot);
+    }
     document.querySelector('#in-eq').replaceChildren();
+  });
+  const ownCopy = page.locator('#mevein-gear-export');
+  await ownCopy.click();
+  await menu.getByText('Copy Character').click();
+  await page.getByText(/Open your Character window/).waitFor({ timeout: 3000 });
+  await ownCopy.click();
+  await menu.getByText('Copy Gear Only').click();
+  assert.equal(await page.evaluate(() => window.copied), '/viewgear code:' + expected);
+  await page.evaluate(() => {
+    const sheet = document.createElement('div');
+    sheet.id = 'charwin';
+    sheet.innerHTML = '<div id="ch-name">Hero</div><div id="ch-sub">Level 83 Dark Sigil</div>' +
+      '<div id="ch-attrs">' + '<div class="attr"></div>'.repeat(6) + '</div>';
+    document.body.append(sheet);
+  });
+  await ownCopy.click();
+  await menu.getByText('Copy Character').click();
+  assert.equal(await page.evaluate(() => window.copied), '/playerstats code:mvc1:sigil:l83:name-Hero ' + expected);
+  await page.evaluate(() => {
+    document.getElementById('inv').hidden = true;
+    document.body.append(document.getElementById('inv-eq'));
+    document.getElementById('charwin').remove();
+    document.getElementById('tip').style.display = 'none';
   });
 };

@@ -89,12 +89,32 @@
     note.className = 'mtk-gear-note';
     note.setAttribute('role', 'status');
     note.hidden = true;
+    const menu = document.createElement('div');
+    menu.className = 'mtk-copy-menu';
+    menu.popover = 'auto';
+    menu.innerHTML = '<button type="button">Copy Character</button><button type="button">Copy Gear Only</button>';
+    document.body.append(menu);
+    button.popoverTargetElement = menu;
+    menu.addEventListener('beforetoggle', event => {
+      if (event.newState !== 'open') return;
+      show('');
+      const box = button.getBoundingClientRect();
+      menu.style.left = Math.max(4, Math.min(innerWidth - 182, box.left)) + 'px';
+      menu.style.top = (box.bottom + 92 < innerHeight ? box.bottom + 4 : Math.max(4, box.top - 90)) + 'px';
+    });
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        menu.hidePopover();
+        button.focus();
+      }
+    });
     let timer = 0;
 
     function show(state, message, keep = false) {
       clearTimeout(timer);
       button.className = state ? `mtk-${state}` : '';
-      button.innerHTML = `${state === 'ok' ? icons.done : icons.copy}<span>${state === 'ok' ? 'Copied' : 'Copy'}</span>`;
+      button.innerHTML = `${state === 'ok' ? icons.done : icons.copy}<span>${state === 'ok' ? 'Copied' : 'Copy ▾'}</span>`;
       if (!message) {
         note.hidden = true;
         // "Copied" on the button is the whole success message; it turns back to "Copy" after a moment.
@@ -127,7 +147,7 @@
       if (button.parentElement !== corner) corner.append(button);
       if (!note.isConnected) document.body.append(note);
       button.hidden = !isOn();
-      if (button.hidden) show('');
+      if (button.hidden) { menu.hidePopover(); show(''); }
       return true;
     }
 
@@ -143,8 +163,23 @@
       field.select();
     }
 
-    button.addEventListener('click', event => {
-      event.stopPropagation();
+    button.addEventListener('click', event => event.stopPropagation());
+    menu.children[0].onclick = () => copy(true);
+    menu.children[1].onclick = () => copy(false);
+    function copy(withCharacter) {
+      menu.hidePopover();
+      if (!isOn()) return;
+      let character = null;
+      if (withCharacter) {
+        character = inspect ? meveinInspectCode(data,
+          document.getElementById('in-name')?.firstChild?.textContent,
+          document.getElementById('in-sub')?.textContent) : readCharacter();
+        if (!character) {
+          show('bad', inspect ? 'Cannot read this character. Choose Copy Gear Only.' :
+            'Open your Character window (C) or choose Copy Gear Only.');
+          return;
+        }
+      }
       let equipment;
       try {
         equipment = capture(inspect);
@@ -152,20 +187,13 @@
         show('bad', error.message);
         return;
       }
-      const character = inspect ? meveinInspectCode(data,
-        document.getElementById('in-name')?.firstChild?.textContent,
-        document.getElementById('in-sub')?.textContent) : readCharacter();
-      if (!inspect && !character) {
-        show('bad', 'Open your Character window (C) too, then click Copy. Your level and stat points are read from it. Nothing was copied.');
-        return;
-      }
-      const text = meveinCopyText(data, equipment, character);
+      const text = (withCharacter ? '/playerstats code:' : '/viewgear code:') + meveinCopyText(data, equipment, character);
       if (!navigator.clipboard?.writeText) return offerText(text);
       navigator.clipboard.writeText(text).then(() => {
-        if (!inspect) return show('ok');
-        show('ok', character ? 'Copied gear, name, class and level. Stat points, Glory and perks are unavailable.' : 'Copied gear only. Use /viewgear.');
+        if (!inspect || !withCharacter) return show('ok');
+        show('ok', 'Copied gear, name, class and level. Stat points, Glory and perks are unavailable.');
       }, () => offerText(text));
-    });
+    }
 
     show('');
     if (!place()) {

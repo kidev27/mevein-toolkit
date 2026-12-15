@@ -1,0 +1,15 @@
+.win .head .mtk-pin-toggle { margin: 0 8px 0 auto; font: 600 11px Inter, sans-serif; padding: 3px 7px; }
+.mtk-pin-toggle[hidden], #mtk-pin-note[hidden], html:not([data-mtk-pins]) .mtk-pin-toggle { display: none; }
+.mtk-pin-toggle[aria-pressed=true] { color: #10201b; background: #e2c88a; }
+[data-pinning] .islot.has { cursor: pointer; outline: 1px dashed #cfb27899; }
+.islot.has[data-mtk-pinned] { outline: 2px solid #ffda83; outline-offset: -2px; }
+.islot.has[data-mtk-pinned]::after {
+  content: ''; position: absolute; top: -2px; left: calc(50% - 4px); width: 8px; height: 11px;
+  background: #ffda83; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 71%, 0 100%);
+  pointer-events: none; z-index: 2;
+}
+#mtk-pin-note {
+  position: fixed; top: 9%; left: 50%; transform: translateX(-50%); z-index: 10040;
+  padding: 7px 12px; color: #f6da98; background: #091813; border: 1px solid #a88f57;
+  font: 600 13px Inter, sans-serif; border-radius: 5px; pointer-events: none;
+}
