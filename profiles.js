@@ -144,7 +144,7 @@
     const next = await model.decode(raw);
     if (code.value !== raw) return;
     pending = next;
-    const tools = { gold: 'Gold Tracker', upgrade: 'Upgrade Planner', timers: 'Boss Timers', 'gear-export': 'Gear Export' };
+    const tools = { gold: 'Gold Tracker', upgrade: 'Upgrade Planner', timers: 'Boss Timers', 'gear-export': 'Gear Export', 'tooltip-image': 'Tooltip Images' };
     const names = Object.keys(tools).filter(id => next.layout.enabled[id] !== false).map(id => tools[id]);
     el('import').querySelector('small').textContent = 'Enabled tools: ' + (names.join(', ') || 'none') +
       '. Chat ' + (next.chat.enabled ? 'on' : 'off') + ', loot ' + (next.loot.enabled ? 'on' : 'off') +

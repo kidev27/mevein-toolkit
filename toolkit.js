@@ -21,6 +21,7 @@ const meveinToolkit = (() => {
     gold: 'M4 8a8 4 0 1 0 16 0a8 4 0 1 0-16 0M4 8v8a8 4 0 0 0 16 0V8M4 12a8 4 0 0 0 16 0',
     timers: 'M9 2h6M12 2v3m7 0 2 2m-1 7a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8 0 4-4',
     upgrade: 'M3 10l4-6h10l4 6-9 11ZM3 10h18M12 21 8 10l4-6 4 6-4 11',
+    'tooltip-image': 'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
     'gear-export': 'M9 4h6v4H9zM9 6H5v15h14V6h-4M9 12h6m-6 4h4',
     settings: 'M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9M9 4h4v4H9zM14 10h4v4h-4zM7 16h4v4H7z',
     close: 'M6 6l12 12M6 18 18 6',

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Hover an item and click the camera beside its tooltip to copy an image or save a PNG.
+- Click **Copy** beside the tool slot in Inspect to share another player's visible equipment with MeveinX.
+
 ## 0.13.1
 
 - Check GitHub for updates on each login and every 24 hours while playing. Switching characters or reloading a resumed session keeps the cached result.

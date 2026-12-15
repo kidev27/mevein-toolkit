@@ -14,8 +14,14 @@ async function check(browser, userscript, incoming) {
       <canvas id="game" style="position:fixed;inset:0"></canvas>
       <div id="login"><form id="login-form" hidden></form><div id="slots" hidden></div></div>
       <div id="hud" hidden><span id="name"></span><span id="gold">500</span></div>
+      <div id="inspwin" style="position:fixed;left:400px;top:200px;z-index:100" hidden>
+        <div id="in-name">River<span>★</span></div><div id="in-sub">Level 83 Dark Sigil</div><div id="in-eq"></div>
+      </div>
+      <div id="tip" style="display:none;position:fixed;left:450px;top:230px;pointer-events:none;font-size:12px;line-height:18px"></div>
       <div id="inv-eq"><div class="islot empty-corner"></div></div>
       <style>
+        #in-eq { display:grid; grid-template-columns:repeat(3,42px); }
+        #in-eq .islot { width:42px; height:42px; }
         #chat { position:fixed; bottom:14px; left:12px; width:400px; padding:8px; }
         #chat.faded { opacity: 0; }
         #chat-lines { height:200px; overflow:auto; }
@@ -70,6 +76,7 @@ async function check(browser, userscript, incoming) {
   assert.equal(checks, 0);
   await enter();
   assert.equal(await visible(), 4);
+  await require('./check-exports.cjs')(page);
   await page.locator('#chat-input').press(']');
   assert.equal(await visible(), 4);
   await page.locator('#mevein-timers [aria-label="Toolkit settings"]').click();

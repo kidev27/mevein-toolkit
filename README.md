@@ -30,7 +30,7 @@ Upgrading from Mevein Gold Tracker 0.2.x: the script was renamed, so Tampermonke
 
 ## Customize the Toolkit
 
-- **Tools** turns Gold Tracker, Boss Timers, Upgrade Planner and Gear Export on or off individually. Turning off Gold Tracker pauses a running session.
+- **Tools** turns Gold Tracker, Boss Timers, Upgrade Planner, Gear Export and Tooltip Images on or off individually. Turning off Gold Tracker pauses a running session.
 - **Layout** chooses which panels start minimized on the next load. **Snap to grid** shows a 16-pixel grid while dragging or resizing panels and customized chat. **Lock panel positions** also hides the chat handles. Settings can still be moved while locked.
 - **Chat** customizes the existing desktop chat window. Enable **Customize chat** to get started.
 - **Loot** highlights selected drops on the ground. Enable **Highlight ground loot** to get started.
@@ -98,13 +98,19 @@ Your gold comes from the wallet on screen. Material counts are read from your ba
 
 Mevein doesn't tell players the success chances, so the totals are the minimum: what the upgrade costs if every attempt succeeds. Materials are used up whether an attempt succeeds or fails. [Planner data and limits](docs/upgrade.md)
 
+## Copy an item image
+
+Hover an item in your bag, equipment or Inspect window, then click the camera on the edge of the tooltip nearest the item. The preview stays open when you move away. Choose **Copy image** and paste into Discord with Ctrl+V, or **Save PNG** if your browser blocks clipboard access. The Toolkit draws the image locally from the tooltip and never uploads it. Disable the camera under **Settings → Tools → Tooltip Images**.
+
 ## Copy your character and gear for Discord
 
 Open your Character window (<kbd>C</kbd>) and your inventory, then click **Copy** in the empty square beside your tool slot. The toolkit reads your class, level, attribute points, glory and name from the Character window and the tooltips of your worn gear, mount and pet, and copies them as one line. In Discord, paste it into `/playerstats code:` for a character sheet, or run `/viewgear` and paste it for a collage of your gear as item cards. The button turns green and says "Copied". If the Character window isn't open, a red note says to open it, and nothing is copied. If any piece can't be read, a red note beside it says which one, and nothing is copied. The game must be in English. The tool isn't exported. [Gear export format and limits](docs/gear-export.md)
 
+When inspecting another player, click **Copy** beside the tool slot in **Inspect**. The code includes their visible gear, name, class and level. Inspect omits allocated points, Glory and guild perks, so a character sheet may show incomplete stats. If the character details cannot be read, use the gear-only code with `/viewgear`.
+
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Only display preferences are saved. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and the Character window and the tooltips of your worn gear when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Only display preferences are saved. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
 
 ## Development
 
@@ -124,7 +130,8 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [toolkit.css](toolkit.css) | Styles the settings panel. |
 | [gear-export-data.js](gear-export-data.js) | Gear names and IDs, generated from the MeveinX bot's catalog. |
 | [gear-export-code.js](gear-export-code.js) | Turns a gear tooltip into a MeveinX share code. |
-| [gear-export.js](gear-export.js) | The **Copy** button in the inventory. |
+| [gear-export.js](gear-export.js) | The **Copy** buttons in Inventory and Inspect. |
+| [tooltip-image.js](tooltip-image.js) | Item image preview, clipboard and PNG export. |
 | [gear-export.css](gear-export.css) | Styles the button and its message. |
 | [docs/gear-export.md](docs/gear-export.md) | Gear export format, limits, and manual verification. |
 | [tracker.js](tracker.js) | Reads the HUD and manages session state and controls. |

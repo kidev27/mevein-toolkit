@@ -125,3 +125,11 @@ function meveinCopyText(data, equipment, character) {
   const order = equipment.slice().sort((a, b) => data.slots.indexOf(a.slot) - data.slots.indexOf(b.slot));
   return [character, ...order.map(({ code }) => code)].filter(Boolean).join(' ');
 }
+
+// Inspect does not expose invested points or perks. Never substitute the viewer's sheet.
+function meveinInspectCode(data, name, sub) {
+  const match = sub?.trim().match(/^Level\s+(\d+)\s+(.+)$/);
+  const id = match && data.character.classes[match[2].toLowerCase()];
+  if (typeof id !== 'string' || !name?.trim()) return null;
+  return `mvc1:${id}:l${match[1]}:name-${encodeURIComponent(name.trim())}`;
+}
