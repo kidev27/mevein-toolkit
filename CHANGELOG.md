@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Copy Character copies a full `/playerstats` command. Copy Gear Only copies plain item codes for the `/viewgear` import box.
+- Use the pushpin in Inventory or Storage to show pinned items first on each page or tab. Matching uses locally available item details when serials are unavailable.
+
 ## 0.14.1
 
 - Fix profile saving and settings sharing after dragging a panel past the top or left screen edge. Existing layouts work without a reset.

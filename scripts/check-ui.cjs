@@ -18,6 +18,14 @@ async function check(browser, userscript, incoming) {
         <div id="in-name">River<span>★</span></div><div id="in-sub">Level 83 Dark Sigil</div><div id="in-eq"></div>
       </div>
       <div id="tip" style="display:none;position:fixed;left:450px;top:230px;pointer-events:none;font-size:12px;line-height:18px"></div>
+      <div id="inv" hidden style="position:fixed;top:150px;left:40px;z-index:30000">
+        <div class="head"><button class="x">×</button></div>
+        <div id="inv-bag"></div>
+      </div>
+      <div id="vault" hidden style="position:fixed;top:150px;left:240px;z-index:30000">
+        <div class="head"><button class="x">×</button></div>
+        <div id="vault-bag"></div>
+      </div>
       <div id="inv-eq"><div class="islot empty-corner"></div></div>
       <style>
         #in-eq { display:grid; grid-template-columns:repeat(3,42px); }
@@ -394,6 +402,7 @@ async function check(browser, userscript, incoming) {
   await enter();
   await notice.getByText(/9\.10\.3/).waitFor({ timeout: 3000 });
   assert.equal(checks, 6);
+  await require('./check-pins.cjs')(page, load, enter);
   assert.deepEqual(errors, []);
   await page.close();
   return exported;
@@ -404,7 +413,7 @@ async function check(browser, userscript, incoming) {
   try {
     const code = await check(browser, false);
     await check(browser, true, code);
-    console.log('Login, settings, updates, chat, loot and profile checks passed for both builds.');
+    console.log('Login, settings, updates, chat, loot, profiles, exports and pin checks passed for both builds.');
   } finally {
     await browser.close();
   }

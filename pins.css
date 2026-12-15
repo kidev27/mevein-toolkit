@@ -1,0 +1,26 @@
+.win .head .mtk-pin-toggle {
+  display: grid; place-items: center; width: 26px; height: 24px; padding: 0;
+  margin: 0 8px 0 auto; color: #f5d78d; cursor: pointer;
+}
+.win .head .mtk-pin-toggle[hidden], #mtk-pin-note[hidden],
+html:not([data-mtk-pins]) .win .head .mtk-pin-toggle { display: none; }
+.win .head .mtk-pin-toggle[aria-pressed=true] { color: #10201b; background: #e2c88a; }
+[data-pinning] .islot.has { cursor: pointer; outline: 1px dashed #cfb27899; }
+/* Reorder only the rendered grid. The game indexes its original child nodes by slot. */
+:is(#inv-bag, #vault-bag) .islot.has[data-mtk-pinned] {
+  order: -1; outline: 1px solid #ffda83; outline-offset: -1px;
+}
+.mtk-pin-toggle::before, .islot.has[data-mtk-pinned]::after {
+  content: ''; display: block; width: 16px; height: 16px;
+  background: currentColor; pointer-events: none; transform: rotate(40deg);
+  clip-path: polygon(19% 0,81% 0,81% 15%,71% 15%,71% 42%,92% 58%,92% 65%,56% 65%,50% 100%,44% 65%,8% 65%,8% 58%,29% 42%,29% 15%,19% 15%);
+}
+.islot.has[data-mtk-pinned]::after {
+  position: absolute; top: 0; left: calc(50% - 6px); width: 12px; height: 12px;
+  background: #ffda83; z-index: 2;
+}
+#mtk-pin-note {
+  position: fixed; top: 9%; left: 50%; transform: translateX(-50%); z-index: 10040;
+  padding: 7px 12px; color: #f6da98; background: #091813; border: 1px solid #a88f57;
+  font: 600 13px Inter, sans-serif; border-radius: 5px; pointer-events: none;
+}
