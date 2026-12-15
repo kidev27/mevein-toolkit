@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Enable **Settings → Loot** for ground item rings and labels. Customize boss, rare and material colors, label size, minimum quality and individual items.
+
 ## 0.11.0
 
 - Get in-game notifications for new Toolkit releases. Open **Settings → Updates** to check now, read release notes or skip a version. Daily checks run automatically while playing.
