@@ -30,7 +30,7 @@ const meveinRelease = (() => {
   const root = document.documentElement;
   const panel = document.querySelector('#mevein-toolkit [data-section="updates"]');
   const playing = () => root.hasAttribute('data-mtk-playing');
-  let cached = {}, skipped, later, busy = false, timer;
+  let cached = {}, skipped, later, openedTag, busy = false, timer;
   function read() {
     try {
       const entry = JSON.parse(localStorage.getItem(key));
@@ -64,13 +64,14 @@ const meveinRelease = (() => {
     <p role="status"></p>
     <div class="mtk-release" hidden>
       <a target="_blank" rel="noopener noreferrer"></a>
+      <button type="button" data-reload hidden>Reload</button>
       <small></small>
       <details><summary>What's new</summary><p></p></details>
       <button type="button">Skip this version</button>
     </div>`;
   const check = panel.querySelector('button');
   const release = panel.querySelector('.mtk-release');
-  const skip = release.querySelector('button');
+  const skip = release.querySelector('button:last-child');
   const link = release.querySelector('a');
   panel.querySelector('span').textContent = installed;
   link.textContent = script ? 'Update in Tampermonkey ↗' : 'Open GitHub release ↗';
@@ -83,8 +84,19 @@ const meveinRelease = (() => {
   notice.setAttribute('role', 'status');
   notice.hidden = true;
   notice.innerHTML = `<strong>Mevein Toolkit update</strong><span></span>
-    <div><button type="button">What's new</button> <a target="_blank" rel="noopener noreferrer">Update ↗</a> <button type="button">Later</button></div>`;
+    <div><button type="button">What's new</button> <a target="_blank" rel="noopener noreferrer">Update ↗</a>
+      <button type="button" data-reload hidden>Reload</button> <button type="button">Later</button></div>`;
   document.body.append(notice);
+  const noticeLink = notice.querySelector('a');
+  const reloadButtons = [release, notice].map(surface => surface.querySelector('[data-reload]'));
+  for (const updateLink of [link, noticeLink]) {
+    updateLink.onclick = () => {
+      openedTag = cached.tag;
+      // Let the link open its destination before switching the action.
+      setTimeout(render, 0);
+    };
+  }
+  for (const button of reloadButtons) button.onclick = () => location.reload();
   function dismiss() {
     later = cached.tag;
     try { sessionStorage.setItem(key + '.later', later); } catch { /* Session only. */ }
@@ -118,7 +130,10 @@ const meveinRelease = (() => {
     release.querySelector('details p').textContent = notes || 'See GitHub for release notes.';
     link.href = script ? 'https://raw.githubusercontent.com/' + repo + '/' + tag + '/mevein-toolkit.user.js'
       : 'https://github.com/' + repo + '/releases/tag/' + tag;
-    notice.querySelector('a').href = link.href;
+    noticeLink.href = link.href;
+    const reloadReady = openedTag === tag;
+    link.hidden = noticeLink.hidden = reloadReady;
+    for (const button of reloadButtons) button.hidden = !reloadReady;
   }
 
   async function refresh(force = false) {
