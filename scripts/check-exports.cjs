@@ -34,7 +34,7 @@ module.exports = async function checkExports(page) {
       }));
       tip.style.display = 'block';
     };
-    inspect.onmouseleave = () => { tip.style.display = 'none'; };
+    slot.onmouseleave = inspect.onmouseleave = () => { tip.style.display = 'none'; };
     Object.defineProperty(navigator, 'clipboard', { value: {
       writeText: async text => { window.copied = text; },
       write: async ([item]) => {
@@ -51,16 +51,15 @@ module.exports = async function checkExports(page) {
   async function checkPosition() {
     await camera.waitFor({ state: 'visible', timeout: 3000 });
     const icon = await camera.boundingBox();
-    for (const target of [slot, page.locator('#tip')]) {
-      const box = await target.boundingBox();
-      assert.ok(icon.x + icon.width <= box.x || icon.x >= box.x + box.width ||
-        icon.y + icon.height <= box.y || icon.y >= box.y + box.height);
-    }
+    const box = await page.locator('#tip').boundingBox();
+    assert.ok(icon.x >= box.x && icon.y >= box.y);
+    assert.ok(icon.x + icon.width <= box.x + box.width && icon.y + icon.height <= box.y + box.height);
+    const inset = await camera.evaluate(node => parseFloat(getComputedStyle(node).right));
+    assert.equal(inset, 7);
   }
   await checkPosition();
   await page.mouse.move(1, 1);
-  await page.waitForTimeout(220);
-  assert.equal(await camera.isVisible(), false, 'Camera should disappear promptly after leaving gear');
+  await camera.waitFor({ state: 'hidden', timeout: 1000 });
   // A material mentioning gear in its description must not show a camera.
   for (const lines of [
     ["Flame King's Crown ×20", "Used for: upgrading Red gear", "Amount: 20"],
@@ -84,7 +83,7 @@ module.exports = async function checkExports(page) {
     await slot.evaluate((el, lines) => { el.testLines = lines; }, lines);
     await slot.hover();
     await checkPosition();
-    await camera.click();
+    await camera.click({ timeout: 3000 });
     assert.equal(await page.locator('#mti-preview canvas').getAttribute('aria-label'), lines[0]);
     await page.keyboard.press('Escape');
   }
@@ -94,10 +93,11 @@ module.exports = async function checkExports(page) {
   await page.locator('#tip').evaluate(node => { node.style.top = '0px'; });
   await slot.hover();
   await checkPosition();
-  const button = await camera.boundingBox();
-  await page.mouse.move(button.x + button.width / 2, button.y + button.height / 2, { steps: 14 });
-  await page.waitForTimeout(180);
-  assert.equal(await camera.isVisible(), true, 'Camera should stay visible while hovered');
+  const card = await page.locator('#tip').boundingBox();
+  await page.mouse.move(card.x + 12, card.y + 32, { steps: 14 });
+  await page.waitForTimeout(500);
+  assert.equal(await camera.isVisible(), true, 'Camera stays visible while the pointer rests on the tooltip');
+  assert.equal(await page.locator('#tip').evaluate(el => el.style.display), 'none', 'The game tried to hide the tooltip');
   await camera.click({ timeout: 3000 });
   const canvas = page.locator('#mti-preview canvas');
   assert.equal(await canvas.getAttribute('aria-label'), weapon[0]);

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Move the camera into the item tooltip and keep it visible while hovering over the card.
+
 ## 0.15.0
 
 - Copy Character copies a full `/playerstats` command. Copy Gear Only copies plain item codes for the `/viewgear` import box.
