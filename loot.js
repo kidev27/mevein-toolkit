@@ -15,20 +15,25 @@
   const valid = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
   let saved;
   try { saved = JSON.parse(localStorage.getItem(key)); } catch { /* Session only. */ }
-  const prefs = {
-    enabled: saved?.enabled === true,
-    size: Number.isInteger(saved?.size) && saved.size >= 11 && saved.size <= 22 ? saved.size : 14,
-    quality: Number.isInteger(saved?.quality) && saved.quality >= 0 && saved.quality <= 100 ? saved.quality : 0,
-    groups: {}, items: Object.create(null)
-  };
-  for (const [id, [, color]] of Object.entries(groups)) {
-    const value = saved?.groups?.[id];
-    prefs.groups[id] = { on: value?.on !== false, color: valid(value?.color) ? value.color : color };
-  }
-  for (const [id, value] of Object.entries(saved?.items || {})) {
-    if (catalog[id] && (valid(value) || value === false)) prefs.items[id] = value;
-  }
+  function load(saved) {
+    const prefs = {
+      enabled: saved?.enabled === true,
+      size: Number.isInteger(saved?.size) && saved.size >= 11 && saved.size <= 22 ? saved.size : 14,
+      quality: Number.isInteger(saved?.quality) && saved.quality >= 0 && saved.quality <= 100 ? saved.quality : 0,
+      groups: {}, items: Object.create(null)
+    };
+    for (const [id, [, color]] of Object.entries(groups)) {
+      const value = saved?.groups?.[id];
+      prefs.groups[id] = { on: value?.on !== false, color: valid(value?.color) ? value.color : color };
+    }
+    for (const [id, value] of Object.entries(saved?.items || {})) {
+      if (catalog[id] && (valid(value) || value === false)) prefs.items[id] = value;
+    }
 
+    return prefs;
+  }
+  let prefs = load(saved);
+  const controls = [];
   section.innerHTML = `
     <label class="mtk-setting"><b>Highlight ground loot</b><input type="checkbox" role="switch" id="mtl-on"></label>
     <small id="mtl-status">Only visible, unlocked item drops. Pickup stays manual.</small>
@@ -43,7 +48,7 @@
     <div id="mtl-results"></div><div id="mtl-items"></div>`;
   const find = id => section.querySelector('#mtl-' + id);
   const enabled = find('on');
-  enabled.checked = prefs.enabled;
+  controls.push(() => { enabled.checked = prefs.enabled; });
   enabled.onchange = () => { prefs.enabled = enabled.checked; save(); };
   for (const [id, [label]] of Object.entries(groups)) {
     const row = document.createElement('div');
@@ -51,19 +56,19 @@
     row.innerHTML = `<label class="mtk-setting">${label}<input type="checkbox" role="switch"></label>
       <input type="color" aria-label="${label} color">`;
     const [box, color] = row.querySelectorAll('input');
-    const group = prefs.groups[id];
-    box.checked = group.on;
-    color.value = group.color;
-    box.onchange = () => { group.on = box.checked; save(); };
-    color.oninput = () => { group.color = color.value; save(); };
+    controls.push(() => {
+      box.checked = prefs.groups[id].on;
+      color.value = prefs.groups[id].color;
+    });
+    box.onchange = () => { prefs.groups[id].on = box.checked; save(); };
+    color.oninput = () => { prefs.groups[id].color = color.value; save(); };
     find('groups').append(row);
   }
   section.querySelectorAll('input[type=range]').forEach((input, index) => {
     const id = index ? 'quality' : 'size';
     const output = input.previousElementSibling;
-    input.value = prefs[id];
     const show = () => { output.textContent = prefs[id] ? prefs[id] + (index ? '%' : 'px') : 'Off'; };
-    show();
+    controls.push(() => { input.value = prefs[id]; show(); });
     input.oninput = () => { prefs[id] = input.valueAsNumber; show(); save(); };
   });
 
@@ -117,7 +122,18 @@
     }
     if (!results.childElementCount) results.textContent = 'No more matching items';
   };
-  showItems();
+  function sync() {
+    for (const update of controls) update();
+    search.value = '';
+    find('results').replaceChildren();
+    showItems();
+  }
+  sync();
+  meveinProfiles.register('loot', () => prefs, next => {
+    prefs = load(next);
+    sync();
+    save();
+  });
 
   // Only display rules cross into the renderer. No game data enters storage.
   function apply() {

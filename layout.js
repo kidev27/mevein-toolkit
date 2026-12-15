@@ -128,6 +128,9 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
   window.addEventListener('resize', fit);
   return {
     fit,
+    snapshot() { return { ...saved }; },
+    collapsed() { return minimized; },
+    restore(value) { saved = { ...value }; remember(); fit(); },
     reset() { saved = {}; remember(); fit(); },
     setMinimized(value) {
       minimized = value;

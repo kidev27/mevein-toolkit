@@ -5,7 +5,7 @@ const path = require('node:path');
 const manifest = require('../manifest.json').content_scripts[0];
 const file = name => path.resolve(__dirname, '..', name);
 
-async function check(browser, userscript) {
+async function check(browser, userscript, incoming) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -288,15 +288,91 @@ async function check(browser, userscript) {
   assert.equal(await markers.innerText(), 'Refinement Stone');
   await page.locator('#mtl-on').click();
   await count(0);
+  // A saved snapshot and code should restore the interface without transferring inventory.
+  await page.evaluate(n => {
+    localStorage.setItem('mevein-toolkit.upgrade.v2', JSON.stringify({
+      characters: { Hero: { have: { refine_stone: n } } }, smith: 'guild', from: 4, item: 'sword_2'
+    }));
+    localStorage.setItem('mevein-gold-tracker.layout.v1', JSON.stringify({ left: 750, top: 45, width: 320 }));
+  }, userscript ? 22 : 11);
+  await load();
+  await enter();
+  const profiles = page.locator('[data-view=profiles]');
+  const click = id => page.locator('#mtp-' + id).click({ timeout: 3000 });
+  await page.keyboard.press(']');
+  await page.locator('[data-view=chat]').click();
+  await page.locator('[name=enabled]').click();
+  await page.locator('[data-view=alerts]').click();
+  await page.locator('[value=alerts]').click();
+  await page.locator('[data-view=loot]').click();
+  await page.locator('#mtl-on').click();
+  await profiles.click();
+  await page.locator('#mtp-name').fill('Farming');
+  await click('save');
+  await click('share');
+  await page.waitForFunction(() => document.getElementById('mtp-code').value.startsWith('mtk1:'), null, { timeout: 3000 });
+  const exported = await page.locator('#mtp-code').inputValue();
+  await page.locator('[data-view=layout]').click();
+  await page.locator('.mtk-reset').click();
+  await page.locator('[name=snap]').click();
+  await page.locator('[data-view=loot]').click();
+  await page.locator('#mtl-on').click();
+  await profiles.click();
+  await click('use');
+  assert.ok(await page.locator('#mtl-on').isChecked());
+  assert.ok(await page.locator('[name=snap]').isChecked());
+  assert.equal((await page.locator('#mevein-gold-tracker').boundingBox()).x, 750);
+  await click('undo');
+  assert.equal(await page.locator('#mtl-on').isChecked(), false);
+  await page.locator('#mtp-code').fill('mtk1:invalid');
+  await click('preview');
+  await page.getByText('Invalid or incomplete settings code.').waitFor({ timeout: 3000 });
+  assert.equal(await page.locator('#mtp-apply').isVisible(), false);
+  await page.setViewportSize({ width: 700, height: 650 });
+  await page.locator('#mtp-code').fill(incoming || exported);
+  await click('preview');
+  await page.locator('#mtp-apply').waitFor({ timeout: 3000 });
+  assert.equal(await page.locator('#mtl-on').isChecked(), false);
+  await click('apply');
+  assert.ok(await page.locator('#mtl-on').isChecked());
+  assert.ok(await page.locator('[value=alerts]').isChecked());
+  assert.ok(await page.locator('[name=enabled]').isChecked());
+  const position = await page.locator('#mevein-gold-tracker').boundingBox();
+  assert.ok(position.x >= 0 && position.x + position.width <= 700);
+  await load();
+  await enter();
+  const planner = await page.evaluate(() => JSON.parse(localStorage.getItem('mevein-toolkit.upgrade.v2')));
+  assert.equal(planner.characters.Hero.have.refine_stone, userscript ? 22 : 11);
+  assert.equal(planner.smith, 'guild');
+  assert.ok(await page.locator('#mtl-on').isChecked());
+  assert.equal(await page.locator('#mtp-select').inputValue(), 'Farming');
+  await page.keyboard.press(']');
+  await profiles.click();
+  await page.locator('#mtp-name').fill('farming');
+  await click('save');
+  assert.equal(await page.locator('#mtp-select option').count(), 1);
+  page.once('dialog', dialog => dialog.accept('Bosses'));
+  await click('rename');
+  assert.equal(await page.locator('#mtp-select').inputValue(), 'Bosses');
+  page.once('dialog', dialog => dialog.accept());
+  await click('update');
+  await click('export');
+  await page.waitForFunction(() => document.getElementById('mtp-code').value.startsWith('mtk1:'), null, { timeout: 3000 });
+  page.once('dialog', dialog => dialog.accept());
+  await click('delete');
+  assert.equal(await page.locator('#mtp-library').isVisible(), false);
+  assert.equal(await page.locator('#mtp-undo').isEnabled(), true);
   assert.deepEqual(errors, []);
   await page.close();
+  return exported;
 }
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
-    for (const userscript of [false, true]) await check(browser, userscript);
-    console.log('Login, settings, updates, chat and loot checks passed for both builds.');
+    const code = await check(browser, false);
+    await check(browser, true, code);
+    console.log('Login, settings, updates, chat, loot and profile checks passed for both builds.');
   } finally {
     await browser.close();
   }

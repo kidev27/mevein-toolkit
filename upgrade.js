@@ -57,6 +57,7 @@
   const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.upgrade-layout.v1', width: 420, align: 'right' });
   const isOn = meveinToolkit.register({
     panel, layout,
+    setCollapsed(value) { minimized = value; layout.setMinimized(value); },
     id: 'upgrade',
     name: 'Upgrade Planner',
     description: 'Gold and materials for the next upgrade and up to +9.',
@@ -282,6 +283,14 @@
     );
     ui.compact.textContent = `${item.name} +${next.from} → +${next.to} · ${refresh || (missing.length ? `need ${missing[0]}` : 'Ready')}`;
   }
+
+  meveinProfiles.register('planner', () => ({ item: state.item, from: state.from, smith: state.smith }), next => {
+    choose({
+      item: Object.hasOwn(data.items, next.item) ? next.item : '',
+      from: Math.min(next.from ?? 0, maxPlus - 1),
+      smith: Object.hasOwn(data.rules.smiths, next.smith) ? next.smith : 'town'
+    });
+  });
 
   function choose(changes) {
     notice = '';

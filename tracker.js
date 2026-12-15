@@ -43,6 +43,7 @@
   const layout = createMeveinTrackerLayout(panel, { key: 'mevein-gold-tracker.layout.v1' });
   const isOn = meveinToolkit.register({
     panel, layout,
+    setCollapsed(value) { minimized = value; layout.setMinimized(value); },
     id: 'gold',
     name: 'Gold Tracker',
     description: 'Net gold and gold per hour for a farming session.',

@@ -46,6 +46,7 @@
   const layout = createMeveinTrackerLayout(panel, { key: 'mevein-toolkit.timers-layout.v1', width: 292, align: 'left' });
   const enabled = meveinToolkit.register({
     panel, layout,
+    setCollapsed(value) { minimized = value; setMinimized(); },
     id: 'timers', name: 'Boss Timers', description: 'Track your Werewolf cooldown and estimated Crypt reopening.',
     onChange: () => update(true)
   });
@@ -83,6 +84,12 @@
     } catch { /* Keep the selection for this session. */ }
     enableSound();
   };
+
+  meveinProfiles.register('alerts', () => ({ alerts: alerts.checked, sound: sound.checked }), next => {
+    alerts.checked = next.alerts === true;
+    sound.checked = next.sound === true;
+    alerts.onchange();
+  });
 
   function chime() {
     if (!sound.checked || audio?.state !== 'running') return;
