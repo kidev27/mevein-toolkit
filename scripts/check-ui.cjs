@@ -217,6 +217,22 @@ async function check(browser, userscript, incoming) {
   assert.equal(await notice.locator('a').getAttribute('href'), userscript
     ? 'https://raw.githubusercontent.com/kidev27/mevein-toolkit/v9.10.0/mevein-toolkit.user.js'
     : 'https://github.com/kidev27/mevein-toolkit/releases/tag/v9.10.0');
+  const updateLink = () => page.locator('.mtk-release a');
+  const confirmReloadActions = async link => {
+    const url = await link.getAttribute('href');
+    await page.context().route(url, route => route.fulfill({ body: 'Update fixture' }));
+    const opened = page.waitForEvent('popup', { timeout: 3000 });
+    await link.click();
+    const popup = await opened;
+    await popup.waitForURL(url, { timeout: 3000 });
+    await popup.close();
+    await notice.getByRole('button', { name: 'Reload', exact: true }).waitFor({ timeout: 3000 });
+    await page.locator('.mtk-release').getByRole('button', { name: 'Reload', exact: true }).waitFor({ timeout: 3000 });
+    assert.equal(await notice.locator('a').isVisible(), false);
+    assert.equal(await updateLink().isVisible(), false);
+    await page.context().unroute(url);
+  };
+  await confirmReloadActions(notice.locator('a'));
   await notice.locator('button').first().click();
   assert.equal(await page.locator('.mtk-release details p').innerText(), 'New features <iframe>');
   assert.equal(await notice.isVisible(), false);
@@ -403,6 +419,17 @@ async function check(browser, userscript, incoming) {
   await notice.getByText(/9\.10\.3/).waitFor({ timeout: 3000 });
   assert.equal(checks, 6);
   await require('./check-pins.cjs')(page, load, enter);
+  await page.evaluate(() => {
+    document.getElementById('inv').hidden = true;
+    document.getElementById('vault').hidden = true;
+  });
+  await page.keyboard.press('Escape');
+  await page.keyboard.press(']');
+  await page.locator('[data-view=updates]').click();
+  await confirmReloadActions(updateLink());
+  const reloaded = page.waitForEvent('framenavigated', { timeout: 3000 });
+  await notice.getByRole('button', { name: 'Reload', exact: true }).click();
+  assert.equal((await reloaded).url(), 'https://mevein.com/play');
   assert.deepEqual(errors, []);
   await page.close();
   return exported;

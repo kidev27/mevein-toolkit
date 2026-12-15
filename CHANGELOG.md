@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Show a Reload button after opening the update link from the notification or Updates tab.
+
 ## 0.15.1
 
 - Move the camera into the item tooltip and keep it visible while hovering over the card.
