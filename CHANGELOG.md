@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.13.0
 
 - Open **Settings → Profiles** to save named setups, switch layouts, share settings codes across devices and undo the last application.
 
