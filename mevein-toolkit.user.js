@@ -3296,7 +3296,10 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   const stores = { cv: 'cvault', cv2: 'cvault2', v: 'vault', av2: 'avault2' };
   const state = () => (typeof unsafeWindow === 'undefined' ? window : unsafeWindow).m2?.state;
   const current = () => root.hasAttribute('data-mtk-pins') && root.hasAttribute('data-mtk-playing');
-  const keyFor = s => s?.myId > 0 ? 'mevein-toolkit.pins.v1.' + s.myId : '';
+  const keyFor = s => {
+    const name = typeof s?.myName === 'string' ? s.myName.trim().normalize('NFC').toLowerCase() : '';
+    return s?.myId > 0 && name ? 'mevein-toolkit.pins.v2.' + name : '';
+  };
   let key, pins = new Map(), editing, frame, timer, settleTimer;
   const missing = new Map();
   let previousCounts;
@@ -3323,12 +3326,13 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     timer = setTimeout(() => { note.hidden = true; }, 3200);
   }
 
-  // Ordinary items may have no serial. Match the complete item, independent
-  // of object property order and inventory position.
+  // Ordinary items may have no serial. Ignore inventory lock and binding UI
+  // flags, which can change without changing the item itself.
   function identity(item) {
     if (!item?.id) return null;
     if (item.sn) return JSON.stringify([item.id, item.sn]);
-    return JSON.stringify(item, (_, value) => {
+    const { locked, bindChecked, ...details } = item;
+    return JSON.stringify(details, (_, value) => {
       if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
       return Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]]));
     });
@@ -3367,8 +3371,9 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
 
   function store(next) {
     try {
-      if (next.size) localStorage.setItem(key, JSON.stringify([...next.entries()]));
-      else localStorage.removeItem(key);
+      // Persist an empty list too, so an intentionally cleared library
+      // cannot import the old session's pins again on the next login.
+      localStorage.setItem(key, JSON.stringify([...next.entries()]));
       pins = next;
       return true;
     } catch { message('Could not save pins in this browser.'); return false; }
@@ -3508,6 +3513,33 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     }
   }
 
+  function restorePins(s) {
+    const restored = new Map();
+    if (!key) return restored;
+    try {
+      const saved = localStorage.getItem(key);
+      const legacy = saved === null ? localStorage.getItem('mevein-toolkit.pins.v1.' + s.myId) : null;
+      const records = JSON.parse(saved ?? legacy);
+      if (!Array.isArray(records)) return restored;
+      for (const entry of records) {
+        const [id, savedPin] = Array.isArray(entry) ? entry : [entry, ''];
+        if (typeof id !== 'string') continue;
+        let record;
+        try { record = JSON.parse(id); } catch { continue; }
+        const fingerprint = Array.isArray(record)
+          ? typeof record[0] === 'string' && record[1] && JSON.stringify(record)
+          : identity(record);
+        if (!fingerprint) continue;
+        const label = typeof savedPin === 'string' ? savedPin : savedPin?.label;
+        const icon = savedPin?.icon;
+        restored.set(fingerprint, { label: typeof label === 'string' ? label : '',
+          icon: typeof icon === 'string' && /^data:image\/png;base64,[a-z0-9+/=]+$/i.test(icon) ? icon : undefined });
+      }
+      if (legacy !== null) store(restored);
+    } catch { message('Could not read saved pins.'); }
+    return restored;
+  }
+
   function refresh() {
     frame = null;
     const s = current() && state();
@@ -3515,28 +3547,14 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     if (key !== nextKey) {
       mode(null);
       key = nextKey;
-      pins = new Map();
+      pins = restorePins(s);
       missing.clear();
       previousCounts = undefined;
-      try {
-        const saved = key && JSON.parse(localStorage.getItem(key));
-        if (Array.isArray(saved)) for (const entry of saved) {
-          const [id, savedPin] = Array.isArray(entry) ? entry : [entry, ''];
-          if (typeof id !== 'string') continue;
-          const record = JSON.parse(id);
-          if (typeof (Array.isArray(record) ? record[0] : record?.id) === 'string') {
-            const label = typeof savedPin === 'string' ? savedPin : savedPin?.label;
-            const icon = savedPin?.icon;
-            pins.set(id, { label: typeof label === 'string' ? label : '',
-              icon: typeof icon === 'string' && /^data:image\/png;base64,[a-z0-9+/=]+$/i.test(icon) ? icon : undefined });
-          }
-        }
-      } catch { message('Could not read saved pins.'); }
     }
     if (editing && !editing.panel.getClientRects().length) mode(null);
     if (!current()) note.hidden = true;
     const visible = grids.filter(group => group.panel.getClientRects().length);
-    const ready = key && Array.isArray(s.bag) && s.bag.length;
+    const ready = key && Array.isArray(s.bag) && s.bag.length && s.invVersion !== 0;
     const counts = ready && pins.size && visible.length ? inventory(s, pins.keys()) : null;
     matchPins(counts, ready && Object.values(stores).every(name => s[name]?.length));
     if (counts) previousCounts = counts;

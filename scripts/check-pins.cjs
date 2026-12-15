@@ -10,9 +10,9 @@ module.exports = async function checkPins(page, load, enter) {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.deepEqual(await pinned.evaluateAll(nodes => nodes.map(n => n.dataset.ref)), ref ? [ref] : []);
   };
-  async function render(bag, personal = null, shared = null, myId = 7, bagPage = 0, storageTab = null) {
-    await page.evaluate(({ bag, personal, shared, myId, bagPage, storageTab }) => {
-      window.m2 = { state: { myId, bag, cvault: [personal], vault: [shared], cvault2: [null], avault2: [null] } };
+  async function render(bag, personal = null, shared = null, myId = 7, bagPage = 0, storageTab = null, myName = myId === 8 ? 'Other' : 'Hero') {
+    await page.evaluate(({ bag, personal, shared, myId, bagPage, storageTab, myName }) => {
+      window.m2 = { state: { myId, myName, bag, cvault: [personal], vault: [shared], cvault2: [null], avault2: [null] } };
       function renderGrid(name, bagPage, storageTab) {
         const start = bagPage * 2;
         const panel = document.getElementById(name);
@@ -46,7 +46,7 @@ module.exports = async function checkPins(page, load, enter) {
       for (const button of document.querySelectorAll('#inv-pages button')) {
         button.onclick = () => renderGrid('inv', Number(button.dataset.page));
       }
-    }, { bag, personal, shared, myId, bagPage, storageTab });
+    }, { bag, personal, shared, myId, bagPage, storageTab, myName });
   }
   async function checkFirst(id, ref) {
     const grid = page.locator('#' + id + '-bag');
@@ -82,7 +82,19 @@ module.exports = async function checkPins(page, load, enter) {
   await checkFirst('vault', 'v:0');
   await load();
   await enter();
-  await render([other], null, first);
+  // The next login can have a different world ID and an empty initial state.
+  await render([], null, null, 71);
+  await wait(null);
+  await render([other], null, { ...first, locked: true, bindChecked: true }, 71);
+  await wait('v:0');
+  await page.evaluate(() => {
+    document.getElementById('login').hidden = false;
+    document.getElementById('hud').hidden = true;
+  });
+  await wait(null);
+  await render([], null, null, 72);
+  await enter();
+  await render([other], null, first, 72);
   await wait('v:0');
   await render([other], null, first, 8);
   await wait(null);
@@ -208,12 +220,14 @@ module.exports = async function checkPins(page, load, enter) {
       pages.append(button);
     }
   });
-  await render([other, null, ...legacy]);
+  await render([other, null, ...legacy], null, null, 7, 0, null, 'Legacy Hero');
   await page.waitForFunction(() => {
     const shelf = document.getElementById('mtk-pinned-bag');
     return shelf?.querySelector('img[src]')?.complete && shelf.scrollHeight > shelf.clientHeight;
   }, null, { timeout: 5000 });
   assert.equal(await shortcut.count(), 12);
+  const migrated = await page.evaluate(() => JSON.parse(localStorage.getItem('mevein-toolkit.pins.v2.legacy hero')));
+  assert.equal(migrated.length, 12);
   assert.equal(await shortcut.first().evaluate(tile => tile.offsetWidth), 36);
   assert.ok(await page.locator('#mtk-pinned-bag').evaluate(shelf =>
     shelf.clientHeight <= 80 && shelf.scrollWidth <= shelf.clientWidth));
