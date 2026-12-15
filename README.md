@@ -35,7 +35,7 @@ Upgrading from Mevein Gold Tracker 0.2.x: the script was renamed, so Tampermonke
 - **Chat** customizes the existing desktop chat window. Enable **Customize chat** to get started.
 - **Loot** highlights selected drops on the ground. Enable **Highlight ground loot** to get started.
 - **Alerts** controls Boss Timers reminders and optional sound.
-- **Updates** checks the latest published Toolkit release when you enter the game and every 24 hours while playing. Results are cached across reloads. **Check now** refreshes immediately. The check never installs software.
+- **Updates** checks the latest published Toolkit release when you enter the game after each login and every 24 hours while playing. Resuming a tab after a reload or switching characters reuses the cached result until the next check is due. **Check now** refreshes immediately. The check never installs software.
 
 When an update is available, a gold dot appears on the settings buttons. Choose **What's new** for release notes, **Later** to dismiss the popup for this tab session, or **Skip this version** in Updates to hide reminders for that release. Checks continue. **Update** opens the tagged script in Tampermonkey or the GitHub release for unpacked Chrome extensions. For Chrome, extract the source ZIP over your installed files and reload the extension in `chrome://extensions`. Refresh Mevein after updating.
 

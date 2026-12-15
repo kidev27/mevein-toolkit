@@ -544,7 +544,7 @@ const meveinRelease = (() => {
     if (script) {
       return new Promise((resolve, reject) => {
         GM_xmlhttpRequest({
-          method: 'GET', url: api, anonymous: true, timeout: 12000, responseType: 'json',
+          method: 'GET', url: api, anonymous: true, nocache: true, timeout: 12000, responseType: 'json',
           onload: r => r.status === 200 ? resolve(r.response) : reject(),
           onerror: reject, ontimeout: reject, onabort: reject
         });
@@ -559,7 +559,7 @@ const meveinRelease = (() => {
 
   panel.innerHTML = `
     <div class="mtk-setting"><b>Installed <span></span></b><button type="button">Check now</button></div>
-    <small>Checks GitHub daily while you play. Updates are never installed by this check.</small>
+    <small>Checks GitHub at login and every 24 hours while playing. Installation is manual.</small>
     <p role="status"></p>
     <div class="mtk-release" hidden>
       <a target="_blank" rel="noopener noreferrer"></a>
@@ -620,12 +620,12 @@ const meveinRelease = (() => {
     notice.querySelector('a').href = link.href;
   }
 
-  async function refresh(manual = false) {
+  async function refresh(force = false) {
     clearTimeout(timer);
     render();
     if (!playing() || busy) return;
     const wait = (cached.at || 0) + day - Date.now();
-    if (!manual && wait > 0) {
+    if (!force && wait > 0) {
       timer = setTimeout(() => refresh(), wait);
       return;
     }
@@ -645,8 +645,34 @@ const meveinRelease = (() => {
   window.addEventListener('storage', event => {
     if (event.key === key || event.key === key + '.skip') { read(); refresh(); }
   });
-  new MutationObserver(() => refresh()).observe(root, { attributes: true, attributeFilter: ['data-mtk-playing'] });
-  refresh();
+  // The login container also wraps character selection. Only seeing the sign-in
+  // form starts a new login cycle. A resumed tab keeps its check across reloads.
+  const login = document.getElementById('login');
+  const form = document.getElementById('login-form');
+  const sessionKey = key + '.entered';
+  let pendingLogin = true;
+  try { pendingLogin = !sessionStorage.getItem(sessionKey); } catch { /* Use memory. */ }
+
+  function signedOut() {
+    if (!form?.getClientRects().length || pendingLogin) return;
+    pendingLogin = true;
+    try { sessionStorage.removeItem(sessionKey); } catch { /* Use memory. */ }
+  }
+  function syncSession() {
+    const entering = playing() && pendingLogin;
+    if (entering) {
+      pendingLogin = false;
+      try { sessionStorage.setItem(sessionKey, '1'); } catch { /* Use memory. */ }
+    }
+    refresh(entering);
+  }
+  const observer = new MutationObserver(signedOut);
+  for (const element of [login, form]) {
+    if (element) observer.observe(element, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
+  }
+  new MutationObserver(syncSession).observe(root, { attributes: true, attributeFilter: ['data-mtk-playing'] });
+  signedOut();
+  syncSession();
 })();
 
 // Geometry uses game UI units. The anchor stays at the bottom as the input opens.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Check GitHub for updates on each login and every 24 hours while playing. Switching characters or reloading a resumed session keeps the cached result.
+
 ## 0.13.0
 
 - Open **Settings → Profiles** to save named setups, switch layouts, share settings codes across devices and undo the last application.
