@@ -19,7 +19,7 @@
   let selection, png, timeout, frame;
   function hideCamera() {
     cancelAnimationFrame(frame);
-    clearTimeout(timeout);
+    stopExit();
     camera.hidden = true;
     selection = null;
   }
@@ -34,7 +34,7 @@
   document.body.append(camera, panel);
   const isOn = meveinToolkit.register({
     id: 'tooltip-image', name: 'Tooltip Images',
-    description: 'Hover an item and click the camera to copy or save a PNG.',
+    description: 'Hover gear, tools, pets or mounts and click the camera to copy or save a PNG.',
     onChange: on => { if (!on) dismiss(); }
   });
 
@@ -43,6 +43,14 @@
   function read(source) {
     const title = tip.querySelector('.title');
     if (!title || !tip.getClientRects().length) return;
+    // Check eligibility before measuring rows or copying the icon.
+    const name = title.textContent.trim().replace(/\s+\+\d+$/, '').toLowerCase();
+    const { items, toolNames } = MEVEIN_GEAR_DATA;
+    if (!Object.hasOwn(items, name) && !toolNames.includes(name)) {
+      // Renamed pets display their species directly beneath the custom name.
+      const species = title.nextElementSibling?.textContent.trim().toLowerCase();
+      if (items[species]?.[1] !== 'pet') return;
+    }
     const rows = [];
     for (const line of tip.children) {
       if (!line.getClientRects().length) continue;
@@ -130,16 +138,32 @@
     return canvas;
   }
 
-  function linger() {
+  // Only track motion while crossing the gap between the item and the camera.
+  let distance, centerX, centerY;
+  function stopExit() {
     clearTimeout(timeout);
-    timeout = setTimeout(hideCamera, 650);
+    timeout = undefined;
+    document.removeEventListener('mousemove', approach, true);
+  }
+  function approach(event) {
+    const next = (event.clientX - centerX) ** 2 + (event.clientY - centerY) ** 2;
+    if (next >= distance) return;
+    distance = next;
+    clearTimeout(timeout);
+    timeout = setTimeout(hideCamera, 120);
+  }
+  function startExit(event) {
+    if (camera.hidden || timeout !== undefined) return;
+    distance = Infinity;
+    approach(event);
+    document.addEventListener('mousemove', approach, true);
   }
   // Ignore synthetic hover events from inventory scanning and gear export.
   document.addEventListener('mouseover', event => {
     if (!event.isTrusted || !isOn() || !panel.hidden || event.buttons) return;
-    if (camera.contains(event.target)) { clearTimeout(timeout); return; }
+    if (camera.contains(event.target)) return stopExit();
     const source = event.target.closest?.('.islot.has, .ilink');
-    if (!source) { if (!camera.hidden) linger(); return; }
+    if (!source) return startExit(event);
     hideCamera();
     frame = requestAnimationFrame(() => {
       if (!source.isConnected || !source.contains(document.elementFromPoint(event.clientX, event.clientY))) return;
@@ -147,14 +171,32 @@
       if (!selection) return;
       const box = tip.getBoundingClientRect();
       const slot = source.getBoundingClientRect();
-      const x = box.left >= slot.right ? box.left + 6 : box.right - 6;
-      const y = Math.max(box.top + 14, Math.min(box.bottom - 14, slot.top + slot.height / 2));
-      camera.style.left = Math.max(0, Math.min(innerWidth - 28, x - 14)) + 'px';
-      camera.style.top = Math.max(0, Math.min(innerHeight - 28, y - 14)) + 'px';
+      // Prefer the near corner above the tooltip. Keep both the item and its text clear.
+      const size = 28, gap = 4;
+      const right = box.left + box.width / 2 > slot.left + slot.width / 2;
+      const edge = right ? box.left - size - gap : box.right + gap;
+      const near = right ? box.left : box.right - size;
+      const positions = [
+        [near, box.top - size - gap],
+        [edge, slot.top - size - gap],
+        [edge, slot.bottom + gap],
+        [near, box.bottom + gap],
+        [right ? box.right + gap : box.left - size - gap, box.top]
+      ];
+      const point = positions.find(([x, y]) =>
+        x >= 0 && y >= 0 && x + size <= innerWidth && y + size <= innerHeight &&
+        [slot, box].every(r => x + size <= r.left || x >= r.right || y + size <= r.top || y >= r.bottom));
+      if (!point) return hideCamera();
+      camera.style.left = point[0] + 'px';
+      camera.style.top = point[1] + 'px';
+      centerX = point[0] + size / 2;
+      centerY = point[1] + size / 2;
       camera.hidden = false;
     });
   }, true);
-  camera.onmouseleave = linger;
+  camera.onmouseleave = hideCamera;
+  document.documentElement.addEventListener('mouseleave', hideCamera);
+  window.addEventListener('blur', hideCamera);
   document.addEventListener('pointerdown', event => {
     if (!camera.contains(event.target)) hideCamera();
   }, true);

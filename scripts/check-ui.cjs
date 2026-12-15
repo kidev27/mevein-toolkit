@@ -300,7 +300,7 @@ async function check(browser, userscript, incoming) {
     localStorage.setItem('mevein-toolkit.upgrade.v2', JSON.stringify({
       characters: { Hero: { have: { refine_stone: n } } }, smith: 'guild', from: 4, item: 'sword_2'
     }));
-    localStorage.setItem('mevein-gold-tracker.layout.v1', JSON.stringify({ left: 750, top: 45, width: 320 }));
+    localStorage.setItem('mevein-gold-tracker.layout.v1', JSON.stringify({ left: 750, top: -45, width: 320 }));
   }, userscript ? 22 : 11);
   await load();
   await enter();
@@ -314,8 +314,9 @@ async function check(browser, userscript, incoming) {
   await page.locator('[data-view=loot]').click();
   await page.locator('#mtl-on').click();
   await profiles.click();
-  await page.locator('#mtp-name').fill('Farming');
+  await page.locator('#mtp-name').fill('Monitor Main');
   await click('save');
+  assert.equal(await page.locator('#mtp-select').inputValue(), 'Monitor Main');
   await click('share');
   await page.waitForFunction(() => document.getElementById('mtp-code').value.startsWith('mtk1:'), null, { timeout: 3000 });
   const exported = await page.locator('#mtp-code').inputValue();
@@ -328,7 +329,9 @@ async function check(browser, userscript, incoming) {
   await click('use');
   assert.ok(await page.locator('#mtl-on').isChecked());
   assert.ok(await page.locator('[name=snap]').isChecked());
-  assert.equal((await page.locator('#mevein-gold-tracker').boundingBox()).x, 750);
+  const restored = await page.locator('#mevein-gold-tracker').boundingBox();
+  assert.equal(restored.x, 750);
+  assert.equal(restored.y, 8);
   await click('undo');
   assert.equal(await page.locator('#mtl-on').isChecked(), false);
   await page.locator('#mtp-code').fill('mtk1:invalid');
@@ -352,10 +355,10 @@ async function check(browser, userscript, incoming) {
   assert.equal(planner.characters.Hero.have.refine_stone, userscript ? 22 : 11);
   assert.equal(planner.smith, 'guild');
   assert.ok(await page.locator('#mtl-on').isChecked());
-  assert.equal(await page.locator('#mtp-select').inputValue(), 'Farming');
+  assert.equal(await page.locator('#mtp-select').inputValue(), 'Monitor Main');
   await page.keyboard.press(']');
   await profiles.click();
-  await page.locator('#mtp-name').fill('farming');
+  await page.locator('#mtp-name').fill('monitor main');
   await click('save');
   assert.equal(await page.locator('#mtp-select option').count(), 1);
   page.once('dialog', dialog => dialog.accept('Bosses'));

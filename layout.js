@@ -32,6 +32,12 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
     // Positioning still works when local storage is unavailable.
   }
 
+  // Older layouts stored raw drag positions even when fit() kept the panel visible.
+  for (const axis of ['left', 'top']) {
+    if (Number.isFinite(saved[axis])) saved[axis] = Math.max(margin, saved[axis]);
+    else delete saved[axis];
+  }
+
   const limited = (value, min, max) => Math.max(min, Math.min(max, value));
   const valid = (value, fallback) => Number.isFinite(value) ? value : fallback;
 
@@ -78,8 +84,8 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
       saved.width = limited(x - saved.left, Math.min(230, maxWidth), maxWidth);
       saved.height = limited(y - saved.top, Math.min(168, maxHeight), maxHeight);
     } else {
-      saved.left = x;
-      saved.top = y;
+      saved.left = Math.max(margin, x);
+      saved.top = Math.max(margin, y);
     }
     fit();
   }
