@@ -7,6 +7,17 @@
   camera.title = 'Export tooltip image';
   camera.setAttribute('aria-label', camera.title);
   camera.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>';
+  const actions = document.createElement('div');
+  actions.id = 'mti-actions';
+  const copyCode = document.createElement('button');
+  copyCode.type = 'button';
+  copyCode.textContent = 'Code';
+  copyCode.title = 'Copy item code for MeveinX';
+  copyCode.setAttribute('aria-label', 'Copy item code');
+  actions.append(copyCode, camera);
+  const codeStatus = document.createElement('div');
+  codeStatus.id = 'mti-code-status';
+  codeStatus.setAttribute('role', 'status');
   const panel = document.createElement('aside');
   panel.id = 'mti-preview';
   panel.setAttribute('aria-label', 'Item image preview');
@@ -17,16 +28,18 @@
   const status = panel.querySelector('small');
   const preview = panel.querySelector('section');
   let selection, png, timeout, frame, hoveredItem;
-  function hideCamera() {
+  function hideActions() {
     cancelAnimationFrame(frame);
     clearTimeout(timeout);
     timeout = undefined;
-    camera.remove();
+    actions.remove();
+    codeStatus.remove();
+    codeStatus.replaceChildren();
     hoveredItem = null;
     selection = null;
   }
   function dismiss() {
-    hideCamera();
+    hideActions();
     panel.hidden = true;
     preview.replaceChildren();
     png = null;
@@ -36,7 +49,7 @@
   document.body.append(panel);
   const isOn = meveinToolkit.register({
     id: 'tooltip-image', name: 'Tooltip Images',
-    description: 'Hover gear, tools, pets or mounts and click the camera to copy or save a PNG.',
+    description: 'Hover gear, tools, pets or mounts and use the tooltip to copy a code or export a PNG.',
     onChange: on => { if (!on) dismiss(); }
   });
 
@@ -45,14 +58,8 @@
   function read(source) {
     const title = tip.querySelector('.title');
     if (!title || !tip.getClientRects().length) return;
-    // Check eligibility before measuring rows or copying the icon.
-    const name = title.textContent.trim().replace(/\s+\+\d+$/, '').toLowerCase();
-    const { items, toolNames } = MEVEIN_GEAR_DATA;
-    if (!Object.hasOwn(items, name) && !toolNames.includes(name)) {
-      // Renamed pets display their species directly beneath the custom name.
-      const species = title.nextElementSibling?.textContent.trim().toLowerCase();
-      if (items[species]?.[1] !== 'pet') return;
-    }
+    const item = meveinTooltipItem(MEVEIN_GEAR_DATA, title.textContent, title.nextElementSibling?.textContent);
+    if (!item) return;
     const rows = [];
     for (const line of tip.children) {
       if (!line.getClientRects().length) continue;
@@ -76,7 +83,7 @@
         icon = canvas;
       } catch { /* The text can still be exported. */ }
     }
-    return { rows, icon, name: title.textContent.trim() };
+    return { rows, icon, item, name: title.textContent.trim() };
   }
 
   function render({ rows, icon }) {
@@ -144,40 +151,66 @@
   // available across the small gap and for as long as the pointer is on it.
   document.addEventListener('mouseover', event => {
     if (!event.isTrusted || !isOn() || !panel.hidden || event.buttons) return;
-    if (camera.isConnected && (tip.contains(event.target) || hoveredItem?.contains(event.target))) {
+    if (actions.isConnected && (tip.contains(event.target) || hoveredItem?.contains(event.target))) {
       clearTimeout(timeout);
       timeout = undefined;
       return;
     }
     const source = event.target.closest?.('.islot.has, .ilink');
     if (!source) {
-      if (camera.isConnected && timeout === undefined) timeout = setTimeout(hideCamera, 350);
+      if (actions.isConnected && timeout === undefined) timeout = setTimeout(hideActions, 350);
       return;
     }
-    hideCamera();
+    hideActions();
     frame = requestAnimationFrame(() => {
       if (!source.isConnected || !source.contains(document.elementFromPoint(event.clientX, event.clientY))) return;
       selection = read(source);
       if (!selection) return;
       hoveredItem = source;
-      tip.append(camera);
+      tip.append(actions, codeStatus);
     });
   }, true);
-  document.documentElement.addEventListener('mouseleave', hideCamera);
-  window.addEventListener('blur', hideCamera);
+  document.documentElement.addEventListener('mouseleave', hideActions);
+  window.addEventListener('blur', hideActions);
   document.addEventListener('pointerdown', event => {
-    if (!camera.contains(event.target)) hideCamera();
+    if (!actions.contains(event.target) && !codeStatus.contains(event.target)) hideActions();
   }, true);
   for (const type of ['pointerdown', 'mousedown']) {
-    camera.addEventListener(type, event => event.stopPropagation());
+    actions.addEventListener(type, event => event.stopPropagation());
+    codeStatus.addEventListener(type, event => event.stopPropagation());
   }
+  copyCode.onclick = async event => {
+    event.stopPropagation();
+    const snapshot = selection;
+    if (!snapshot) return;
+    let code;
+    try {
+      code = meveinItemCode(MEVEIN_GEAR_DATA, snapshot.item, snapshot.rows.map(row => row.text));
+    } catch (error) {
+      codeStatus.textContent = error.message;
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(code);
+      if (selection === snapshot) codeStatus.textContent = 'Copied for /builditem';
+    } catch {
+      if (selection !== snapshot) return;
+      const field = document.createElement('textarea');
+      field.readOnly = true;
+      field.value = code;
+      field.setAttribute('aria-label', 'Item share code');
+      codeStatus.replaceChildren('Press Ctrl+C or ⌘C to copy.', field);
+      field.focus();
+      field.select();
+    }
+  };
   camera.onclick = event => {
     event.stopPropagation();
     if (!selection) return;
     tip.style.display = 'none';
     const canvas = render(selection);
     canvas.setAttribute('aria-label', selection.name);
-    hideCamera();
+    hideActions();
     preview.replaceChildren(canvas);
     panel.hidden = false;
     copy.disabled = save.disabled = true;
@@ -193,7 +226,7 @@
   close.onclick = dismiss;
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    if (panel.hidden) return hideCamera();
+    if (panel.hidden) return hideActions();
     event.preventDefault();
     event.stopPropagation();
     dismiss();

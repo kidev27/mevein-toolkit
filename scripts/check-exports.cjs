@@ -48,13 +48,14 @@ module.exports = async function checkExports(page) {
   const slot = page.locator('#in-eq .has');
   await slot.hover({ timeout: 3000 });
   const camera = page.locator('#mti-camera');
+  const copyItemCode = page.getByRole('button', { name: 'Copy item code', exact: true });
   async function checkPosition() {
     await camera.waitFor({ state: 'visible', timeout: 3000 });
     const icon = await camera.boundingBox();
     const box = await page.locator('#tip').boundingBox();
     assert.ok(icon.x >= box.x && icon.y >= box.y);
     assert.ok(icon.x + icon.width <= box.x + box.width && icon.y + icon.height <= box.y + box.height);
-    const inset = await camera.evaluate(node => parseFloat(getComputedStyle(node).right));
+    const inset = await camera.evaluate(node => parseFloat(getComputedStyle(node.parentElement).right));
     assert.equal(inset, 7);
   }
   await checkPosition();
@@ -72,8 +73,8 @@ module.exports = async function checkExports(page) {
     assert.equal(await camera.isVisible(), false, lines[0]);
   }
   for (const lines of [
-    ['Pickaxe +3', 'Tool'],
-    ['Fishing Rod', 'Tool'],
+    ['Pickaxe +3', 'Level +3 / +9'],
+    ['Fishing Rod', 'Level +0 / +9'],
     ['Black Cat', 'Picks up gold every 3s'],
     ['Midnight', 'Black Cat', 'Picks up gold every 3s'],
     ['Brown Horse +2', 'Mount']
@@ -83,6 +84,11 @@ module.exports = async function checkExports(page) {
     await slot.evaluate((el, lines) => { el.testLines = lines; }, lines);
     await slot.hover();
     await checkPosition();
+    if (lines[0] === 'Pickaxe +3') {
+      await copyItemCode.click();
+      await page.getByText('Copied for /builditem', { exact: true }).waitFor({ timeout: 3000 });
+      assert.equal(await page.evaluate(() => window.copied), 'mv1:pickaxe:u3');
+    }
     await camera.click({ timeout: 3000 });
     assert.equal(await page.locator('#mti-preview canvas').getAttribute('aria-label'), lines[0]);
     await page.keyboard.press('Escape');
@@ -98,6 +104,17 @@ module.exports = async function checkExports(page) {
   await page.waitForTimeout(500);
   assert.equal(await camera.isVisible(), true, 'Camera stays visible while the pointer rests on the tooltip');
   assert.equal(await page.locator('#tip').evaluate(el => el.style.display), 'none', 'The game tried to hide the tooltip');
+  await copyItemCode.click({ timeout: 3000 });
+  await page.getByText('Copied for /builditem', { exact: true }).waitFor({ timeout: 3000 });
+  assert.equal(await page.evaluate(() => window.copied), expected);
+  await page.evaluate(() => { window.writeItemCode = navigator.clipboard.writeText;
+    navigator.clipboard.writeText = async () => { throw new Error('Denied'); };
+  });
+  await copyItemCode.click();
+  const itemCode = page.getByLabel('Item share code', { exact: true });
+  assert.equal(await itemCode.inputValue({ timeout: 3000 }), expected);
+  assert.ok(await itemCode.evaluate(field => field.selectionEnd === field.value.length));
+  await page.evaluate(() => { navigator.clipboard.writeText = window.writeItemCode; });
   await camera.click({ timeout: 3000 });
   const canvas = page.locator('#mti-preview canvas');
   assert.equal(await canvas.getAttribute('aria-label'), weapon[0]);

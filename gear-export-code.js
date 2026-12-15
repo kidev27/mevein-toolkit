@@ -49,6 +49,26 @@ function meveinGearCode(data, slot, lines) {
   return { name, code: parts.join(':') };
 }
 
+// Resolve the catalog item when the player hovers any slot or item link.
+function meveinTooltipItem(data, title, species) {
+  const pet = data.items[species?.trim().toLowerCase()];
+  if (pet?.[1] === 'pet') return pet;
+  const name = title.trim().replace(/\s+\+\d+$/, '').toLowerCase();
+  return Object.hasOwn(data.items, name) ? data.items[name] : null;
+}
+
+function meveinItemCode(data, item, lines) {
+  const [id, slot] = item;
+  if (slot !== 'tool') return meveinGearCode(data, slot, lines).code;
+  const level = lines.map(line => line.match(/^Level\s+\+(\d+)\s*\/\s*\+\d+/)).find(Boolean);
+  if (!level) throw new Error("Couldn't read the tool's upgrade level.");
+  const titlePlus = lines[0].match(/\s\+(\d+)$/);
+  if (titlePlus && Number(titlePlus[1]) !== Number(level[1])) {
+    throw new Error('The tooltip shows two different upgrade levels.');
+  }
+  return `mv1:${id}:u${level[1]}`;
+}
+
 // Bonus lines start with a star: ✦ on gear, ✸ for ancient bonuses, and other star dingbats on mounts and pets.
 const meveinBonusMark = /^[\u2726\u2727\u2731-\u274B]/;
 

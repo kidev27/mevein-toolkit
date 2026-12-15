@@ -98,9 +98,11 @@ Your gold comes from the wallet on screen. Material counts are read from your ba
 
 Mevein doesn't tell players the success chances, so the totals are the minimum: what the upgrade costs if every attempt succeeds. Materials are used up whether an attempt succeeds or fails. [Planner data and limits](docs/upgrade.md)
 
-## Copy an item image
+## Copy an item code or image
 
 Hover over gear, a tool (pickaxe or fishing rod), a pet or a mount in your bag, equipment or Inspect window, then move onto the tooltip and click the camera in its upper-right corner. The preview stays open when you move away. Choose **Copy image** and paste into Discord with Ctrl+V, or **Save PNG** if your browser blocks clipboard access. The Toolkit draws the image locally from the tooltip and never uploads it. Disable the camera under **Settings → Tools → Tooltip Images**.
+
+Click **Code** beside the camera to copy the hovered item's `mv1:` code. Paste it into the `code` field of `/builditem` in Discord. The Toolkit reads matching gear, mount, pet and tool tooltips from the English game client.
 
 ## Copy your character and gear for Discord
 
