@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Copy a single item code from its tooltip for MeveinX.
+
 ## 0.15.2
 
 - Show a Reload button after opening the update link from the notification or Updates tab.

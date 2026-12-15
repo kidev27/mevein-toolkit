@@ -1,15 +1,20 @@
-#mti-camera, #mti-preview {
+#mti-actions button, #mti-preview {
   box-sizing: border-box;
   color: #f3d895; background: #0d201b; border: 1px solid #b79b61;
   box-shadow: 0 4px 18px #0009; border-radius: 6px;
 }
-#mti-camera[hidden], #mti-preview[hidden], html:not([data-mtk-playing]) :is(#mti-camera, #mti-preview) { display: none !important; }
-html[data-mtk-playing] #tip:has(> #mti-camera) { display: block !important; pointer-events: auto !important; z-index: 10020; }
-#tip:has(> #mti-camera) > .title { padding-right: 28px; min-height: 22px; }
-#mti-camera {
-  position: absolute; top: 6px; right: 7px; width: 23px; height: 23px;
-  padding: 3px; border-radius: 4px; cursor: pointer;
+#mti-actions[hidden], #mti-preview[hidden], html:not([data-mtk-playing]) :is(#mti-actions, #mti-preview) { display: none !important; }
+html[data-mtk-playing] #tip:has(> #mti-actions) { display: block !important; pointer-events: auto !important; z-index: 10020; }
+#tip:has(> #mti-actions) > .title { padding-right: 66px; min-height: 22px; }
+#mti-actions { position: absolute; top: 6px; right: 7px; display: flex; gap: 4px; }
+#mti-actions button {
+  height: 23px; padding: 3px; border-radius: 4px; cursor: pointer;
+  font: 600 10px/1 Inter, system-ui, sans-serif;
 }
+#mti-camera { width: 23px; }
+#mti-code-status:empty { display: none; }
+#mti-code-status:not(:empty) { margin-top: 5px; color: #f3d895; }
+#mti-code-status textarea { display: block; width: 100%; box-sizing: border-box; }
 #mti-camera svg { stroke: currentColor; fill: none; stroke-width: 1.8; pointer-events: none; }
 #mti-preview {
   position: fixed; z-index: 10020; zoom: 1 !important;
@@ -24,5 +29,5 @@ html[data-mtk-playing] #tip:has(> #mti-camera) { display: block !important; poin
 #mti-preview button { padding: 5px 9px; border: 1px solid #758876; border-radius: 4px; background: #1c362c; color: #eee7d4; cursor: pointer; }
 #mti-preview div:last-of-type button { flex: 1; }
 #mti-preview div:last-of-type button:first-child { background: #dfc07d; color: #20180b; font-weight: bold; }
-#mti-preview button:hover, #mti-camera:hover { filter: brightness(1.25); }
+#mti-preview button:hover, #mti-actions button:hover { filter: brightness(1.25); }
 #mti-preview small:not(:empty) { display: block; color: #e0d7bf; margin-top: 8px; }
