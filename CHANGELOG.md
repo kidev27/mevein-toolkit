@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Pin a material or other item without a serial in the bag or storage tab it's in. A copy in another tab or in your bag no longer blocks the pin with "Identical items found", and stays unpinned. Pinned gear still follows the piece everywhere. Existing pins keep working.
+
 ## 0.18.0
 
 - Add a **Read full changelog** link under What's new in the update notice. The link opens that version's section of the changelog.

@@ -3331,6 +3331,16 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     });
   }
 
+  // Items without a serial are pinned where they are: the bag or one storage tab. The same item elsewhere
+  // neither blocks the pin nor shares it.
+  function pinId(item, place) {
+    return item?.sn ? identity(item) : identity(item && { ...item, place });
+  }
+  function placeOf(slot) {
+    const ref = slot.dataset.ref || '';
+    return /^\d+$/.test(ref) ? 'bag' : /^(cv2?|v|av2):/.exec(ref)?.[1];
+  }
+
   function at(s, slot) {
     const ref = slot.dataset.ref || '';
     if (/^\d+$/.test(ref)) return s?.bag?.[Number(ref)];
@@ -3347,18 +3357,18 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     // Serialize only item types with active pins, once per inventory change.
     const types = new Set(Array.from(wanted, pinType));
     const counts = new Map();
-    function add(item, index = -1, storage = null) {
+    function add(item, place, index = -1, storage = null) {
       if (!types.has(item?.id)) return;
-      const id = identity(item);
+      const id = pinId(item, place);
       if (!id) return;
       const match = counts.get(id);
       if (match) match.count++;
-      else counts.set(id, { count: 1, index, item, storage });
+      else counts.set(id, { count: 1, index, item, storage, place });
     }
-    s.bag?.forEach((item, index) => add(item, index));
-    for (const [ref, name] of Object.entries(stores)) s[name]?.forEach((item, index) => add(item, index, ref));
-    s.lost?.forEach(item => add(item));
-    Object.values(s.eq || {}).forEach(item => add(item));
+    s.bag?.forEach((item, index) => add(item, 'bag', index));
+    for (const [ref, name] of Object.entries(stores)) s[name]?.forEach((item, index) => add(item, ref, index, ref));
+    s.lost?.forEach(item => add(item, 'lost'));
+    Object.values(s.eq || {}).forEach(item => add(item, 'eq'));
     return counts;
   }
 
@@ -3392,13 +3402,21 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     let match;
     for (const [candidate, entry] of inventory) {
       const { count: next = 1, ...value } = entry.item;
-      if (identity(value) !== comparable) continue;
+      if (pinId(value, old.place) !== comparable || entry.place !== old.place) continue;
       // An unchanged stack already present elsewhere cannot have inherited
       // the pin just because the original was sold or dropped.
       if (entry.count !== 1 || match || next === count || pins.has(candidate) || previousCounts?.has(candidate)) return;
       match = candidate;
     }
     return match;
+  }
+
+  // Pins saved before they kept their place: give one its place when exactly one place holds a single match.
+  function placed(id, inventory) {
+    const old = JSON.parse(id);
+    if (Array.isArray(old) || 'place' in old) return;
+    const matches = [...inventory].filter(([, entry]) => identity(entry.item) === id);
+    if (matches.length === 1 && matches[0][1].count === 1 && !pins.has(matches[0][0])) return matches[0][0];
   }
 
   function matchPins(counts, complete) {
@@ -3409,7 +3427,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     const now = performance.now();
     for (const [id, saved] of pins) {
       const exact = counts.get(id);
-      const replacement = !exact && changedStack(id, counts);
+      const replacement = !exact && (changedStack(id, counts) || placed(id, counts));
       if (exact?.count === 1 || replacement) {
         missing.delete(id);
         next.set(replacement || id, saved);
@@ -3484,7 +3502,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
         control?.click();
         requestAnimationFrame(() => {
           const slot = grid.querySelector(`[data-ref="${ref}"]`);
-          if (slot && identity(at(state(), slot)) === entry.id) {
+          if (slot && pinId(at(state(), slot), placeOf(slot)) === entry.id) {
             slot.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], 650);
           }
         });
@@ -3560,7 +3578,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
         continue;
       }
       for (const slot of group.grid.children) {
-        const id = identity(at(s, slot));
+        const id = pinId(at(s, slot), placeOf(slot));
         slot.toggleAttribute('data-mtk-pinned', !!id && pins.has(id) && counts.get(id)?.count === 1);
       }
     }
@@ -3573,7 +3591,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     const s = state();
     if (!current() || !key || key !== keyFor(s)) return queue();
     const item = at(s, slot);
-    const id = identity(item);
+    const id = pinId(item, placeOf(slot));
     if (!id) return message('Choose an item in your bag or personal or account storage.');
     const tip = document.getElementById('tip');
     const title = tip?.getClientRects().length && tip.querySelector('.title')?.textContent?.trim();
@@ -3601,7 +3619,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
       next.delete(id);
       missing.delete(id);
     } else {
-      if (inventory(s, [id]).get(id)?.count !== 1) return message('Identical items found. Cannot tell which one to pin.');
+      if (inventory(s, [id]).get(id)?.count !== 1) return message('Identical items in this bag or tab. Cannot tell which one to pin.');
       next.set(id, saved);
     }
     note.hidden = true;
