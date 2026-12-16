@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.19.0
 
 - Right-click a chat message and choose **Copy message** or **Copy with name**. The sender's name keeps the game's player menu, with these options added. Turn it off under Settings → Tools → Chat Copy.
 
