@@ -1,0 +1,12 @@
+#mtk-chat-menu, #mtk-chat-copied {
+  position: fixed; z-index: 10030; zoom: 1 !important; box-sizing: border-box;
+  color: #eee7d4; background: rgb(8, 17, 15); border: 1px solid #b79b61; border-radius: 6px;
+  box-shadow: 0 4px 18px #0009; font: 600 13px/1.4 Inter, system-ui, sans-serif;
+}
+#mtk-chat-menu { min-width: 150px; padding: 4px 0; }
+#mtk-chat-menu .opt { padding: 5px 12px; cursor: pointer; }
+#mtk-chat-menu .opt:hover { background: rgba(95, 208, 160, .14); color: #fff; }
+#mtk-chat-copied { padding: 5px 9px; color: #f3d895; pointer-events: none; }
+#mtk-chat-menu[hidden], #mtk-chat-copied[hidden], html:not([data-mtk-playing]) :is(#mtk-chat-menu, #mtk-chat-copied) { display: none !important; }
+/* Set apart from the game's own player options. */
+#pmenu .opt:not(.mtk-chat-opt) + .mtk-chat-opt { border-top: 1px solid rgba(214, 180, 108, .2); margin-top: 3px; padding-top: 7px; }

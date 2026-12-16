@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Right-click a chat message and choose **Copy message** or **Copy with name**. The sender's name keeps the game's player menu, with these options added. Turn it off under Settings → Tools → Chat Copy.
+
 ## 0.18.1
 
 - Pin a material or other item without a serial in the bag or storage tab it's in. A copy in another tab or in your bag no longer blocks the pin with "Identical items found", and stays unpinned. Pinned gear still follows the piece everywhere. Existing pins keep working.

@@ -30,7 +30,7 @@ Upgrading from Mevein Gold Tracker 0.2.x: the script was renamed, so Tampermonke
 
 ## Customize the Toolkit
 
-- **Tools** turns Gold Tracker, Boss Timers, Upgrade Planner, Gear Export and Tooltip Images on or off individually. Turning off Gold Tracker pauses a running session.
+- **Tools** turns Gold Tracker, Boss Timers, Upgrade Planner, Gear Export, Tooltip Images and Chat Copy on or off individually. Turning off Gold Tracker pauses a running session.
 - **Layout** chooses which panels start minimized on the next load. **Snap to grid** shows a 16-pixel grid while dragging or resizing panels and customized chat. **Lock panel positions** also hides the chat handles. Settings can still be moved while locked.
 - **Chat** customizes the existing desktop chat window. Enable **Customize chat** to get started.
 - **Loot** highlights selected drops on the ground. Enable **Highlight ground loot** to get started.
@@ -61,6 +61,10 @@ Press <kbd>]</kbd> and open **Chat**. Turn on **Customize chat**, then close set
 Turn on **Always show chat** to keep messages visible when chat is idle. Choose font size, spacing, background color and opacity. Set separate colors for zone, party, guild, whispers, global, loot and system messages. Click **×** beside a color to restore the game’s colors. Item links retain their original colors. Optional timestamps show local arrival times for new lines observed while customization is enabled. Existing history stays undated. Scroll up to read older messages and click **↓ Latest** to return to the bottom.
 
 **Reset layout** resets chat position and dimensions while keeping appearance preferences. **Reset all chat** also clears these preferences and turns customization off. Temporarily turn off **Customize chat** to use native chat without losing your changes. The Toolkit leaves chat alone during Mevein’s layout editor and on touch layouts.
+
+## Copy chat messages
+
+Right-click a message in chat and choose **Copy message** for only what was said, or **Copy with name** for the whole line, such as `[Guild] [WOOF] Foli: selling [Abyssal Wyrmstring Bow +6] pm me`. Item links keep their brackets, and the local time comes first when chat timestamps are on. Right-clicking a sender's name still opens the game's player menu, with the same two options at the bottom. Item links keep their own menu. Turn this off under **Settings → Tools → Chat Copy**.
 
 ## Highlight ground loot
 
