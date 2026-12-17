@@ -7,6 +7,10 @@
 
   const storageKey = 'mevein-gold-tracker.v1';
   const name = document.getElementById('name');
+  const xpBar = document.getElementById('xpbar');
+  const seal = document.getElementById('lvl-seal');
+  const xpKey = 'mevein-gold-tracker.xp.v1';
+  const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
   const vault = document.getElementById('vault');
   const signed = new Intl.NumberFormat(undefined, { signDisplay: 'exceptZero' });
   const panel = document.createElement('aside');
@@ -25,6 +29,17 @@
         <div><dt>Gold / hour</dt><dd data-role="rate">—</dd></div>
         <div><dt>Active time</dt><dd data-role="time">00:00</dd></div>
       </dl>
+      <section class="mgt-xp" data-role="xpSection" hidden>
+        <h3><span>Experience</span><button type="button" data-role="xpToggle" aria-controls="mgt-xp-details">Hide</button></h3>
+        <dl id="mgt-xp-details" data-role="xpDetails">
+          <div><dt>XP / hour</dt><dd data-role="xpRate">—</dd></div>
+          <div><dt>XP this session</dt><dd data-role="xpGained">0</dd></div>
+          <div><dt>Next level</dt><dd data-role="xpNext">—</dd></div>
+          <div><dt>Levels gained</dt><dd data-role="xpLevels">0</dd></div>
+          <div><dt>XP lost</dt><dd data-role="xpLost">0</dd></div>
+        </dl>
+        <p data-role="xpLine" hidden></p>
+      </section>
       <p data-role="status" role="status"></p>
       <div class="mgt-actions">
         <button type="button" data-role="start">Start</button>
@@ -56,10 +71,14 @@
 
   let session = load();
   let minimized = meveinToolkit.startMinimized('gold');
+  let xpCollapsed = false;
+  try { xpCollapsed = localStorage.getItem(xpKey) === 'collapsed'; } catch { /* Expanded for this page. */ }
 
   function load() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey));
+      // Sessions saved before XP tracking start counting XP from zero.
+      if (saved && !meveinXp.valid(saved.xp)) saved.xp = meveinXp.empty();
       if (saved && ['paused', 'ended'].includes(saved.status) &&
           Number.isSafeInteger(saved.delta) && Number.isFinite(saved.elapsedMs) &&
           saved.elapsedMs >= 0 && typeof saved.character === 'string') {
@@ -80,9 +99,9 @@
   function save(now = Date.now()) {
     if (!session) return;
     try {
-      const { status, delta, character, pauseReason } = session;
+      const { status, delta, character, pauseReason, xp } = session;
       sessionStorage.setItem(storageKey, JSON.stringify({
-        status, delta, character, pauseReason, elapsedMs: elapsed(now)
+        status, delta, character, pauseReason, xp, elapsedMs: elapsed(now)
       }));
     } catch {
       // Live tracking remains available without storage.
@@ -96,6 +115,22 @@
     const value = Number(label.replace(/[^\d]/g, ''));
     const character = (name?.getAttribute('title') || name?.textContent || '').trim();
     return Number.isSafeInteger(value) && character ? { value, character } : null;
+  }
+
+  function experience() {
+    return xpBar && seal ? meveinXp.read(xpBar.getAttribute('title'), seal.textContent) : null;
+  }
+
+  // Like the wallet, XP counts only while running, from a reading taken when the session starts or resumes.
+  function trackXp(now) {
+    const reading = experience();
+    if (!reading) return;
+    const last = session.xpLast;
+    if (last && (reading.exp !== last.exp || reading.level !== last.level)) {
+      session.xp = meveinXp.step(session.xp, last, reading);
+      save(now);
+    }
+    session.xpLast = reading;
   }
 
   function elapsed(now) {
@@ -131,10 +166,13 @@
     } else if (vaultOpen()) {
       // Rebase only when the player resumes, including any late vault wallet update.
       stop('paused', now, 'vault');
-    } else if (reading.value !== session.lastWallet) {
-      session.delta += reading.value - session.lastWallet;
-      session.lastWallet = reading.value;
-      save(now);
+    } else {
+      if (reading.value !== session.lastWallet) {
+        session.delta += reading.value - session.lastWallet;
+        session.lastWallet = reading.value;
+        save(now);
+      }
+      trackXp(now);
     }
     return reading;
   }
@@ -154,8 +192,27 @@
     ui.net.textContent = net;
     ui.rate.textContent = rate;
     ui.time.textContent = clock(ms);
+    const xpNow = experience();
+    const totals = session?.xp ?? meveinXp.empty();
+    const perHour = ms >= 1000 ? totals.gained * 3600000 / ms : 0;
+    const xpRate = ms >= 1000 ? compact.format(perHour) : '—';
+    const until = ms >= 60000 ? meveinXp.untilLevel(xpNow, perHour) : null;
+    const nextLevel = xpNow && xpNow.next <= 0 ? 'Max level' : until === null ? '—' : meveinXp.duration(until);
+    const note = text => Object.assign(document.createElement('small'), { textContent: text });
+    ui.xpSection.hidden = !xpNow;
+    ui.xpRate.replaceChildren(xpRate, ...(ms >= 1000 && xpNow?.next > 0 ? [note(Math.round(perHour / xpNow.next * 100) + '% of a level')] : []));
+    ui.xpGained.textContent = compact.format(totals.gained);
+    ui.xpNext.textContent = nextLevel;
+    ui.xpLevels.replaceChildren(totals.levels ? '+' + totals.levels : '0',
+      ...(totals.levels && xpNow ? [note(`${xpNow.level - totals.levels} → ${xpNow.level}`)] : []));
+    ui.xpLost.textContent = compact.format(totals.lost);
+    ui.xpDetails.hidden = xpCollapsed;
+    ui.xpLine.hidden = !xpCollapsed;
+    ui.xpLine.textContent = `${xpRate} XP/h · next level ${nextLevel}`;
+    ui.xpToggle.textContent = xpCollapsed ? 'Show' : 'Hide';
+    ui.xpToggle.setAttribute('aria-expanded', String(!xpCollapsed));
     ui.compact.hidden = !minimized;
-    ui.compact.textContent = session ? `${rate} gold/h · ${clock(ms)}` : 'Ready';
+    ui.compact.textContent = session ? `${rate} gold/h · ${xpNow ? xpRate + ' XP/h · ' : ''}${clock(ms)}` : 'Ready';
     const atVault = vaultOpen();
     ui.start.disabled = !reading || atVault;
     ui.start.textContent = status === 'running' ? 'Pause'
@@ -180,12 +237,13 @@
       stop('paused', now);
     } else {
       if (session?.status !== 'paused' || session.character !== reading.character) {
-        session = { delta: 0, elapsedMs: 0, character: reading.character };
+        session = { delta: 0, elapsedMs: 0, character: reading.character, xp: meveinXp.empty() };
       }
       session.status = 'running';
       session.pauseReason = undefined;
       session.startedAt = now;
       session.lastWallet = reading.value;
+      session.xpLast = experience();
       save(now);
     }
     render(now);
@@ -196,6 +254,13 @@
     sample(now);
     if (session && session.status !== 'ended') stop('ended', now);
     render(now);
+  });
+
+  ui.xpToggle.addEventListener('click', () => {
+    xpCollapsed = !xpCollapsed;
+    try { localStorage.setItem(xpKey, xpCollapsed ? 'collapsed' : 'expanded'); } catch { /* This page only. */ }
+    render();
+    layout.fit();
   });
 
   ui.toggle.addEventListener('click', () => {
@@ -211,6 +276,7 @@
   const hudObserver = new MutationObserver(() => render());
   hudObserver.observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
   if (vault) hudObserver.observe(vault, { attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
+  if (xpBar) hudObserver.observe(xpBar, { attributes: true, attributeFilter: ['title'] });
   if (name) hudObserver.observe(name, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
   setInterval(render, 1000);
   window.addEventListener('pagehide', () => {

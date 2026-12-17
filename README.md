@@ -79,10 +79,12 @@ The Toolkit uses the game’s filtered ground list, ignores locked drops and cur
 | **Start** | Records the current wallet and starts the session clock. |
 | **Pause / Resume** | Freezes the total and timer. Resuming starts from the current wallet, so changes made while paused are excluded. |
 | **End** | Freezes the final figures until you start another session. |
-| **Minimize** | Keeps the hourly rate and elapsed time visible in a smaller overlay. |
+| **Minimize** | Keeps the gold and XP rates and elapsed time visible in a smaller overlay. |
 | **Move / resize** | Drag the title bar or the bottom-right grip. The tracker remembers its position and size and fits within the browser window. |
 
 The rate is the **net wallet change divided by active session hours**. If you gain 18,000 gold during a 15-minute session, the estimated rate is 72,000 gold/hour. Purchases, sales, transfers, and gold lost on death also count toward the wallet change. Opening the personal or account vault pauses a running session. Close the vault and click **Resume** after transferring gold. Pause manually around other wallet activity when comparing farming routes.
+
+The **Experience** section counts XP over the same active time: XP per hour, XP this session, the estimated time to your next level, levels gained, and XP lost on death. XP earned while paused is left out. **Hide** folds it into a single line.
 
 For a farming-only total, compare **Character → Statistics → More → Gold from monsters** before and after a run. Mevein’s stat includes Rift Stone gold. [Tracker behavior and troubleshooting](docs/tracker.md)
 

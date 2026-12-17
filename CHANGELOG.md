@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Gold Tracker now tracks experience too: XP per hour, XP this session, time to the next level, levels gained and XP lost on death. **Hide** folds the Experience section into one line, and the minimized tracker shows XP/h next to gold/h.
+
 ## 0.19.0
 
 - Right-click a chat message and choose **Copy message** or **Copy with name**. The sender's name keeps the game's player menu, with these options added. Turn it off under Settings → Tools → Chat Copy.

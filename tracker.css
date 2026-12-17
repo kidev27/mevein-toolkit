@@ -123,3 +123,13 @@
 }
 #mevein-gold-tracker[data-session="running"] [data-role="status"]::before { background: #7ee1ae; box-shadow: 0 0 7px #7ee1ae77; }
 #mevein-gold-tracker[data-session="paused"] [data-role="status"]::before { background: var(--mgt-gold); }
+
+/* Experience: its own Hide/Show inside the session panel. */
+.mgt-panel .mgt-xp { margin-top: 10px; padding-top: 8px; border-top: 1px solid #b99a555e; }
+.mgt-panel .mgt-xp h3 {
+  display: flex; align-items: center; justify-content: space-between; margin: 0 0 4px;
+  color: var(--mgt-gold); font: 600 11px Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+}
+.mgt-panel .mgt-xp h3 button { font-size: 11px; letter-spacing: 0; text-transform: none; }
+.mgt-panel .mgt-xp dd small { display: block; margin-top: 1px; color: var(--mgt-muted); font-size: 11px; font-weight: 500; }
+.mgt-panel .mgt-xp [data-role="xpLine"] { margin: 2px 0 0; color: var(--mgt-muted); }
