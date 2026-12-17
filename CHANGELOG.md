@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.22.0
 
 - Right-click the Gold / XP Tracker, Boss Timers or Upgrade Planner for a menu: **Minimize** or **Expand**, **Hide**, and **Toolkit settings**. Turn a hidden panel back on in Settings → Tools.
 

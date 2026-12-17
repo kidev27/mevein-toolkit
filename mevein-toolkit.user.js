@@ -2,7 +2,7 @@
 // @name         Mevein Toolkit
 // @author       kidev27
 // @namespace    https://github.com/kidev27/mevein-toolkit
-// @version      0.21.1
+// @version      0.22.0
 // @description  Track gold and boss timers, plan gear upgrades and export your gear in Mevein.
 // @match        https://mevein.com/play*
 // @updateURL    https://raw.githubusercontent.com/kidev27/mevein-toolkit/main/mevein-toolkit.user.js
