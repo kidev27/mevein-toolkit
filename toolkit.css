@@ -15,7 +15,8 @@ html[data-mtk-locked] .mgt-panel:not(#mevein-toolkit) .mgt-resize { display: non
   fill: none;
 }
 .mgt-panel header > .mtk-icon { color: var(--mgt-gold); }
-.mgt-panel header strong { flex: 1; }
+.mgt-panel header strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgt-panel header > :not(strong) { flex: none; }
 .mgt-panel header button {
   display: grid;
   place-items: center;

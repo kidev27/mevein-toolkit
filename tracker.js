@@ -188,6 +188,7 @@
     finds[characterName()] = row.querySelector('b')?.textContent.trim() ?? '';
     try { localStorage.setItem(findKey, JSON.stringify(finds)); } catch { /* Shown for this page only. */ }
     render();
+    layout.fit();
   }
 
   function storedFinds() {

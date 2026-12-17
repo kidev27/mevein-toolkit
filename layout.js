@@ -49,10 +49,20 @@ function createMeveinTrackerLayout(panel, { key, width: defaultWidth = 348, alig
     const zoom = scale();
     const widthAvailable = Math.max(1, document.documentElement.clientWidth / zoom - 2 * margin);
     const heightAvailable = Math.max(1, document.documentElement.clientHeight / zoom - 2 * margin);
-    const width = minimized
+    let width = minimized
       ? Math.min(276, widthAvailable)
       : limited(valid(saved.width, defaultWidth), Math.min(230, widthAvailable), widthAvailable);
     panel.style.width = `${width}px`;
+    // A minimized panel widens to keep its title bar's buttons in view.
+    const title = header.querySelector('strong');
+    if (title) title.style.flex = 'none';
+    const cut = (header.lastElementChild.getBoundingClientRect().right - header.getBoundingClientRect().right) / scale()
+      + parseFloat(getComputedStyle(header).paddingRight);
+    if (title) title.style.flex = '';
+    if (minimized && cut > 0) {
+      width = Math.min(width + cut, widthAvailable);
+      panel.style.width = `${width}px`;
+    }
     panel.style.maxHeight = `${heightAvailable}px`;
     panel.style.height = !minimized && Number.isFinite(saved.height)
       ? `${limited(saved.height, Math.min(168, heightAvailable), heightAvailable)}px`

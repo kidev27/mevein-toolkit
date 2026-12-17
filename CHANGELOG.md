@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A minimized panel widens to fit its title bar, so the settings button no longer slips out of view next to Item Find.
+
 ## 0.22.0
 
 - Right-click the Gold / XP Tracker, Boss Timers or Upgrade Planner for a menu: **Minimize** or **Expand**, **Hide**, and **Toolkit settings**. Turn a hidden panel back on in Settings → Tools.
