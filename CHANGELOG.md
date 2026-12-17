@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Right-click the Gold / XP Tracker, Boss Timers or Upgrade Planner for a menu: **Minimize** or **Expand**, **Hide**, and **Toolkit settings**. Turn a hidden panel back on in Settings → Tools.
+
 ## 0.21.1
 
 - Gold / XP Tracker is smaller: narrower, tighter spacing, shorter labels and a one-word status. Settings → Layout → **Reset panel positions & sizes** applies the new width if you resized it before.

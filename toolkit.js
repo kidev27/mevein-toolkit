@@ -133,6 +133,30 @@ const meveinToolkit = (() => {
     toggle();
   }, true);
 
+  // Right-click a tool's panel: minimize or expand it, hide it, or open settings.
+  const panelMenu = document.createElement('div');
+  panelMenu.id = 'mtk-panel-menu';
+  panelMenu.setAttribute('role', 'menu');
+  panelMenu.hidden = true;
+  document.body.append(panelMenu);
+  function openPanelMenu(event, entries) {
+    panelMenu.replaceChildren(...entries.filter(Boolean).map(([label, run, hint]) => {
+      const entry = document.createElement('div');
+      entry.className = 'opt';
+      entry.setAttribute('role', 'menuitem');
+      entry.textContent = label;
+      if (hint) entry.title = hint;
+      entry.onclick = () => { panelMenu.hidden = true; run(); };
+      return entry;
+    }));
+    panelMenu.hidden = false;
+    panelMenu.style.left = Math.max(4, Math.min(event.clientX, innerWidth - panelMenu.offsetWidth - 4)) + 'px';
+    panelMenu.style.top = Math.max(4, Math.min(event.clientY, innerHeight - panelMenu.offsetHeight - 4)) + 'px';
+  }
+  document.addEventListener('pointerdown', event => { if (!panelMenu.contains(event.target)) panelMenu.hidden = true; }, true);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') panelMenu.hidden = true; }, true);
+  window.addEventListener('blur', () => { panelMenu.hidden = true; });
+
   function isOn(id) { return playing && enabled[id] !== false; }
   function register({ id, name, description, onChange, panel: overlay, layout: geometry, setCollapsed }) {
     const row = document.createElement('label');
@@ -156,6 +180,17 @@ const meveinToolkit = (() => {
       settings.innerHTML = icon('settings');
       settings.onclick = () => toggle(true, 'tools');
       header.append(settings);
+      overlay.addEventListener('contextmenu', event => {
+        if (event.defaultPrevented || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const size = overlay.querySelector('header [data-role="toggle"]');
+        openPanelMenu(event, [
+          size && [size.title, () => size.click()],
+          [`Hide ${name}`, () => { box.checked = enabled[id] = false; save(); onChange(isOn(id)); }, 'Turn it back on in Settings → Tools.'],
+          ['Toolkit settings', () => toggle(true, 'tools')]
+        ]);
+      });
       const launch = document.createElement('label');
       launch.className = 'mtk-setting';
       launch.textContent = name;

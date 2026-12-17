@@ -30,7 +30,7 @@ Upgrading from Mevein Gold Tracker 0.2.x: the script was renamed, so Tampermonke
 
 ## Customize the Toolkit
 
-- **Tools** turns Gold / XP Tracker, Boss Timers, Upgrade Planner, Gear Export, Tooltip Images and Chat Copy on or off individually. Turning off Gold / XP Tracker pauses a running session.
+- **Tools** turns Gold / XP Tracker, Boss Timers, Upgrade Planner, Gear Export, Tooltip Images and Chat Copy on or off individually. Turning off Gold / XP Tracker pauses a running session. You can also right-click a panel (Gold / XP Tracker, Boss Timers, Upgrade Planner) to minimize, expand or hide it; a hidden panel comes back with its switch here.
 - **Layout** chooses which panels start minimized on the next load. **Snap to grid** shows a 16-pixel grid while dragging or resizing panels and customized chat. **Lock panel positions** also hides the chat handles. Settings can still be moved while locked.
 - **Chat** customizes the existing desktop chat window. Enable **Customize chat** to get started.
 - **Loot** highlights selected drops on the ground. Enable **Highlight ground loot** to get started.
