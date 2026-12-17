@@ -2,6 +2,10 @@
 
 ## 0.21.0
 
+- Experience numbers now match the gold ones: same size, full numbers instead of "1K", and XP / hour in gold like Gold / hour. Hidden, the section shows XP / hour and Next level as normal values. Hover XP / hour for the share of a level, and Levels gained for the level range.
+
+## Unreleased
+
 - Gold Tracker is now **Gold / XP Tracker**, and its title bar shows your Item Find (**IF**). Open Character once to fill it; it keeps the last value after the sheet closes.
 - The Experience section starts hidden as one line, so the tracker keeps its old height. Click **Show** to open it; the tracker remembers your choice.
 

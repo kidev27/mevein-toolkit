@@ -12,7 +12,7 @@
   const xpKey = 'mevein-gold-tracker.xp.v1';
   const findKey = 'mevein-gold-tracker.find.v1';
   const sheet = document.getElementById('ch-fight');
-  const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
+  const grouped = new Intl.NumberFormat();
   const vault = document.getElementById('vault');
   const signed = new Intl.NumberFormat(undefined, { signDisplay: 'exceptZero' });
   const panel = document.createElement('aside');
@@ -36,12 +36,11 @@
         <h3><span>Experience</span><button type="button" data-role="xpToggle" aria-controls="mgt-xp-details">Hide</button></h3>
         <dl id="mgt-xp-details" data-role="xpDetails">
           <div><dt>XP / hour</dt><dd data-role="xpRate">—</dd></div>
-          <div><dt>XP this session</dt><dd data-role="xpGained">0</dd></div>
           <div><dt>Next level</dt><dd data-role="xpNext">—</dd></div>
-          <div><dt>Levels gained</dt><dd data-role="xpLevels">0</dd></div>
-          <div><dt>XP lost</dt><dd data-role="xpLost">0</dd></div>
+          <div data-role="xpMore"><dt>XP this session</dt><dd data-role="xpGained">0</dd></div>
+          <div data-role="xpMore"><dt>Levels gained</dt><dd data-role="xpLevels">0</dd></div>
+          <div data-role="xpMore"><dt>XP lost</dt><dd data-role="xpLost">0</dd></div>
         </dl>
-        <p data-role="xpLine" hidden></p>
       </section>
       <p data-role="status" role="status"></p>
       <div class="mgt-actions">
@@ -220,20 +219,18 @@
     const xpNow = experience();
     const totals = session?.xp ?? meveinXp.empty();
     const perHour = ms >= 1000 ? totals.gained * 3600000 / ms : 0;
-    const xpRate = ms >= 1000 ? compact.format(perHour) : '—';
+    const xpRate = ms >= 1000 ? signed.format(Math.round(perHour)) : '—';
     const until = ms >= 60000 ? meveinXp.untilLevel(xpNow, perHour) : null;
     const nextLevel = xpNow && xpNow.next <= 0 ? 'Max level' : until === null ? '—' : meveinXp.duration(until);
-    const note = text => Object.assign(document.createElement('small'), { textContent: text });
     ui.xpSection.hidden = !xpNow;
-    ui.xpRate.replaceChildren(xpRate, ...(ms >= 1000 && xpNow?.next > 0 ? [note(Math.round(perHour / xpNow.next * 100) + '% of a level')] : []));
-    ui.xpGained.textContent = compact.format(totals.gained);
+    ui.xpRate.textContent = xpRate;
+    ui.xpRate.title = ms >= 1000 && xpNow?.next > 0 ? `${Math.round(perHour / xpNow.next * 100)}% of a level an hour` : '';
+    ui.xpGained.textContent = signed.format(totals.gained);
     ui.xpNext.textContent = nextLevel;
-    ui.xpLevels.replaceChildren(totals.levels ? '+' + totals.levels : '0',
-      ...(totals.levels && xpNow ? [note(`${xpNow.level - totals.levels} → ${xpNow.level}`)] : []));
-    ui.xpLost.textContent = compact.format(totals.lost);
-    ui.xpDetails.hidden = xpCollapsed;
-    ui.xpLine.hidden = !xpCollapsed;
-    ui.xpLine.textContent = `${xpRate} XP/h · next level ${nextLevel}`;
+    ui.xpLevels.textContent = signed.format(totals.levels);
+    ui.xpLevels.title = totals.levels && xpNow ? `Level ${xpNow.level - totals.levels} → ${xpNow.level}` : '';
+    ui.xpLost.textContent = grouped.format(totals.lost);
+    panel.querySelectorAll('[data-role="xpMore"]').forEach(row => { row.hidden = xpCollapsed; });
     ui.xpToggle.textContent = xpCollapsed ? 'Show' : 'Hide';
     ui.xpToggle.setAttribute('aria-expanded', String(!xpCollapsed));
     ui.compact.hidden = !minimized;
