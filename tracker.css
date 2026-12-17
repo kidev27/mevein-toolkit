@@ -141,3 +141,19 @@
 .mgt-panel .mgt-xp dl { margin-top: 8px; }
 .mgt-panel [data-role="xpRate"] { color: var(--mgt-gold); }
 .mgt-panel [data-role="xpMore"][hidden] { display: none; }
+
+/* Compact Gold / XP Tracker: small enough to sit beside the game. */
+#mevein-gold-tracker header { padding: 4px 6px 4px 10px; }
+#mevein-gold-tracker header strong { font-size: 14px; }
+#mevein-gold-tracker #mgt-details { padding: 0 10px 8px; }
+#mevein-gold-tracker dl { gap: 6px 8px; margin: 8px 0; }
+#mevein-gold-tracker dt { font-size: 10.5px; }
+#mevein-gold-tracker dd { margin-top: 1px; font-size: 15px; }
+#mevein-gold-tracker .mgt-xp { margin-top: 0; padding-top: 6px; }
+#mevein-gold-tracker .mgt-xp h3 { margin: 0; font-size: 10px; }
+#mevein-gold-tracker .mgt-xp h3 button { padding: 0; border: 0; background: none; color: var(--mgt-muted); font-size: 11px; text-decoration: underline; text-underline-offset: 2px; }
+#mevein-gold-tracker .mgt-xp h3 button:hover { color: var(--mgt-gold); filter: none; }
+#mevein-gold-tracker .mgt-xp dl { margin: 4px 0 8px; }
+#mevein-gold-tracker [data-role="status"] { margin-bottom: 6px; }
+#mevein-gold-tracker .mgt-actions { gap: 6px; }
+#mevein-gold-tracker .mgt-actions button { padding: 3px 8px; }

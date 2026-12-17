@@ -28,17 +28,17 @@
     </header>
     <div id="mgt-details">
       <dl>
-        <div><dt>Wallet change</dt><dd data-role="net">0</dd></div>
-        <div><dt>Gold / hour</dt><dd data-role="rate">—</dd></div>
-        <div><dt>Active time</dt><dd data-role="time">00:00</dd></div>
+        <div><dt>Gold</dt><dd data-role="net">0</dd></div>
+        <div><dt>Gold / h</dt><dd data-role="rate">—</dd></div>
+        <div><dt>Time</dt><dd data-role="time">00:00</dd></div>
       </dl>
       <section class="mgt-xp" data-role="xpSection" hidden>
         <h3><span>Experience</span><button type="button" data-role="xpToggle" aria-controls="mgt-xp-details">Hide</button></h3>
         <dl id="mgt-xp-details" data-role="xpDetails">
-          <div><dt>XP / hour</dt><dd data-role="xpRate">—</dd></div>
+          <div><dt>XP / h</dt><dd data-role="xpRate">—</dd></div>
           <div><dt>Next level</dt><dd data-role="xpNext">—</dd></div>
-          <div data-role="xpMore"><dt>XP this session</dt><dd data-role="xpGained">0</dd></div>
-          <div data-role="xpMore"><dt>Levels gained</dt><dd data-role="xpLevels">0</dd></div>
+          <div data-role="xpMore"><dt>XP gained</dt><dd data-role="xpGained">0</dd></div>
+          <div data-role="xpMore"><dt>Levels</dt><dd data-role="xpLevels">0</dd></div>
           <div data-role="xpMore"><dt>XP lost</dt><dd data-role="xpLost">0</dd></div>
         </dl>
       </section>
@@ -57,7 +57,7 @@
   );
   const details = panel.querySelector('#mgt-details');
   document.body.append(panel);
-  const layout = createMeveinTrackerLayout(panel, { key: 'mevein-gold-tracker.layout.v1' });
+  const layout = createMeveinTrackerLayout(panel, { key: 'mevein-gold-tracker.layout.v1', width: 300 });
   const isOn = meveinToolkit.register({
     panel, layout,
     setCollapsed(value) { minimized = value; layout.setMinimized(value); },
@@ -247,7 +247,7 @@
       : status === 'ended' ? 'Session ended' : 'Ready';
     const message = atVault ? 'Vault open · Close it before tracking.'
       : session?.pauseReason === 'vault' ? 'Vault transfer excluded · Resume when finished.'
-      : `${statusText} · Tracks net wallet change.`;
+      : statusText;
     if (ui.status.textContent !== message) ui.status.textContent = message;
   }
 
