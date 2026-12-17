@@ -133,6 +133,8 @@ The extension runs only on Mevein’s play page. Chat customization stores layou
 
 ## Development
 
+For optional local FPS and frame-time comparisons, see the [performance monitor guide](diagnostics/README.md).
+
 With Playwright and Chromium available, run `node scripts/check-ui.cjs` to check login, character selection, settings, simulated update notifications, chat resizing, ground loot and profile transfers for both builds against a local fixture. Set `CHROMIUM_PATH` to use a system browser.
 
 The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome extension needs no build step or dependencies. Load this directory as an unpacked extension during development. After edits, reload it at `chrome://extensions`, then reload the game tab.

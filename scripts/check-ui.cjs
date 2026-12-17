@@ -5,7 +5,7 @@ const path = require('node:path');
 const manifest = require('../manifest.json').content_scripts[0];
 const file = name => path.resolve(__dirname, '..', name);
 
-async function check(browser, userscript, incoming) {
+async function fixture(browser, userscript) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -60,6 +60,7 @@ async function check(browser, userscript, incoming) {
   });
   async function load() {
     await page.goto('https://mevein.com/play');
+    if (userscript === null) return;
     await page.evaluate(({ userscript, version }) => {
       if (userscript) {
         window.unsafeWindow = window;
@@ -76,12 +77,20 @@ async function check(browser, userscript, incoming) {
       for (const name of require('../manifest.json').content_scripts.flatMap(script => script.js)) await page.addScriptTag({ path: file(name) });
     }
   }
-  const visible = () => page.locator('.mgt-panel:visible, #mevein-gear-export:visible').count();
   const enter = () => page.evaluate(() => {
     document.getElementById('name').title = 'Hero';
     document.getElementById('hud').hidden = false;
     document.getElementById('login').hidden = true;
   });
+  return { page, load, enter, errors, get checks() { return checks; }, set tag(value) { tag = value; } };
+}
+
+module.exports = fixture;
+
+async function check(browser, userscript, incoming) {
+  const game = await fixture(browser, userscript);
+  const { page, load, enter, errors } = game;
+  const visible = () => page.locator('.mgt-panel:visible, #mevein-gear-export:visible').count();
   await load();
   await page.keyboard.press(']');
   assert.equal(await visible(), 0);
@@ -91,7 +100,7 @@ async function check(browser, userscript, incoming) {
     document.getElementById('hud').hidden = false;
   });
   assert.equal(await visible(), 0);
-  assert.equal(checks, 0);
+  assert.equal(game.checks, 0);
   await enter();
   assert.equal(await visible(), 4);
   await require('./check-exports.cjs')(page);
@@ -220,8 +229,8 @@ async function check(browser, userscript, incoming) {
   await page.locator('[data-view=updates]').click();
   const manual = page.getByRole('button', { name: 'Check now' });
   const notice = page.locator('#mtk-update');
-  assert.equal(checks, 1); // Reload within 24 hours used the cache.
-  tag = 'v9.10.0';
+  assert.equal(game.checks, 1); // Reload within 24 hours used the cache.
+  game.tag = 'v9.10.0';
   await manual.click();
   await notice.waitFor({ timeout: 3000 });
   assert.equal(await notice.locator('a').getAttribute('href'), userscript
@@ -251,17 +260,17 @@ async function check(browser, userscript, incoming) {
   await load();
   await enter();
   assert.equal(await notice.isVisible(), false);
-  assert.equal(checks, 2);
+  assert.equal(game.checks, 2);
   await page.keyboard.press(']');
   await page.locator('[data-view=updates]').click();
-  tag = 'v9.10.1';
+  game.tag = 'v9.10.1';
   await manual.click();
   await notice.getByRole('button', { name: 'Later' }).click({ timeout: 3000 });
   assert.equal(await notice.isVisible(), false);
-  tag = null;
+  game.tag = null;
   await manual.click();
   await page.getByText(/Could not check GitHub/).waitFor({ timeout: 3000 });
-  tag = 'v9.10.2';
+  game.tag = 'v9.10.2';
   await page.evaluate(() => {
     const key = 'mevein-toolkit.release.v1';
     const cached = JSON.parse(localStorage.getItem(key));
@@ -269,10 +278,10 @@ async function check(browser, userscript, incoming) {
     localStorage.setItem(key, JSON.stringify(cached));
   });
   await load();
-  assert.equal(checks, 4);
+  assert.equal(game.checks, 4);
   await enter();
   await notice.getByText(/9.10.2/).waitFor({ timeout: 3000 });
-  assert.equal(checks, 5);
+  assert.equal(game.checks, 5);
   await page.evaluate(() => { document.getElementById('login').hidden = false; });
   assert.equal(await notice.isVisible(), false);
   await enter();
@@ -410,7 +419,7 @@ async function check(browser, userscript, incoming) {
   assert.equal(await page.locator('#mtp-undo').isEnabled(), true);
   // A character swap reuses the session. A full sign-out and re-entry must
   // discover a new release despite a fresh cache, without polling the login UI.
-  assert.equal(checks, 5);
+  assert.equal(game.checks, 5);
   await page.evaluate(() => {
     document.getElementById('login').hidden = false;
     document.getElementById('slots').hidden = false;
@@ -425,11 +434,11 @@ async function check(browser, userscript, incoming) {
     document.getElementById('login-form').hidden = true;
     document.getElementById('slots').hidden = false;
   });
-  assert.equal(checks, 5);
-  tag = 'v9.10.3';
+  assert.equal(game.checks, 5);
+  game.tag = 'v9.10.3';
   await enter();
   await notice.getByText(/9\.10\.3/).waitFor({ timeout: 3000 });
-  assert.equal(checks, 6);
+  assert.equal(game.checks, 6);
   await require('./check-pins.cjs')(page, load, enter);
   await page.evaluate(() => {
     document.getElementById('inv').hidden = true;
@@ -447,7 +456,7 @@ async function check(browser, userscript, incoming) {
   return exported;
 }
 
-(async () => {
+if (require.main === module) (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     const code = await check(browser, false);
