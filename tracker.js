@@ -10,6 +10,8 @@
   const xpBar = document.getElementById('xpbar');
   const seal = document.getElementById('lvl-seal');
   const xpKey = 'mevein-gold-tracker.xp.v1';
+  const findKey = 'mevein-gold-tracker.find.v1';
+  const sheet = document.getElementById('ch-fight');
   const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
   const vault = document.getElementById('vault');
   const signed = new Intl.NumberFormat(undefined, { signDisplay: 'exceptZero' });
@@ -17,10 +19,11 @@
   panel.id = 'mevein-gold-tracker';
   panel.className = 'mgt-panel';
   panel.hidden = true;
-  panel.setAttribute('aria-label', 'Mevein Gold Tracker');
+  panel.setAttribute('aria-label', 'Mevein Gold / XP Tracker');
   panel.innerHTML = `
-    <header tabindex="0" aria-label="Move Gold Tracker with arrow keys" title="Drag to move">
-      <strong>Gold Tracker</strong>
+    <header tabindex="0" aria-label="Move Gold / XP Tracker with arrow keys" title="Drag to move">
+      <strong>Gold / XP Tracker</strong>
+      <span class="mgt-find" data-role="find">IF —</span>
       <button type="button" data-role="toggle" aria-expanded="true" aria-controls="mgt-details">Minimize</button>
     </header>
     <div id="mgt-details">
@@ -47,7 +50,7 @@
       </div>
     </div>
     <span data-role="compact" hidden></span>
-    <button class="mgt-resize" type="button" aria-label="Resize Gold Tracker with arrow keys" title="Drag to resize"></button>
+    <button class="mgt-resize" type="button" aria-label="Resize Gold / XP Tracker with arrow keys" title="Drag to resize"></button>
   `;
 
   const ui = Object.fromEntries(
@@ -60,8 +63,8 @@
     panel, layout,
     setCollapsed(value) { minimized = value; layout.setMinimized(value); },
     id: 'gold',
-    name: 'Gold Tracker',
-    description: 'Net gold and gold per hour for a farming session.',
+    name: 'Gold / XP Tracker',
+    description: 'Gold and XP per hour for a farming session, with your Item Find.',
     onChange: on => {
       // A session can't count gold while the tracker is off, so it pauses.
       if (!on && session?.status === 'running') stop('paused', Date.now());
@@ -113,7 +116,7 @@
     const label = gold.textContent.trim();
     if (!/^\d[\d,.\u00a0\u202f '’]*$/.test(label)) return null;
     const value = Number(label.replace(/[^\d]/g, ''));
-    const character = (name?.getAttribute('title') || name?.textContent || '').trim();
+    const character = characterName();
     return Number.isSafeInteger(value) && character ? { value, character } : null;
   }
 
@@ -177,8 +180,29 @@
     return reading;
   }
 
+  // The game fills Character's stats only while the sheet is open, so the last value read is kept per character.
+  function itemFind() {
+    const row = Array.from(sheet?.querySelectorAll('.row') ?? []).find(row => row.firstElementChild?.textContent.trim() === 'Item Find');
+    if (!row || !characterName()) return;
+    const finds = storedFinds();
+    finds[characterName()] = row.querySelector('b')?.textContent.trim() ?? '';
+    try { localStorage.setItem(findKey, JSON.stringify(finds)); } catch { /* Shown for this page only. */ }
+    render();
+  }
+
+  function storedFinds() {
+    try { return JSON.parse(localStorage.getItem(findKey)) || {}; } catch { return {}; }
+  }
+
+  function characterName() {
+    return (name?.getAttribute('title') || name?.textContent || '').trim();
+  }
+
   function render(now = Date.now()) {
     const reading = sample(now);
+    const find = storedFinds()[characterName()];
+    ui.find.textContent = 'IF ' + (find?.replace(/\s*\(.*\)$/, '') || '—');
+    ui.find.title = find ? `Item Find: ${find}. Updates while Character is open.` : 'Open Character once to show your Item Find.';
     const status = session?.status ?? 'ready';
     const ms = elapsed(now);
     const net = signed.format(session?.delta ?? 0);
@@ -276,6 +300,10 @@
   const hudObserver = new MutationObserver(() => render());
   hudObserver.observe(hud, { attributes: true, attributeFilter: ['style', 'hidden'] });
   if (vault) hudObserver.observe(vault, { attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
+  if (sheet) {
+    new MutationObserver(itemFind).observe(sheet, { childList: true, subtree: true, characterData: true });
+    itemFind();
+  }
   if (xpBar) hudObserver.observe(xpBar, { attributes: true, attributeFilter: ['title'] });
   if (name) hudObserver.observe(name, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
   setInterval(render, 1000);

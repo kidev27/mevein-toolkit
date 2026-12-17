@@ -37,9 +37,16 @@
   user-select: none;
 }
 .mgt-panel header strong {
+  white-space: nowrap;
   color: var(--mgt-gold);
   font: bold 16px/1.15 Georgia, serif;
   text-shadow: 0 1px 2px #000;
+}
+.mgt-panel .mgt-find {
+  color: #9be39b;
+  font: bold 12px/1 system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: help;
 }
 .mgt-panel #mgt-details {
   padding: 0 13px 12px;

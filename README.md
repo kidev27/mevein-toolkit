@@ -2,7 +2,7 @@
 
 A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.com/play), also available for Tampermonkey. The tools appear only after you enter the game. Press <kbd>]</kbd> or use the sliders in any panel header to open settings.
 
-- **Gold Tracker** measures live gold per hour. It follows your wallet while you play, so Inventory and Character can both stay closed.
+- **Gold / XP Tracker** measures live gold and XP per hour, and shows your Item Find in its title bar. It follows your wallet and XP bar while you play, so Inventory and Character can both stay closed.
 - **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
 - **Boss Timers** tracks your Werewolf hunt cooldown and estimates when the Crypt reopens after a Demonic Reaper defeat.
 
@@ -16,7 +16,7 @@ Choose either installation method. The toolkit currently supports desktop browse
 2. Extract the archive into a folder you can leave in place.
 3. In desktop Chrome, open `chrome://extensions` and enable **Developer mode**.
 4. Select **Load unpacked**, then choose the extracted folder that contains `manifest.json`.
-5. Reload the Mevein play tab and enter the game. **Gold Tracker** appears at the top of the page, **Boss Timers** on the left and **Upgrade Planner** on the right.
+5. Reload the Mevein play tab and enter the game. **Gold / XP Tracker** appears at the top of the page, **Boss Timers** on the left and **Upgrade Planner** on the right.
 
 Chrome loads the extension from that folder. If you move it, remove the old entry in Chrome and load it again from the new location.
 
@@ -30,7 +30,7 @@ Upgrading from Mevein Gold Tracker 0.2.x: the script was renamed, so Tampermonke
 
 ## Customize the Toolkit
 
-- **Tools** turns Gold Tracker, Boss Timers, Upgrade Planner, Gear Export, Tooltip Images and Chat Copy on or off individually. Turning off Gold Tracker pauses a running session.
+- **Tools** turns Gold / XP Tracker, Boss Timers, Upgrade Planner, Gear Export, Tooltip Images and Chat Copy on or off individually. Turning off Gold / XP Tracker pauses a running session.
 - **Layout** chooses which panels start minimized on the next load. **Snap to grid** shows a 16-pixel grid while dragging or resizing panels and customized chat. **Lock panel positions** also hides the chat handles. Settings can still be moved while locked.
 - **Chat** customizes the existing desktop chat window. Enable **Customize chat** to get started.
 - **Loot** highlights selected drops on the ground. Enable **Highlight ground loot** to get started.
@@ -46,7 +46,7 @@ Drag a header to move a panel. Use the lower-right corner to resize it. The minu
 Press <kbd>]</kbd> and choose **Profiles** in the settings footer.
 
 - Enter a name such as Farming or Bosses and choose **Save new**. Each profile is a local snapshot. Change your setup and choose **Update** to replace the selected snapshot. You can also rename or delete it.
-- **Apply** switches to a saved setup immediately. **Undo apply** restores the previous setup, including after a page reload. Applying a profile that disables Gold Tracker pauses a running session.
+- **Apply** switches to a saved setup immediately. **Undo apply** restores the previous setup, including after a page reload. Applying a profile that disables Gold / XP Tracker pauses a running session.
 - **Copy current settings** exports your live setup. **Copy selected profile** exports a saved snapshot. Save the code outside your browser as a backup or send it to another player.
 - Paste an `mtk1:` code into Profiles, choose **Preview**, then **Apply code**. To keep it as a named profile, use **Save new** after applying. If clipboard access is blocked, copy the selected text manually.
 
@@ -85,6 +85,8 @@ The Toolkit uses the game’s filtered ground list, ignores locked drops and cur
 The rate is the **net wallet change divided by active session hours**. If you gain 18,000 gold during a 15-minute session, the estimated rate is 72,000 gold/hour. Purchases, sales, transfers, and gold lost on death also count toward the wallet change. Opening the personal or account vault pauses a running session. Close the vault and click **Resume** after transferring gold. Pause manually around other wallet activity when comparing farming routes.
 
 The **Experience** section counts XP over the same active time: XP per hour, XP this session, the estimated time to your next level, levels gained, and XP lost on death. XP earned while paused is left out. **Hide** folds it into a single line.
+
+**IF** in the title bar is your Item Find, read from **Character** whenever it's open. Open Character once after logging in a character to fill it; it keeps the last value after you close the sheet. Party Item Find shows in its tooltip.
 
 For a farming-only total, compare **Character → Statistics → More → Gold from monsters** before and after a run. Mevein’s stat includes Rift Stone gold. [Tracker behavior and troubleshooting](docs/tracker.md)
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Gold Tracker is now **Gold / XP Tracker**, and its title bar shows your Item Find (**IF**). Open Character once to fill it; it keeps the last value after the sheet closes.
+
 ## 0.20.0
 
 - Gold Tracker now tracks experience too: XP per hour, XP this session, time to the next level, levels gained and XP lost on death. **Hide** folds the Experience section into one line, and the minimized tracker shows XP/h next to gold/h.
