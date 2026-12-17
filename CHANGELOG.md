@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.21.1
 
 - Gold / XP Tracker is smaller: narrower, tighter spacing, shorter labels and a one-word status. Settings → Layout → **Reset panel positions & sizes** applies the new width if you resized it before.
 - Experience numbers now match the gold ones: same size, full numbers instead of "1K", and XP / hour in gold like Gold / hour. Hidden, the section shows XP / hour and Next level as normal values. Hover XP / hour for the share of a level, and Levels gained for the level range.
