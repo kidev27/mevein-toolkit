@@ -84,7 +84,7 @@ The Toolkit uses the game’s filtered ground list, ignores locked drops and cur
 
 The rate is the **net wallet change divided by active session hours**. If you gain 18,000 gold during a 15-minute session, the estimated rate is 72,000 gold/hour. Purchases, sales, transfers, and gold lost on death also count toward the wallet change. Opening the personal or account vault pauses a running session. Close the vault and click **Resume** after transferring gold. Pause manually around other wallet activity when comparing farming routes.
 
-The **Experience** section counts XP over the same active time: XP per hour, XP this session, the estimated time to your next level, levels gained, and XP lost on death. XP earned while paused is left out. **Hide** folds it into a single line.
+The **Experience** section counts XP over the same active time: XP per hour, XP this session, the estimated time to your next level, levels gained, and XP lost on death. XP earned while paused is left out. It starts folded into a single line; **Show** opens the full section and **Hide** folds it again.
 
 **IF** in the title bar is your Item Find, read from **Character** whenever it's open. Open Character once after logging in a character to fill it; it keeps the last value after you close the sheet. Party Item Find shows in its tooltip.
 

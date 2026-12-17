@@ -74,8 +74,9 @@
 
   let session = load();
   let minimized = meveinToolkit.startMinimized('gold');
-  let xpCollapsed = false;
-  try { xpCollapsed = localStorage.getItem(xpKey) === 'collapsed'; } catch { /* Expanded for this page. */ }
+  // Hidden until the player shows it, so the tracker keeps its old height.
+  let xpCollapsed = true;
+  try { xpCollapsed = localStorage.getItem(xpKey) !== 'expanded'; } catch { /* Hidden for this page. */ }
 
   function load() {
     try {
