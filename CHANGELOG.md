@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.21.0
 
 - Gold Tracker is now **Gold / XP Tracker**, and its title bar shows your Item Find (**IF**). Open Character once to fill it; it keeps the last value after the sheet closes.
 - The Experience section starts hidden as one line, so the tracker keeps its old height. Click **Show** to open it; the tracker remembers your choice.
