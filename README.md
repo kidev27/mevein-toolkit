@@ -121,6 +121,15 @@ Open **Copy ▾** beside the tool slot in Inventory or Inspect. Choose one of th
 
 Use the English game client. If Discord treats the character command as ordinary text, select `/playerstats` and paste the value after `code:` in its option. [Gear export format and limits](docs/gear-export.md)
 
+## Copy several items
+
+Click **Select** in the Inventory or Storage title bar, then click items to pick them: in your bag, in storage, or the gear you're wearing. Click a picked item again to drop it. Shift-click picks every item between the last one you clicked and this one, and **Select page** picks every gear item on the page or tab you're looking at. While Select is on, clicks only pick items: the game doesn't move, use, equip or unequip anything.
+
+- **Copy codes** copies the picked items' `mv1:` codes. Run `/viewgear` in Discord and paste them into the import box to see them side by side.
+- **Copy image** shows one picture of all the picked tooltips, laid out like the MeveinX `/viewgear` picture: same-size tiles in equipment order, each bordered in its item's rarity colour. **Copy image** or **Save PNG** it from there.
+
+You can pick up to 25 items, the most one `/viewgear` image shows. Gear, mounts and pets can be picked; tools and other items are skipped with a note. Picks stay when you change pages or tabs, so you can collect items from several, until you click **Clear**. Click **Done** or press Escape to stop selecting. Turn it off under **Settings → Tools → Multi Copy**.
+
 ## Pin items
 
 Click the pushpin in the Inventory or Storage title bar. Click items to pin or unpin them, then click the pushpin again or press Escape. Pinned items appear first in the open bag page or storage tab. Bag page one and the first Character storage tab show icon shortcuts for items on their other pages or tabs. The stack count updates as quantities change. Click an icon to jump to the item, or click it in pin mode to unpin it. The game keeps its original slot numbers. Pins do not prevent selling or dropping items. Missing items lose their pins silently.
@@ -133,7 +142,7 @@ The extension runs only on Mevein’s play page. Chat customization stores layou
 
 ## Development
 
-With Playwright and Chromium available, run `node scripts/check-ui.cjs` to check login, character selection, settings, simulated update notifications, chat resizing, ground loot and profile transfers for both builds against a local fixture. Set `CHROMIUM_PATH` to use a system browser.
+With Playwright and Chromium available, run `node scripts/check-ui.cjs` to check login, character selection, settings, simulated update notifications, chat resizing, ground loot, profile transfers, pins and Multi Copy for both builds against a local fixture. Set `CHROMIUM_PATH` to use a system browser.
 
 The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome extension needs no build step or dependencies. Load this directory as an unpacked extension during development. After edits, reload it at `chrome://extensions`, then reload the game tab.
 
@@ -151,6 +160,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [gear-export-code.js](gear-export-code.js) | Turns a gear tooltip into a MeveinX share code. |
 | [gear-export.js](gear-export.js) | The **Copy** buttons in Inventory and Inspect. |
 | [tooltip-image.js](tooltip-image.js) | Item image preview, clipboard and PNG export. |
+| [multi-copy.js](multi-copy.js), [multi-copy-model.js](multi-copy-model.js), [multi-copy.css](multi-copy.css) | **Select** in Inventory and Storage: pick several items and copy their codes or one image. |
 | [gear-export.css](gear-export.css) | Styles the button and its message. |
 | [docs/gear-export.md](docs/gear-export.md) | Gear export format, limits, and manual verification. |
 | [tracker.js](tracker.js) | Reads the HUD and manages session state and controls. |
