@@ -26,6 +26,22 @@ module.exports = async function checkMultiCopy(page) {
       };
       return square;
     }));
+    // Worn gear sits in the same panel; a click on it would unequip.
+    const worn = document.createElement('div');
+    worn.id = 'mtk-test-eq';
+    worn.replaceChildren(...['ring', 'pet'].map(slot => {
+      const square = document.createElement('div');
+      square.className = 'islot eq' + (slot === 'ring' ? ' has' : '');
+      square.dataset.ref = slot;
+      square.style.cssText = 'width:36px;height:36px';
+      square.onclick = square.onpointerdown = () => { window.gameClicks++; };
+      square.onmouseover = () => {
+        tip.replaceChildren(...tooltips.ring.map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: i ? '' : 'title' })));
+        tip.style.display = 'block';
+      };
+      return square;
+    }));
+    grid.before(worn);
     panel.onmouseleave = () => { tip.style.display = 'none'; };
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
       writeText: async text => { window.copied = text; }, write: async () => {}
@@ -60,6 +76,15 @@ module.exports = async function checkMultiCopy(page) {
   await note.getByText(/isn't gear/).waitFor();
   await count.getByText('4/25 picked').waitFor();
 
+  // Equipped gear is picked too, without the game seeing the click; a shift-click there picks just that item.
+  await page.locator('#mtk-test-eq [data-ref=ring]').click({ modifiers: ['Shift'] });
+  await count.getByText('5/25 picked').waitFor();
+  await page.locator('#mtk-test-eq [data-ref=pet]').click();
+  await count.getByText('5/25 picked').waitFor();
+  assert.equal(await page.evaluate(() => window.gameClicks), 0);
+  await page.locator('#mtk-test-eq [data-ref=ring]').click();
+  await count.getByText('4/25 picked').waitFor();
+
   // Select page adds the rest, skipping the ore.
   await page.locator('#inv [data-do=page]').click();
   await count.getByText('7/25 picked').waitFor();
@@ -83,18 +108,21 @@ module.exports = async function checkMultiCopy(page) {
   await preview.getByRole('button', { name: 'Save PNG' }).waitFor();
   await page.keyboard.press('Escape');
   await preview.waitFor({ state: 'hidden' });
-  assert.equal(await page.locator('#inv-bag[data-mtk-selecting]').count(), 1);
+  assert.equal(await page.locator('#inv[data-mtk-selecting]').count(), 1);
 
   // Esc leaves select mode; the pick stays until Clear.
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#inv .mtk-select-bar').isHidden(), true);
   assert.deepEqual(await picked(), []);
-  await square(0).click();
+  // Out of select mode the game gets clicks again (its pointerdown and click handlers each count one).
+  await page.locator('#mtk-test-eq [data-ref=ring]').click();
   assert.equal(await page.evaluate(() => window.gameClicks), 2);
+  await square(0).click();
+  assert.equal(await page.evaluate(() => window.gameClicks), 4);
   await page.locator('#inv .mtk-select-toggle').click();
   await count.getByText('7/25 picked').waitFor();
   await page.locator('#inv [data-do=clear]').click();
   await count.getByText('0/25 picked').waitFor();
   await page.locator('#inv [data-do=done]').click();
-  assert.equal(await page.locator('#inv-bag[data-mtk-selecting]').count(), 0);
+  assert.equal(await page.locator('#inv[data-mtk-selecting]').count(), 0);
 };

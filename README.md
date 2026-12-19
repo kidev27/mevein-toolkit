@@ -123,7 +123,7 @@ Use the English game client. If Discord treats the character command as ordinary
 
 ## Copy several items
 
-Click **Select** in the Inventory or Storage title bar, then click items to pick them. Click a picked item again to drop it. Shift-click picks every item between the last one you clicked and this one, and **Select page** picks every gear item on the page or tab you're looking at. While Select is on, clicks only pick items: the game doesn't move, use or equip anything.
+Click **Select** in the Inventory or Storage title bar, then click items to pick them: in your bag, in storage, or the gear you're wearing. Click a picked item again to drop it. Shift-click picks every item between the last one you clicked and this one, and **Select page** picks every gear item on the page or tab you're looking at. While Select is on, clicks only pick items: the game doesn't move, use, equip or unequip anything.
 
 - **Copy codes** copies the picked items' `mv1:` codes. Run `/viewgear` in Discord and paste them into the import box to see them side by side.
 - **Copy image** shows one picture of all the picked tooltips, ready to **Copy image** or **Save PNG**.

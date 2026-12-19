@@ -1,4 +1,4 @@
-// Multi Copy: pick several items in the bag or storage, then copy all their codes for MeveinX /viewgear,
+// Multi Copy: pick several items in the bag, equipment or storage, then copy all their codes for MeveinX /viewgear,
 // or one picture of their tooltips. Only reads tooltips the game shows on hover; never sends an item action.
 (() => {
   'use strict';
@@ -79,7 +79,7 @@
       const on = each === active;
       each.button.setAttribute('aria-pressed', String(on));
       each.button.title = on ? 'Finish selecting (Esc)' : 'Select several items to copy';
-      each.grid.toggleAttribute('data-mtk-selecting', on);
+      each.panel.toggleAttribute('data-mtk-selecting', on);
       each.bar.hidden = !on;
     }
     if (!active) note.hidden = true;
@@ -118,7 +118,7 @@
 
   // Reads several squares, then puts the tooltip back as the player left it.
   function readAll(group, squares) {
-    const hovered = group.grid.querySelector('.islot:hover');
+    const hovered = group.panel.querySelector('.islot:hover');
     const tipShown = getComputedStyle(tip).display !== 'none';
     const entries = [], problems = [];
     try {
@@ -146,8 +146,9 @@
     const ref = square.dataset.ref;
     if (range && anchor) {
       const refs = shown(group).map(each => each.dataset.ref);
-      const wanted = meveinSelectRange(refs, anchor, ref).filter(each => !meveinSelected(selection, each));
-      if (wanted.length || refs.includes(anchor)) {
+      // A range runs within the bag page or storage tab shown; equipped gear is picked one at a time.
+      if (refs.includes(anchor) && refs.includes(ref)) {
+        const wanted = meveinSelectRange(refs, anchor, ref).filter(each => !meveinSelected(selection, each));
         const squares = wanted.map(each => group.grid.querySelector(`.islot[data-ref="${CSS.escape(each)}"]`)).filter(Boolean);
         const { entries, problems } = readAll(group, squares);
         const { added, full } = meveinSelectAdd(selection, entries);
@@ -239,18 +240,24 @@
 
   function update() {
     for (const group of groups) {
-      for (const square of group.grid.querySelectorAll('.islot[data-ref]')) {
+      for (const square of group.panel.querySelectorAll('.islot[data-ref]')) {
         square.toggleAttribute('data-mtk-selected', !!active && meveinSelected(selection, square.dataset.ref));
       }
       const count = selection.items.length;
-      group.bar.querySelector('.mtk-select-count').textContent = `${count}/${selection.max} picked`;
+      const label = group.bar.querySelector('.mtk-select-count');
+      // Only write changed text: the panel is watched for redraws, and every write would count as one.
+      if (label.textContent !== `${count}/${selection.max} picked`) label.textContent = `${count}/${selection.max} picked`;
       for (const name of ['codes', 'image', 'clear']) group.bar.querySelector(`[data-do="${name}"]`).disabled = !count;
     }
   }
 
-  // Capture before the game can start dragging, moving or using an item.
+  // The bag page or storage tab, and in Inventory the equipped gear: clicking it would unequip.
+  const inside = (group, target) => group.grid.contains(target) ||
+    group.panel.contains(target) && !!target.closest?.('.islot.eq');
+
+  // Capture before the game can start dragging, moving, using or unequipping an item.
   function intercept(event) {
-    if (!active || !isOn() || !root.hasAttribute('data-mtk-playing') || !active.grid.contains(event.target)) return;
+    if (!active || !isOn() || !root.hasAttribute('data-mtk-playing') || !inside(active, event.target)) return;
     if (active.grid.hasAttribute('data-pinning')) return mode(null);
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -275,6 +282,6 @@
     if (!active || frame) return;
     frame = requestAnimationFrame(() => { frame = 0; update(); });
   });
-  for (const { grid } of groups) changes.observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-ref', 'class'] });
+  for (const { panel } of groups) changes.observe(panel, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-ref', 'class'] });
   update();
 })();

@@ -7,7 +7,7 @@
 .win .head .mtk-select-toggle[hidden], .mtk-select-bar[hidden], #mtk-select-note[hidden],
 html:not([data-mtk-playing]) :is(.mtk-select-toggle, .mtk-select-bar, #mtk-select-note) { display: none; }
 .win .head .mtk-select-toggle[aria-pressed=true] { color: #10201b; background: #e2c88a; }
-[data-mtk-selecting] .islot.has { cursor: pointer; outline: 1px dashed #8fc7a899; }
+[data-mtk-selecting] .islot.has[data-ref] { cursor: pointer; outline: 1px dashed #8fc7a899; }
 [data-mtk-selecting] .islot.has[data-mtk-selected] {
   outline: 2px solid #7fe0a6; outline-offset: -2px; box-shadow: inset 0 0 0 40px #7fe0a62b;
 }
