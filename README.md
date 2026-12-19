@@ -126,7 +126,7 @@ Use the English game client. If Discord treats the character command as ordinary
 Click **Select** in the Inventory or Storage title bar, then click items to pick them: in your bag, in storage, or the gear you're wearing. Click a picked item again to drop it. Shift-click picks every item between the last one you clicked and this one, and **Select page** picks every gear item on the page or tab you're looking at. While Select is on, clicks only pick items: the game doesn't move, use, equip or unequip anything.
 
 - **Copy codes** copies the picked items' `mv1:` codes. Run `/viewgear` in Discord and paste them into the import box to see them side by side.
-- **Copy image** shows one picture of all the picked tooltips, ready to **Copy image** or **Save PNG**.
+- **Copy image** shows one picture of all the picked tooltips, laid out like the MeveinX `/viewgear` picture: same-size tiles in equipment order, each bordered in its item's rarity colour. **Copy image** or **Save PNG** it from there.
 
 You can pick up to 25 items, the most one `/viewgear` image shows. Gear, mounts and pets can be picked; tools and other items are skipped with a note. Picks stay when you change pages or tabs, so you can collect items from several, until you click **Clear**. Click **Done** or press Escape to stop selecting. Turn it off under **Settings → Tools → Multi Copy**.
 

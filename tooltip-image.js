@@ -74,7 +74,8 @@
     return { rows, icon, item, name: title.textContent.trim() };
   }
 
-  function render({ rows, icon }) {
+  // Multi Copy passes a size, so every tile in its picture comes out the same; and a border colour.
+  function render({ rows, icon }, { width: minWidth = 0, height: minHeight = 0, border = '#b59857' } = {}) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     const lines = [];
@@ -114,12 +115,13 @@
         y += 5;
       }
     }
-    const height = y + 12;
+    width = Math.max(width, minWidth);
+    const height = Math.max(y + 12, minHeight);
     canvas.width = width * 2;
     canvas.height = height * 2;
     ctx.scale(2, 2);
     ctx.fillStyle = '#060d0b';
-    ctx.strokeStyle = '#b59857';
+    ctx.strokeStyle = border;
     ctx.beginPath();
     ctx.roundRect(1, 1, width - 2, height - 2, 6);
     ctx.fill();

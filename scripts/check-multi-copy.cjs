@@ -102,9 +102,13 @@ module.exports = async function checkMultiCopy(page) {
   const preview = page.locator('#mti-preview');
   await preview.getByText('7 items').waitFor({ timeout: 3000 });
   const size = await preview.locator('canvas').evaluate(canvas => [canvas.width, canvas.height]);
-  // Three cards across (each at least 240 px, drawn at double size), three rows down.
+  // Three same-size tiles across (each at least 240 px, drawn at double size), three rows down.
   assert.ok(size[0] >= 3 * 480 && size[1] > size[0] / 2, `three across, three rows: ${size}`);
-  if (process.env.MULTI_COPY_SHOT) await preview.screenshot({ path: process.env.MULTI_COPY_SHOT });
+  // Set MULTI_COPY_SHOT to a .png path to save the whole picture and look at it.
+  if (process.env.MULTI_COPY_SHOT) {
+    const data = await preview.locator('canvas').evaluate(canvas => canvas.toDataURL('image/png'));
+    require('node:fs').writeFileSync(process.env.MULTI_COPY_SHOT, Buffer.from(data.split(',')[1], 'base64'));
+  }
   await preview.getByRole('button', { name: 'Save PNG' }).waitFor();
   await page.keyboard.press('Escape');
   await preview.waitFor({ state: 'hidden' });
