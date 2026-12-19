@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Multi Copy**: click **Select** in Inventory or Storage, then pick up to 25 items. Shift-click picks a range, and **Select page** picks every gear item shown. **Copy codes** copies their codes for MeveinX `/viewgear`; **Copy image** makes one picture of all their tooltips. While selecting, clicks never move or use items.
+
 ## 0.22.0
 
 - Right-click the Gold / XP Tracker, Boss Timers or Upgrade Planner for a menu: **Minimize** or **Expand**, **Hide**, and **Toolkit settings**. Turn a hidden panel back on in Settings → Tools.

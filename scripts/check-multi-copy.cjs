@@ -1,0 +1,100 @@
+// Multi Copy against fake bag squares whose tooltips the toolkit reads on hover. The game must see no clicks.
+const assert = require('node:assert/strict');
+const tooltips = require('../test/fixtures/equipped-tooltips.json');
+const codes = Object.fromEntries(require('../test/fixtures/loadout-v2.json').equipment.map(({ slot, code }) => [slot, code]));
+
+module.exports = async function checkMultiCopy(page) {
+  const slots = ['weapon', 'helmet', 'armor', 'boots', 'ring', 'necklace', 'cape'];
+  await page.evaluate(({ slots, tooltips }) => {
+    const panel = document.getElementById('inv');
+    const grid = document.getElementById('inv-bag');
+    const tip = document.getElementById('tip');
+    panel.hidden = false;
+    document.getElementById('vault').hidden = true;
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,36px);gap:4px';
+    const lines = [...slots.map(slot => tooltips[slot]), ['Iron Ore', 'Material', 'Sells for 3 gold']];
+    window.gameClicks = 0;
+    grid.replaceChildren(...lines.map((rows, index) => {
+      const square = document.createElement('div');
+      square.className = 'islot has';
+      square.dataset.ref = String(index);
+      square.style.cssText = 'width:36px;height:36px';
+      square.onclick = square.onpointerdown = () => { window.gameClicks++; };
+      square.onmouseover = () => {
+        tip.replaceChildren(...rows.map((text, i) => Object.assign(document.createElement('div'), { textContent: text, className: i ? '' : 'title' })));
+        tip.style.display = 'block';
+      };
+      return square;
+    }));
+    panel.onmouseleave = () => { tip.style.display = 'none'; };
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async text => { window.copied = text; }, write: async () => {}
+    } });
+  }, { slots, tooltips });
+
+  const square = index => page.locator(`#inv-bag .islot[data-ref="${index}"]`);
+  const count = page.locator('#inv .mtk-select-count');
+  const note = page.locator('#mtk-select-note');
+  const picked = () => page.locator('#inv-bag [data-mtk-selected]').evaluateAll(nodes => nodes.map(n => n.dataset.ref));
+
+  await page.locator('#inv .mtk-select-toggle').click({ timeout: 3000 });
+  assert.equal(await page.locator('#inv .mtk-select-toggle').getAttribute('aria-pressed'), 'true');
+  await count.getByText('0/25 picked').waitFor({ timeout: 3000 });
+  assert.ok(await page.locator('#inv [data-do=codes]').isDisabled());
+
+  // A click picks, a second click unpicks.
+  await square(0).click();
+  await count.getByText('1/25 picked').waitFor();
+  assert.deepEqual(await picked(), ['0']);
+  await square(0).click();
+  await count.getByText('0/25 picked').waitFor();
+
+  // Shift-click picks the range in between.
+  await square(1).click();
+  await square(4).click({ modifiers: ['Shift'] });
+  await count.getByText('4/25 picked').waitFor();
+  assert.deepEqual(await picked(), ['1', '2', '3', '4']);
+
+  // Items that aren't gear are refused with a note.
+  await square(7).click();
+  await note.getByText(/isn't gear/).waitFor();
+  await count.getByText('4/25 picked').waitFor();
+
+  // Select page adds the rest, skipping the ore.
+  await page.locator('#inv [data-do=page]').click();
+  await count.getByText('7/25 picked').waitFor();
+  await note.getByText(/1 skipped/).waitFor();
+  assert.equal(await page.evaluate(() => window.gameClicks), 0);
+  assert.equal(await page.locator('#tip').evaluate(tip => tip.style.display), 'none');
+
+  await page.locator('#inv [data-do=codes]').click();
+  await note.getByText(/Copied 7 item codes/).waitFor();
+  const order = ['helmet', 'armor', 'boots', 'ring', 'weapon', 'necklace', 'cape'];
+  assert.equal(await page.evaluate(() => window.copied), order.map(slot => codes[slot]).join(' '));
+
+  // One picture of all seven tooltips, in the item image preview.
+  await page.locator('#inv [data-do=image]').click();
+  const preview = page.locator('#mti-preview');
+  await preview.getByText('7 items').waitFor({ timeout: 3000 });
+  const size = await preview.locator('canvas').evaluate(canvas => [canvas.width, canvas.height]);
+  // Three cards across (each at least 240 px, drawn at double size), three rows down.
+  assert.ok(size[0] >= 3 * 480 && size[1] > size[0] / 2, `three across, three rows: ${size}`);
+  if (process.env.MULTI_COPY_SHOT) await preview.screenshot({ path: process.env.MULTI_COPY_SHOT });
+  await preview.getByRole('button', { name: 'Save PNG' }).waitFor();
+  await page.keyboard.press('Escape');
+  await preview.waitFor({ state: 'hidden' });
+  assert.equal(await page.locator('#inv-bag[data-mtk-selecting]').count(), 1);
+
+  // Esc leaves select mode; the pick stays until Clear.
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#inv .mtk-select-bar').isHidden(), true);
+  assert.deepEqual(await picked(), []);
+  await square(0).click();
+  assert.equal(await page.evaluate(() => window.gameClicks), 2);
+  await page.locator('#inv .mtk-select-toggle').click();
+  await count.getByText('7/25 picked').waitFor();
+  await page.locator('#inv [data-do=clear]').click();
+  await count.getByText('0/25 picked').waitFor();
+  await page.locator('#inv [data-do=done]').click();
+  assert.equal(await page.locator('#inv-bag[data-mtk-selecting]').count(), 0);
+};

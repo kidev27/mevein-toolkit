@@ -17,6 +17,7 @@ async function check(browser, userscript, incoming) {
       <div id="inspwin" style="position:fixed;left:400px;top:200px;z-index:100" hidden>
         <div id="in-name">River<span>★</span></div><div id="in-sub">Level 83 Dark Sigil</div><div id="in-eq"></div>
       </div>
+      <div id="menu" style="display:none;position:fixed"></div>
       <div id="tip" style="display:none;position:fixed;left:450px;top:230px;pointer-events:none;font-size:12px;line-height:18px"></div>
       <div id="inv" hidden style="position:fixed;top:150px;left:40px;z-index:30000">
         <div class="head"><button class="x">×</button></div>
@@ -431,6 +432,7 @@ async function check(browser, userscript, incoming) {
   await notice.getByText(/9\.10\.3/).waitFor({ timeout: 3000 });
   assert.equal(checks, 6);
   await require('./check-pins.cjs')(page, load, enter);
+  await require('./check-multi-copy.cjs')(page);
   await page.evaluate(() => {
     document.getElementById('inv').hidden = true;
     document.getElementById('vault').hidden = true;
@@ -452,7 +454,7 @@ async function check(browser, userscript, incoming) {
   try {
     const code = await check(browser, false);
     await check(browser, true, code);
-    console.log('Login, settings, updates, chat, loot, profiles, exports and pin checks passed for both builds.');
+    console.log('Login, settings, updates, chat, loot, profiles, exports, pin and Multi Copy checks passed for both builds.');
   } finally {
     await browser.close();
   }

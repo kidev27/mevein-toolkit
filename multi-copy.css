@@ -1,0 +1,30 @@
+.win .head .mtk-select-toggle {
+  height: 24px; padding: 0 8px; margin: 0 8px 0 auto; color: #f5d78d; cursor: pointer;
+  font: 600 12px Inter, system-ui, sans-serif;
+}
+/* Pins and Select load in either order: the first takes the auto margin, the second sits beside it. */
+.win .head :is(.mtk-pin-toggle, .mtk-select-toggle):not([hidden]) + :is(.mtk-pin-toggle, .mtk-select-toggle) { margin-left: 0; }
+.win .head .mtk-select-toggle[hidden], .mtk-select-bar[hidden], #mtk-select-note[hidden],
+html:not([data-mtk-playing]) :is(.mtk-select-toggle, .mtk-select-bar, #mtk-select-note) { display: none; }
+.win .head .mtk-select-toggle[aria-pressed=true] { color: #10201b; background: #e2c88a; }
+[data-mtk-selecting] .islot.has { cursor: pointer; outline: 1px dashed #8fc7a899; }
+[data-mtk-selecting] .islot.has[data-mtk-selected] {
+  outline: 2px solid #7fe0a6; outline-offset: -2px; box-shadow: inset 0 0 0 40px #7fe0a62b;
+}
+.mtk-select-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 6px 0 0; padding: 6px 2px 0;
+  border-top: 1px solid #b99a555e; font: 600 12px Inter, system-ui, sans-serif; color: #f3d895;
+}
+.mtk-select-count { margin-right: auto; }
+.mtk-select-bar button {
+  padding: 3px 7px; border: 1px solid #758876; border-radius: 4px;
+  background: #1c362c; color: #eee7d4; cursor: pointer; font: inherit;
+}
+.mtk-select-bar button[data-do=codes] { background: #dfc07d; color: #20180b; }
+.mtk-select-bar button:hover:not(:disabled) { filter: brightness(1.25); }
+.mtk-select-bar button:disabled { opacity: .45; cursor: default; }
+#mtk-select-note {
+  position: fixed; top: 9%; left: 50%; transform: translateX(-50%); z-index: 10040;
+  max-width: 440px; padding: 7px 12px; color: #f6da98; background: #091813; border: 1px solid #a88f57;
+  font: 600 13px Inter, sans-serif; border-radius: 5px; pointer-events: none; text-align: center;
+}

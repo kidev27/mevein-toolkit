@@ -20,7 +20,7 @@
     ['Copy code', (selection, at) => copyCode(selection, at)],
     ['Item image', selection => exportImage(selection)]
   ];
-  let png, toastTimer;
+  let png, toastTimer, fileName = 'mevein-item.png';
   function hideToast() {
     clearTimeout(toastTimer);
     toast.hidden = true;
@@ -166,8 +166,13 @@
     }
   }
   function exportImage(selection) {
-    const canvas = render(selection);
-    canvas.setAttribute('aria-label', selection.name);
+    showImage(render(selection), selection.name);
+  }
+  // Opens the preview with Copy image and Save PNG. Multi Copy shows its picture of several items here too.
+  function showImage(canvas, label, name = 'mevein-item.png', heading = 'Item image') {
+    canvas.setAttribute('aria-label', label);
+    panel.querySelector('strong').textContent = heading;
+    fileName = name;
     hideToast();
     preview.replaceChildren(canvas);
     panel.hidden = false;
@@ -242,9 +247,11 @@
       if (png === image) status.textContent = 'Clipboard blocked. Use Save PNG instead.';
     }
   };
+  // For Multi Copy: read a hovered item's tooltip, draw it, and show a finished picture.
+  globalThis.meveinItemImage = { read, render, show: showImage };
   save.onclick = () => {
     const link = document.createElement('a');
-    link.download = 'mevein-item.png';
+    link.download = fileName;
     link.href = URL.createObjectURL(png);
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
