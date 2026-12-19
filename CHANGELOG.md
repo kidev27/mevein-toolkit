@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.23.0
 
 - **Multi Copy**: click **Select** in Inventory or Storage, then pick up to 25 items from your bag, storage or equipped gear. Shift-click picks a range, and **Select page** picks every gear item shown. **Copy codes** copies their codes for MeveinX `/viewgear`; **Copy image** makes one picture of all their tooltips. While selecting, clicks never move, use or unequip items.
 
