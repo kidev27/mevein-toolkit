@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Boss Timers** now tracks **Archangel Seraphiel**: when she falls and the Fallen Angel's portal opens, an estimated 20-minute countdown to her return starts. **Adjust timers → Start now** starts any boss's full timer for a kill you saw.
+
 ## 0.23.0
 
 - **Multi Copy**: click **Select** in Inventory or Storage, then pick up to 25 items from your bag, storage or equipped gear. Shift-click picks a range, and **Select page** picks every gear item shown. **Copy codes** copies their codes for MeveinX `/viewgear`; **Copy image** makes one picture of all their tooltips. While selecting, clicks never move, use or unequip items.

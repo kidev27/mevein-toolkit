@@ -48,6 +48,22 @@ test('ignore unrelated messages and chat lookalikes', () => {
   }
 });
 
+test('the Fallen Angel portal opening starts a 20-minute Archangel estimate (provisional wording)', () => {
+  // Wording to confirm in game; any line naming the Fallen Angel and an opening counts until then.
+  for (const text of ['The Fallen Angel portal opened', 'The portal to the Fallen Angel has opened!', 'The fallen angel portal opens.']) {
+    assert.deepEqual({ ...timers.event(text, 'Hero') }, { boss: 'angel', source: 'Portal opened' });
+  }
+  for (const text of ['Vaelthor, the Fallen Angel, has fallen.', 'The Orrery portal opened', 'Fallen Angel Wings']) {
+    assert.equal(timers.event(text, 'Hero'), null);
+  }
+  const angel = timers.start(null, timers.event('The Fallen Angel portal opened', 'Hero'), now);
+  assert.equal(angel.end - angel.at, 20 * 60000);
+  assert.equal(timers.countdown(angel, now + 60000), '19:00');
+  // A second announcement of the same opening doesn't restart the clock.
+  assert.equal(timers.start(angel, timers.event('The Fallen Angel portal opened', 'Hero'), now + 5000), angel);
+  assert.equal(timers.load(JSON.stringify({ angel }), now + 600000).angel.end, angel.end);
+});
+
 test('scopes personal timers by account with a character fallback', () => {
   const account = 'Login: user1  ·  Account vault: 4 / 40 items';
   assert.equal(timers.accountKey(account, 'Hero'), timers.accountKey(account, 'Alt'));

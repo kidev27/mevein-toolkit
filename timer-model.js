@@ -1,6 +1,10 @@
 // Times are absolute milliseconds so background tabs and reloads don't pause the clock.
 const meveinTimers = (() => {
   const hour = 3600000;
+  // How long each boss is away. The Archangel's 20 minutes is the game client's respawn setting; the live server
+  // may differ (for the Blue Dragon it did), so check it against a real kill.
+  const durations = { wolf: hour, reaper: hour, angel: 20 * 60000 };
+  const bosses = Object.keys(durations);
 
   function accountKey(label, name) {
     const login = label.match(/^Login:\s*([^·]+)\s*·/)?.[1].trim();
@@ -23,6 +27,9 @@ const meveinTimers = (() => {
     }
     const match = /^The Demonic Reaper has been slain by ([A-Za-z0-9_]{1,32})(?:['’]s party)?!$/.exec(text);
     if (match) return { boss: 'reaper', source: 'Announcement', killer: match[1] };
+    // The Archangel's fall opens the way to the Fallen Angel. PROVISIONAL: matches a line naming the Fallen Angel and
+    // an opening until the exact wording is seen in game; then this becomes an exact match like the Reaper's.
+    if (/\bfallen angel\b/i.test(text) && /\bopen(?:s|ed)?\b/i.test(text)) return { boss: 'angel', source: 'Portal opened' };
     return null;
   }
 
@@ -34,7 +41,7 @@ const meveinTimers = (() => {
       }
       return current;
     }
-    return { at: now, end: now + hour, source: signal.source, killer: signal.killer };
+    return { at: now, end: now + durations[signal.boss], source: signal.source, killer: signal.killer };
   }
 
   function syncHunt(current, seconds, now) {
@@ -64,7 +71,7 @@ const meveinTimers = (() => {
     const result = {};
     try {
       const saved = JSON.parse(raw);
-      for (const boss of ['wolf', 'reaper']) {
+      for (const boss of bosses) {
         const t = saved?.[boss];
         if (!Number.isSafeInteger(t?.at) || !Number.isSafeInteger(t.end) || t.at > now ||
             t.end <= t.at || t.end - t.at > hour || typeof t.source !== 'string') continue;
@@ -74,5 +81,5 @@ const meveinTimers = (() => {
     return result;
   }
 
-  return { accountKey, huntSeconds, event, start, syncHunt, countdown, crossing, load };
+  return { accountKey, huntSeconds, event, start, syncHunt, countdown, crossing, load, durations };
 })();

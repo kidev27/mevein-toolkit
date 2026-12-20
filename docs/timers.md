@@ -14,6 +14,10 @@ The Toolkit listens for newly added system lines, banners and toasts. It ignores
 
 An altar that burns or a walking Demonic Reaper is evidence that the Crypt has reopened. The panel ends the estimate when it sees this change. A dash means no active countdown is known. A missed defeat cannot be recovered from chat history. After expiry, the last observed defeat remains visible when known. Summoning still requires six souls.
 
+## Archangel Seraphiel
+
+When the Archangel falls in the Orrery, the way to the Fallen Angel opens. A chat or banner line announcing that the Fallen Angel's portal opened starts an estimated 20-minute countdown to the Archangel's return. Twenty minutes is the respawn the game client lists for her; the live server may use another, so the estimate needs checking against a real kill. Until the exact wording is confirmed in game, any system line that names the Fallen Angel and an opening counts. If you see her fall without the message, choose Archangel in **Adjust timers** and click **Start now**.
+
 ## Local data and alerts
 
 Timers use absolute local expiry times. They persist across maps and reloads, keyed by the displayed login label. Without that label they use the character name. The Toolkit stores timer details, including a reported killer, on this device. It does not save chat logs or send new game requests. Observations can be missed while offline or disabled.

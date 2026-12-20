@@ -4,7 +4,7 @@ A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.co
 
 - **Gold / XP Tracker** measures live gold and XP per hour, and shows your Item Find in its title bar. It follows your wallet and XP bar while you play, so Inventory and Character can both stay closed.
 - **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
-- **Boss Timers** tracks your Werewolf hunt cooldown and estimates when the Crypt reopens after a Demonic Reaper defeat.
+- **Boss Timers** tracks your Werewolf hunt cooldown and estimates when the Crypt reopens after a Demonic Reaper defeat, and when Archangel Seraphiel is back.
 
 ## Install
 
@@ -94,7 +94,7 @@ For a farming-only total, compare **Character → Statistics → More → Gold f
 
 Visit Ravenmoor Graveyard to synchronize **Your next hunt**. A personal hunt start also starts the one-hour cooldown. The timer follows you across maps. Other hunts and fight timers are separate.
 
-A Demonic Reaper defeat starts an estimated one-hour countdown to the Crypt reopening. A dash means there is no reliable countdown. Expiry does not guarantee a boss is alive. Use **Adjust timers** to enter minutes left or reset a row. Open **Alerts** in settings for reminders and optional sound. [Signals and limitations](docs/timers.md)
+A Demonic Reaper defeat starts an estimated one-hour countdown to the Crypt reopening. When Archangel Seraphiel falls and the Fallen Angel's portal opens, an estimated 20-minute countdown to her return starts. A dash means there is no reliable countdown. Expiry does not guarantee a boss is alive. Use **Adjust timers** to enter minutes left, start a boss's full timer from now with **Start now** (for a kill you saw), or reset a row. Open **Alerts** in settings for reminders and optional sound. [Signals and limitations](docs/timers.md)
 
 ## Plan an upgrade
 
