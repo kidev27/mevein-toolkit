@@ -48,6 +48,21 @@ test('ignore unrelated messages and chat lookalikes', () => {
   }
 });
 
+test("Seraphiel's fall opening the Rift of the Fallen starts a 20-minute Archangel estimate", () => {
+  for (const text of ['Seraphiel falls... behind her throne the Rift of the Fallen tears open!', 'Seraphiel falls… behind her throne the Rift of the Fallen tears open!']) {
+    assert.deepEqual({ ...timers.event(text, 'Hero') }, { boss: 'angel', source: 'Rift opened' });
+  }
+  for (const text of ['[Guild] Hero: Seraphiel falls... behind her throne the Rift of the Fallen tears open!', 'Seraphiel falls...', 'The Fallen Angel portal opened', 'Slay Archangel Seraphiel: her fall tears open the rift behind her throne.']) {
+    assert.equal(timers.event(text, 'Hero'), null, text);
+  }
+  const kill = 'Seraphiel falls... behind her throne the Rift of the Fallen tears open!';
+  const angel = timers.start(null, timers.event(kill, 'Hero'), now);
+  assert.equal(angel.end - angel.at, 20 * 60000);
+  assert.equal(timers.countdown(angel, now + 60000), '19:00');
+  assert.equal(timers.start(angel, timers.event(kill, 'Hero'), now + 5000), angel);
+  assert.equal(timers.load(JSON.stringify({ angel }), now + 600000).angel.end, angel.end);
+});
+
 test('scopes personal timers by account with a character fallback', () => {
   const account = 'Login: user1  ·  Account vault: 4 / 40 items';
   assert.equal(timers.accountKey(account, 'Hero'), timers.accountKey(account, 'Alt'));

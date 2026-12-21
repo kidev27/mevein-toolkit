@@ -1550,6 +1550,10 @@ const meveinXp = (() => {
 // Times are absolute milliseconds so background tabs and reloads don't pause the clock.
 const meveinTimers = (() => {
   const hour = 3600000;
+  // How long each boss is away. The Archangel's 20 minutes is the game client's respawn setting; the live server
+  // may differ (for the Blue Dragon it did), so check it against a real kill.
+  const durations = { wolf: hour, reaper: hour, angel: 20 * 60000 };
+  const bosses = Object.keys(durations);
 
   function accountKey(label, name) {
     const login = label.match(/^Login:\s*([^·]+)\s*·/)?.[1].trim();
@@ -1572,6 +1576,10 @@ const meveinTimers = (() => {
     }
     const match = /^The Demonic Reaper has been slain by ([A-Za-z0-9_]{1,32})(?:['’]s party)?!$/.exec(text);
     if (match) return { boss: 'reaper', source: 'Announcement', killer: match[1] };
+    // The Archangel's fall opens the Rift of the Fallen. The game may send the dots as three periods or one ellipsis.
+    if (/^Seraphiel falls(?:\.\.\.|…) behind her throne the Rift of the Fallen tears open!$/.test(text)) {
+      return { boss: 'angel', source: 'Rift opened' };
+    }
     return null;
   }
 
@@ -1583,7 +1591,7 @@ const meveinTimers = (() => {
       }
       return current;
     }
-    return { at: now, end: now + hour, source: signal.source, killer: signal.killer };
+    return { at: now, end: now + durations[signal.boss], source: signal.source, killer: signal.killer };
   }
 
   function syncHunt(current, seconds, now) {
@@ -1613,7 +1621,7 @@ const meveinTimers = (() => {
     const result = {};
     try {
       const saved = JSON.parse(raw);
-      for (const boss of ['wolf', 'reaper']) {
+      for (const boss of bosses) {
         const t = saved?.[boss];
         if (!Number.isSafeInteger(t?.at) || !Number.isSafeInteger(t.end) || t.at > now ||
             t.end <= t.at || t.end - t.at > hour || typeof t.source !== 'string') continue;
@@ -1623,7 +1631,7 @@ const meveinTimers = (() => {
     return result;
   }
 
-  return { accountKey, huntSeconds, event, start, syncHunt, countdown, crossing, load };
+  return { accountKey, huntSeconds, event, start, syncHunt, countdown, crossing, load, durations };
 })();
 
 (() => {
@@ -1631,7 +1639,9 @@ const meveinTimers = (() => {
   const hud = byId('hud');
   if (!hud || byId('mevein-timers')) return;
   const model = meveinTimers;
-  const names = { wolf: 'Werewolf', reaper: 'Demonic Reaper' };
+  const names = { wolf: 'Werewolf', reaper: 'Demonic Reaper', angel: 'Archangel' };
+  const short = { wolf: 'Wolf', reaper: 'Reaper', angel: 'Angel' };
+  const labels = { wolf: 'Hunt cooldown', reaper: 'Crypt estimate', angel: 'Archangel estimate' };
   const panel = document.createElement('aside');
   panel.id = 'mevein-timers';
   panel.className = 'mgt-panel';
@@ -1646,9 +1656,9 @@ const meveinTimers = (() => {
       <details>
         <summary>Adjust timers</summary>
         <form>
-          <select aria-label="Boss"><option value="wolf">Werewolf</option><option value="reaper">Demonic Reaper</option></select>
+          <select aria-label="Boss"><option value="wolf">Werewolf</option><option value="reaper">Demonic Reaper</option><option value="angel">Archangel</option></select>
           <label>Minutes left <input type="number" min="1" max="60" required></label>
-          <button>Set</button><button type="button">Reset</button>
+          <button>Set</button><button type="button" data-role="now" title="Start the boss's full timer from now, for a kill you just saw">Start now</button><button type="button" data-role="reset">Reset</button>
         </form>
         <button type="button" class="mbt-alerts">Alert settings</button>
       </details>
@@ -1675,7 +1685,7 @@ const meveinTimers = (() => {
   const enabled = meveinToolkit.register({
     panel, layout,
     setCollapsed(value) { minimized = value; setMinimized(); },
-    id: 'timers', name: 'Boss Timers', description: 'Track your Werewolf cooldown and estimated Crypt reopening.',
+    id: 'timers', name: 'Boss Timers', description: 'Track your Werewolf cooldown and estimated Crypt and Archangel returns.',
     onChange: () => update(true)
   });
   const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1745,7 +1755,8 @@ const meveinTimers = (() => {
       return 'Last defeated ' + when + (timer.killer ? ' · ' + timer.killer : '');
     }
     const source = timer.source + (timer.killer ? ' · ' + timer.killer : '');
-    return (boss === 'wolf' ? 'Cooldown ends ' : 'Est. Crypt reopening ') + time.format(timer.end) + ' · ' + source;
+    const ends = { wolf: 'Cooldown ends ', reaper: 'Est. Crypt reopening ', angel: 'Est. back ' }[boss];
+    return ends + time.format(timer.end) + ' · ' + source;
   }
 
   function render(now) {
@@ -1757,12 +1768,11 @@ const meveinTimers = (() => {
       const row = rows[boss];
       row.querySelector('span').textContent = left;
       row.querySelector('small').textContent = describe(boss, timer, left !== '-');
-      lines.push((boss === 'wolf' ? 'Wolf ' : 'Reaper ') + left);
+      lines.push(short[boss] + ' ' + left);
       const threshold = model.crossing(timer, previous, now);
       if (threshold === null || !alerts.checked) continue;
       (timer.sent ??= []).push(threshold);
-      const label = boss === 'wolf' ? 'Hunt cooldown' : 'Crypt estimate';
-      messages.push(label + (threshold ? ' · ' + threshold + ' min left' : ' ended'));
+      messages.push(labels[boss] + (threshold ? ' · ' + threshold + ' min left' : ' ended'));
     }
     previous = now;
     if (messages.length) {
@@ -1868,7 +1878,14 @@ const meveinTimers = (() => {
     controls.open = false;
     render(now);
   };
-  form.querySelector('button[type="button"]').onclick = () => {
+  form.querySelector('[data-role="now"]').onclick = () => {
+    const now = Date.now();
+    state[selected.value] = { at: now, end: now + model.durations[selected.value], source: 'Manual' };
+    save();
+    controls.open = false;
+    render(now);
+  };
+  form.querySelector('[data-role="reset"]').onclick = () => {
     delete state[selected.value];
     save();
     controls.open = false;
