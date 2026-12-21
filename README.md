@@ -94,7 +94,7 @@ For a farming-only total, compare **Character → Statistics → More → Gold f
 
 Visit Ravenmoor Graveyard to synchronize **Your next hunt**. A personal hunt start also starts the one-hour cooldown. The timer follows you across maps. Other hunts and fight timers are separate.
 
-A Demonic Reaper defeat starts an estimated one-hour countdown to the Crypt reopening. When Archangel Seraphiel falls and the Fallen Angel's portal opens, an estimated 20-minute countdown to her return starts. A dash means there is no reliable countdown. Expiry does not guarantee a boss is alive. Use **Adjust timers** to enter minutes left, start a boss's full timer from now with **Start now** (for a kill you saw), or reset a row. Open **Alerts** in settings for reminders and optional sound. [Signals and limitations](docs/timers.md)
+A Demonic Reaper defeat starts an estimated one-hour countdown to the Crypt reopening. When Archangel Seraphiel falls and the Rift of the Fallen tears open, an estimated 20-minute countdown to her return starts. A dash means there is no reliable countdown. Expiry does not guarantee a boss is alive. Use **Adjust timers** to enter minutes left, start a boss's full timer from now with **Start now** (for a kill you saw), or reset a row. Open **Alerts** in settings for reminders and optional sound. [Signals and limitations](docs/timers.md)
 
 ## Plan an upgrade
 

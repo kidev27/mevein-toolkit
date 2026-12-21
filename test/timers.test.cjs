@@ -48,19 +48,18 @@ test('ignore unrelated messages and chat lookalikes', () => {
   }
 });
 
-test('the Fallen Angel portal opening starts a 20-minute Archangel estimate (provisional wording)', () => {
-  // Wording to confirm in game; any line naming the Fallen Angel and an opening counts until then.
-  for (const text of ['The Fallen Angel portal opened', 'The portal to the Fallen Angel has opened!', 'The fallen angel portal opens.']) {
-    assert.deepEqual({ ...timers.event(text, 'Hero') }, { boss: 'angel', source: 'Portal opened' });
+test("Seraphiel's fall opening the Rift of the Fallen starts a 20-minute Archangel estimate", () => {
+  for (const text of ['Seraphiel falls... behind her throne the Rift of the Fallen tears open!', 'Seraphiel falls… behind her throne the Rift of the Fallen tears open!']) {
+    assert.deepEqual({ ...timers.event(text, 'Hero') }, { boss: 'angel', source: 'Rift opened' });
   }
-  for (const text of ['Vaelthor, the Fallen Angel, has fallen.', 'The Orrery portal opened', 'Fallen Angel Wings']) {
-    assert.equal(timers.event(text, 'Hero'), null);
+  for (const text of ['[Guild] Hero: Seraphiel falls... behind her throne the Rift of the Fallen tears open!', 'Seraphiel falls...', 'The Fallen Angel portal opened', 'Slay Archangel Seraphiel: her fall tears open the rift behind her throne.']) {
+    assert.equal(timers.event(text, 'Hero'), null, text);
   }
-  const angel = timers.start(null, timers.event('The Fallen Angel portal opened', 'Hero'), now);
+  const kill = 'Seraphiel falls... behind her throne the Rift of the Fallen tears open!';
+  const angel = timers.start(null, timers.event(kill, 'Hero'), now);
   assert.equal(angel.end - angel.at, 20 * 60000);
   assert.equal(timers.countdown(angel, now + 60000), '19:00');
-  // A second announcement of the same opening doesn't restart the clock.
-  assert.equal(timers.start(angel, timers.event('The Fallen Angel portal opened', 'Hero'), now + 5000), angel);
+  assert.equal(timers.start(angel, timers.event(kill, 'Hero'), now + 5000), angel);
   assert.equal(timers.load(JSON.stringify({ angel }), now + 600000).angel.end, angel.end);
 });
 

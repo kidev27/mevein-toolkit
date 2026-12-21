@@ -1576,9 +1576,10 @@ const meveinTimers = (() => {
     }
     const match = /^The Demonic Reaper has been slain by ([A-Za-z0-9_]{1,32})(?:['’]s party)?!$/.exec(text);
     if (match) return { boss: 'reaper', source: 'Announcement', killer: match[1] };
-    // The Archangel's fall opens the way to the Fallen Angel. PROVISIONAL: matches a line naming the Fallen Angel and
-    // an opening until the exact wording is seen in game; then this becomes an exact match like the Reaper's.
-    if (/\bfallen angel\b/i.test(text) && /\bopen(?:s|ed)?\b/i.test(text)) return { boss: 'angel', source: 'Portal opened' };
+    // The Archangel's fall opens the Rift of the Fallen. The game may send the dots as three periods or one ellipsis.
+    if (/^Seraphiel falls(?:\.\.\.|…) behind her throne the Rift of the Fallen tears open!$/.test(text)) {
+      return { boss: 'angel', source: 'Rift opened' };
+    }
     return null;
   }
 

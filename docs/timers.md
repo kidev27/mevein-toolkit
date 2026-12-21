@@ -16,7 +16,7 @@ An altar that burns or a walking Demonic Reaper is evidence that the Crypt has r
 
 ## Archangel Seraphiel
 
-When the Archangel falls in the Orrery, the way to the Fallen Angel opens. A chat or banner line announcing that the Fallen Angel's portal opened starts an estimated 20-minute countdown to the Archangel's return. Twenty minutes is the respawn the game client lists for her; the live server may use another, so the estimate needs checking against a real kill. Until the exact wording is confirmed in game, any system line that names the Fallen Angel and an opening counts. If you see her fall without the message, choose Archangel in **Adjust timers** and click **Start now**.
+When the Archangel falls in the Orrery, the game says *Seraphiel falls... behind her throne the Rift of the Fallen tears open!* That line, in system chat, the banner or a toast, starts an estimated 20-minute countdown to her return. Twenty minutes is the respawn the game client lists for her; the live server may use another, so the estimate needs checking against a real kill. If you see her fall without the message, choose Archangel in **Adjust timers** and click **Start now**.
 
 ## Local data and alerts
 

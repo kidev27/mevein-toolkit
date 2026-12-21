@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Boss Timers** now tracks **Archangel Seraphiel**: when she falls and the Fallen Angel's portal opens, an estimated 20-minute countdown to her return starts. **Adjust timers → Start now** starts any boss's full timer for a kill you saw.
+- **Boss Timers** now tracks **Archangel Seraphiel**: when she falls and the Rift of the Fallen tears open, an estimated 20-minute countdown to her return starts. **Adjust timers → Start now** starts any boss's full timer for a kill you saw.
 
 ## 0.23.0
 
