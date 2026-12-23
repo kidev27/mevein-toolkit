@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.1
+
+- keep saved whispers purple (#39)
+
 ## 0.25.0
 
 - **Enemy Cast Bars**: when an enemy player casts, a thin red bar at their feet shows the skill's name and the time left. Under it, the skills they've used that are still on cooldown count down in grey.
