@@ -5,6 +5,7 @@ A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.co
 - **Gold / XP Tracker** measures live gold and XP per hour, and shows your Item Find in its title bar. It follows your wallet and XP bar while you play, so Inventory and Character can both stay closed.
 - **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
 - **Boss Timers** tracks your Werewolf hunt cooldown and estimates when the Crypt reopens after a Demonic Reaper defeat, and when Archangel Seraphiel is back.
+- **Party HP** shows each party member's HP as a percentage next to their name in the party panel.
 
 ## Install
 
@@ -71,6 +72,10 @@ Right-click a message in chat and choose **Copy message** for only what was said
 Press <kbd>]</kbd> and open **Loot**. Turn on **Highlight ground loot** to add click-through rings and labels. Choose colors for boss-flagged drops, rare loot (mounts, pets and boss capes) and upgrade materials used for Red gear and above. Search by English name or item ID to highlight individual items or exclude them. Individual rules take priority over presets. Minimum quality applies only to known quality values.
 
 The Toolkit uses the game’s filtered ground list, ignores locked drops and currency, and never picks up items. It draws up to 64 markers at a time and omits labels when there is no room. The layer depends on the client exposing its camera and ground list. See [ground loot limitations](docs/ground-loot.md).
+
+## See your party's HP
+
+**Party HP** writes each member's HP percentage at the end of their row in the game's party panel: green, yellow at 50% or below, red at 25% or below. It reads the width of the game's own HP bar, so it works for members on other maps too, and updates whenever the game updates the bar. Turn it off in **Settings → Tools**.
 
 ## Use the tracker
 

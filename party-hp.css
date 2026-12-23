@@ -1,0 +1,9 @@
+#party-list .pm-name[data-mtk-hp]::after {
+  content: attr(data-mtk-hp);
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #8fe39a;
+}
+#party-list .pm-name[data-mtk-hp-level="half"]::after { color: #ffd166; }
+#party-list .pm-name[data-mtk-hp-level="low"]::after { color: #ff6b5e; }

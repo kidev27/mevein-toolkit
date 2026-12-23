@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New **Party HP**: each party member's HP percentage next to their name in the party panel, coloured yellow at 50% and red at 25%.
+
 ## 0.24.0
 
 - **Boss Timers** now tracks **Archangel Seraphiel**: when she falls and the Rift of the Fallen tears open, an estimated 20-minute countdown to her return starts. **Adjust timers → Start now** starts any boss's full timer for a kill you saw.
