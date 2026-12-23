@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New **Party HP**: each party member's HP percentage next to their name in the party panel, coloured yellow at 50% and red at 25%.
+- New **Party HP**: party members' HP next to their names in the party panel, as numbers when they're near you and a percentage when they're not, coloured yellow at 50% and red at 25%.
 
 ## 0.24.0
 

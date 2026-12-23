@@ -1,9 +1,14 @@
 #party-list .pm-name[data-mtk-hp]::after {
   content: attr(data-mtk-hp);
   margin-left: auto;
+  padding-left: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: #8fe39a;
 }
 #party-list .pm-name[data-mtk-hp-level="half"]::after { color: #ffd166; }
 #party-list .pm-name[data-mtk-hp-level="low"]::after { color: #ff6b5e; }
+/* Very long names push the HP onto its own line, right-aligned, instead of out of the panel. */
+#party-list .pm-name[data-mtk-hp] { flex-wrap: wrap; }

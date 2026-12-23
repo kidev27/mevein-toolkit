@@ -5,7 +5,7 @@ A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.co
 - **Gold / XP Tracker** measures live gold and XP per hour, and shows your Item Find in its title bar. It follows your wallet and XP bar while you play, so Inventory and Character can both stay closed.
 - **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
 - **Boss Timers** tracks your Werewolf hunt cooldown and estimates when the Crypt reopens after a Demonic Reaper defeat, and when Archangel Seraphiel is back.
-- **Party HP** shows each party member's HP as a percentage next to their name in the party panel.
+- **Party HP** shows party members' HP next to their names in the party panel: the numbers when they're near you, a percentage when they're not.
 
 ## Install
 
@@ -75,7 +75,7 @@ The Toolkit uses the game’s filtered ground list, ignores locked drops and cur
 
 ## See your party's HP
 
-**Party HP** writes each member's HP percentage at the end of their row in the game's party panel: green, yellow at 50% or below, red at 25% or below. It reads the width of the game's own HP bar, so it works for members on other maps too, and updates whenever the game updates the bar. Turn it off in **Settings → Tools**.
+**Party HP** writes each member's HP at the end of their row in the game's party panel: green, yellow at 50% or below, red at 25% or below. For you and members near you it shows HP / max HP, the same numbers the game shows when you target them (10,000 and up as 12.3k). For members on another map or out of view it shows the percentage of the game's own party bar, because the game keeps their numbers inside its party panel. Turn it off in **Settings → Tools**.
 
 ## Use the tracker
 
@@ -143,7 +143,7 @@ Pins stay local to this browser and character, including markers in account stor
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. Party HP reads your own HP and your party members' HP near you from the same page interface. It does not automate movement, combat, looting, or trading.
 
 ## Development
 

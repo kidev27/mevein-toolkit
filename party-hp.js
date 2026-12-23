@@ -1,33 +1,11 @@
-// Writes each party member's HP percentage at the end of their row in the game's party panel. Reads only the
-// width of the game's own HP bar, which it draws from the member's HP, so it works on any map.
+// The Party HP switch. The page-world part (party-hp-live.js) writes the numbers while this attribute is set.
 (() => {
-  const list = document.getElementById('party-list');
-  if (!list) return;
+  const root = document.documentElement;
+  if (!document.getElementById('party-list')) return;
   const isOn = meveinToolkit.register({
     id: 'party-hp', name: 'Party HP',
-    description: "Shows each party member's HP as a percentage next to their name.",
-    onChange: () => label()
+    description: "Shows party members' HP next to their names: the numbers when they're near you, a percentage when they're not.",
+    onChange: on => root.toggleAttribute('data-mtk-party-hp', on)
   });
-
-  function label() {
-    for (const row of list.querySelectorAll('.pm')) {
-      const name = row.querySelector('.pm-name');
-      if (!name) continue;
-      const width = parseFloat(row.querySelector('.pm-bar > div')?.style.width);
-      const hp = isOn() && Number.isFinite(width) ? Math.round(width) : null;
-      const text = hp === null ? '' : hp + '%';
-      const level = hp === null ? '' : hp <= 25 ? 'low' : hp <= 50 ? 'half' : 'ok';
-      if ((name.dataset.mtkHp ?? '') !== text) {
-        if (text) name.dataset.mtkHp = text;
-        else delete name.dataset.mtkHp;
-      }
-      if ((name.dataset.mtkHpLevel ?? '') !== level) {
-        if (level) name.dataset.mtkHpLevel = level;
-        else delete name.dataset.mtkHpLevel;
-      }
-    }
-  }
-  // The game rebuilds the rows on each party update and sets the bar's width from the member's HP.
-  new MutationObserver(label).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
-  label();
+  root.toggleAttribute('data-mtk-party-hp', isOn());
 })();

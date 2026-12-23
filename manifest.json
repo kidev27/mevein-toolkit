@@ -13,7 +13,7 @@
     {
       "matches": ["https://mevein.com/play*"],
       "world": "MAIN",
-      "js": ["loot-render.js", "pins.js"],
+      "js": ["loot-render.js", "pins.js", "party-hp-live.js"],
       "run_at": "document_idle"
     }
   ]
