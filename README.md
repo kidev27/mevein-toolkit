@@ -130,6 +130,18 @@ Click **Select** in the Inventory or Storage title bar, then click items to pick
 
 You can pick up to 25 items, the most one `/viewgear` image shows. Gear, mounts and pets can be picked; tools and other items are skipped with a note. Picks stay when you change pages or tabs, so you can collect items from several, until you click **Clear**. Click **Done** or press Escape to stop selecting. Turn it off under **Settings → Tools → Multi Copy**.
 
+## See enemy casts
+
+When an enemy player casts a skill, a red bar under them shows the skill's name and how long is left, so you can see a Hex Bolt or a Polymorph coming. The game already draws a small gold bar under every caster, without the name and only while name labels are on. Only players the game lets you attack right now get the bar, so friends and party members don't. Turn it off under **Settings → Tools → Enemy Cast Bars**.
+
+## Zoom out further
+
+Press **H** to zoom out until the whole area the server sends you (about 1,400 px each way from your character) fits from top to bottom, and press **H** again to return to your own zoom. Scrolling the mouse wheel also ends wide view and hands the zoom back to the game. On a wide screen the edges show ground past the server's range, with no players or monsters. Change the key in **Settings → Layout → Wider zoom**, or turn it off under **Settings → Tools → Wider Zoom**.
+
+## Whisper tabs
+
+Each person you whisper with, or who whispers you, gets their own tab after the game's chat tabs, with a red count of unread messages. Pick a tab to see only your whispers with that person and to start a whisper to them; opening chat while the tab is picked whispers them too. Earlier messages with that person, saved on this computer, show greyed out with their date. The last 100 messages with each of your 30 most recent people are kept. Right-click a tab to close it; it comes back with their next whisper. Turn it off under **Settings → Tools → Whisper Tabs**.
+
 ## Pin items
 
 Click the pushpin in the Inventory or Storage title bar. Click items to pin or unpin them, then click the pushpin again or press Escape. Pinned items appear first in the open bag page or storage tab. Bag page one and the first Character storage tab show icon shortcuts for items on their other pages or tabs. The stack count updates as quantities change. Click an icon to jump to the item, or click it in pin mode to unpin it. The game keeps its original slot numbers. Pins do not prevent selling or dropping items. Missing items lose their pins silently.
@@ -138,7 +150,7 @@ Pins stay local to this browser and character, including markers in account stor
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Whisper Tabs saves your whispers (name, time and text) in the site’s local storage on this computer. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Enemy Cast Bars reads nearby players and their casts the same way, and Wider Zoom sets the camera zoom. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
 
 ## Development
 
