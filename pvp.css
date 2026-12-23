@@ -1,0 +1,58 @@
+#mevein-toolkit .mtk-field {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+}
+#mevein-toolkit .mtk-field input {
+  background: #081512;
+  border: 1px solid #77948388;
+  border-radius: 4px;
+  padding: 6px;
+  color: #eee7d4;
+  font: inherit;
+}
+#mevein-toolkit .mtk-field input:disabled {
+  opacity: 0.5;
+}
+#mtk-pvp-alerts {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483000;
+  display: grid;
+  gap: 4px;
+  pointer-events: none;
+}
+#mtk-pvp-alerts div {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 92, 92, 0.6);
+  border-radius: 6px;
+  background: rgba(30, 6, 6, 0.9);
+  color: #ffd9d0;
+  font: 600 14px system-ui, sans-serif;
+  white-space: nowrap;
+  animation: mtk-pvp-fade 6s forwards;
+}
+#mtk-pvp-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482999;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 90px 20px rgba(255, 40, 40, 0.75);
+}
+#mtk-pvp-flash.on {
+  animation: mtk-pvp-flash 0.9s ease-out;
+}
+@keyframes mtk-pvp-flash {
+  0%, 30% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes mtk-pvp-fade {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mtk-pvp-flash.on { animation-duration: 0.01s; opacity: 0; }
+}

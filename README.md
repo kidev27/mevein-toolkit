@@ -5,6 +5,7 @@ A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.co
 - **Gold / XP Tracker** measures live gold and XP per hour, and shows your Item Find in its title bar. It follows your wallet and XP bar while you play, so Inventory and Character can both stay closed.
 - **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
 - **Boss Timers** tracks your Werewolf hunt cooldown and estimates when the Crypt reopens after a Demonic Reaper defeat, and when Archangel Seraphiel is back.
+- **PvP** alerts you when an enemy comes on screen (a red name, a guild at war with yours, or a guild or player you watch), and can make Tab target players only.
 
 ## Install
 
@@ -72,6 +73,12 @@ Press <kbd>]</kbd> and open **Loot**. Turn on **Highlight ground loot** to add c
 
 The Toolkit uses the game’s filtered ground list, ignores locked drops and currency, and never picks up items. It draws up to 64 markers at a time and omits labels when there is no room. The layer depends on the client exposing its camera and ground list. See [ground loot limitations](docs/ground-loot.md).
 
+## PvP alerts and targeting
+
+Press <kbd>]</kbd> and open **PvP**. Turn on **Alert when an enemy comes on screen** to get a short line at the top of the screen, a red flash around the edges and two beeps when one appears. Enemies are players flagged for PvP (red names), members of guilds at war with yours, and any guild tags or player names you list. Your party and your own guild never count. Each enemy alerts once, and again if they come back after more than a minute away. Players already on screen when you turn it on don't alert.
+
+**Tab targets players only** makes the game's own Tab skip monsters, so it picks the next enemy player in range by the game's rules. If none is in range, Tab does nothing; turn it off to target monsters with Tab again. See [PvP limitations](docs/pvp.md).
+
 ## Use the tracker
 
 | Control | Behavior |
@@ -138,7 +145,7 @@ Pins stay local to this browser and character, including markers in account stor
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. PvP reads the players on screen, their guild tags and PvP flags from the same page interface, and saves only its settings; for players-only Tab it hides the monster list from the game's Tab handler for that one key press. It does not automate movement, combat, looting, or trading.
 
 ## Development
 

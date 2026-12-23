@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New **PvP** settings: an **enemy alert** (a line at the top, a red flash and a sound) when a red name, a guild at war with yours, or a guild or player you watch comes on screen, and **Tab targets players only**.
+
 ## 0.24.0
 
 - **Boss Timers** now tracks **Archangel Seraphiel**: when she falls and the Rift of the Fallen tears open, an estimated 20-minute countdown to her return starts. **Adjust timers → Start now** starts any boss's full timer for a kill you saw.
