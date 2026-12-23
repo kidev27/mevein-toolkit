@@ -77,10 +77,10 @@ The Toolkit uses the game’s filtered ground list, ignores locked drops and cur
 
 The Toolkit adds to the game's party panel and lets you restyle it in **Settings → Party**:
 
-- **HP** for each member: HP / max HP for you and members near you, the same numbers the game shows when you target them (10,000 and up as 12.3k), and a percentage for members out of view or on another map, read from the game's own party bar. Or choose percentages only, or off.
-- **Buffs and debuffs** for members near you, as small tags under their bar: Stunned, Rooted, Snared, Poisoned, Burning, Chilled, Bleeding, Panicked and the rest in red, Shield, Battle Cry, Flame Spirit and the rest in green. The game doesn't send how long they last, so there are no timers. Choose debuffs only, or off.
-- **Clean style** (on by default, computers only): rounded rows, the level in a badge, class colours, and HP inside a taller bar coloured by HP (yellow at 50%, red at 25%), by class, or the game's green. Bar height, panel width and text size are sliders.
-- Hide the level, the class, or the party Item Find and loot lines.
+- **HP** at the end of each member's line: HP / max HP for you and members near you, the same numbers the game shows when you target them (10,000 and up as 12.3k), and a percentage for members out of view or on another map, read from the game's own party bar. Dead members show **Dead**. Or choose percentages only, or off.
+- **Buffs and debuffs** for members near you, as small icons on their line (hover one for its name), or as text tags under the bar: Stunned, Rooted, Snared, Poisoned, Burning, Chilled, Bleeding, Panicked and the rest with a red edge, Shield, Battle Cry, Flame Spirit and the rest with a green edge. The game doesn't send how long they last, so there are no timers. Choose debuffs only, or off.
+- **Clean style** (on by default, computers only): one tidy line per member with a class-coloured dot, the level after the name, and a slim bar coloured by HP (yellow at 50%, red at 25%), by class, or the game's green. Bar height, panel width and text size are sliders.
+- Show or hide the level, the class name, and the party Item Find and loot lines.
 
 ## Use the tracker
 

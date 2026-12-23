@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Reworked **party panel**, with a new **Settings → Party** page: HP numbers for you and members near you (a percentage for the rest), buffs and debuffs as tags, and a clean style with HP inside the bar, class colours and adjustable bar height, width and text size.
+- Reworked **party panel**, with a new **Settings → Party** page: HP numbers for you and members near you (a percentage for the rest), buffs and debuffs as icons or text, and a clean one-line style with class-coloured dots, a slim bar, and adjustable bar height, width and text size.
 
 ## 0.24.0
 

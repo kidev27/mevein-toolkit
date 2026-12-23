@@ -64,8 +64,8 @@ const meveinProfiles = (() => {
     const pick = values => value => values.includes(value);
     const party = fields(input.party, {
       clean: bool, level: bool, cls: bool, extras: bool,
-      hp: pick(['numbers', 'percent', 'off']), effects: pick(['all', 'debuffs', 'off']), bar: pick(['hp', 'class', 'game']),
-      height: integer(8, 22), width: integer(200, 360), size: integer(10, 15)
+      hp: pick(['numbers', 'percent', 'off']), effects: pick(['all', 'debuffs', 'off']), fxStyle: pick(['icons', 'text']), bar: pick(['hp', 'class', 'game']),
+      height: integer(3, 12), width: integer(200, 360), size: integer(10, 15)
     });
     return { layout, chat, alerts, planner, loot, party };
   }

@@ -5,9 +5,9 @@
   const section = document.querySelector('#mevein-toolkit [data-section="party"]');
   if (!section) return;
   const key = 'mevein-toolkit.party.v1';
-  const choices = { hp: ['numbers', 'percent', 'off'], effects: ['all', 'debuffs', 'off'], bar: ['hp', 'class', 'game'] };
-  const ranges = { height: [8, 22, 14], width: [200, 360, 240], size: [10, 15, 12] };
-  const switches = { clean: true, level: true, cls: true, extras: true };
+  const choices = { hp: ['numbers', 'percent', 'off'], effects: ['all', 'debuffs', 'off'], fxStyle: ['icons', 'text'], bar: ['hp', 'class', 'game'] };
+  const ranges = { height: [3, 12, 4], width: [200, 360, 240], size: [10, 15, 12] };
+  const switches = { clean: true, level: true, cls: false, extras: true };
   function load(saved) {
     const prefs = {};
     for (const [id, on] of Object.entries(switches)) prefs[id] = typeof saved?.[id] === 'boolean' ? saved[id] : on;
@@ -26,7 +26,7 @@
   section.innerHTML = `
     <h3>Look</h3>
     ${toggle('clean', 'Clean style')}
-    <small>Rounded rows, HP inside a taller bar, class colours. Off keeps the game's own look. Not on phones.</small>
+    <small>One tidy line per member with a class-coloured dot and a slim bar. Off keeps the game's own look. Not on phones.</small>
     ${select('bar', 'Bar colour', [['hp', 'By HP (yellow, then red)'], ['class', 'By class'], ['game', "Game's green"]])}
     ${range('height', 'Bar height')}
     ${range('width', 'Panel width')}
@@ -35,6 +35,7 @@
     ${select('hp', 'HP', [['numbers', 'Numbers when near'], ['percent', 'Percentage'], ['off', 'Off']])}
     <small>Members out of view or on another map always show a percentage.</small>
     ${select('effects', 'Buffs and debuffs', [['all', 'Buffs and debuffs'], ['debuffs', 'Debuffs only'], ['off', 'Off']])}
+    ${select('fxStyle', 'Shown as', [['icons', 'Icons (hover for the name)'], ['text', 'Text']])}
     <small>Only for members near you; the game doesn't send how long they last.</small>
     ${toggle('level', 'Level')}
     ${toggle('cls', 'Class')}
@@ -45,7 +46,7 @@
 
   function apply() {
     const words = [prefs.clean && 'clean', prefs.clean && prefs.bar !== 'game' && 'bar-' + prefs.bar,
-      !prefs.level && 'no-level', !prefs.cls && 'no-class', !prefs.extras && 'no-extras'].filter(Boolean);
+      !prefs.level && 'no-level', prefs.fxStyle === 'text' && 'fx-text', !prefs.cls && 'no-class', !prefs.extras && 'no-extras'].filter(Boolean);
     root.setAttribute('data-mtk-party', words.join(' '));
     root.setAttribute('data-mtk-party-hp', prefs.hp);
     root.setAttribute('data-mtk-party-fx', prefs.effects);

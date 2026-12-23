@@ -10,11 +10,13 @@
   const classes = { Warrior: 'warrior', Archer: 'ninja', 'Dark Sigil': 'sigil', Songweaver: 'shaman', Necromancer: 'necromancer', Ninja: 'shinobi', Wizard: 'wizard' };
   // The game's status bits for a player (its `ct` table), as the game names them in tooltips.
   const effects = [
-    [1 << 9, 'Stunned', 'bad'], [1 << 23, 'Polymorphed', 'bad'], [1 << 28, 'Panicked', 'bad'], [1 << 27, 'Rooted', 'bad'],
-    [1 << 29, 'Snared', 'bad'], [1 << 15, 'Spellbound', 'bad'], [1 << 7, 'Poisoned', 'bad'], [1 << 10, 'Burning', 'bad'],
-    [1 << 8, 'Chilled', 'bad'], [1 << 25, 'Bleeding', 'bad'], [1 << 26, 'Hemorrhage', 'bad'],
-    [1 << 5, 'Shield', 'good'], [1 << 0, 'Battle Cry', 'good'], [1 << 2, 'Flame Spirit', 'good'], [1 << 31, 'Dread Aura', 'good'],
-    [1 << 4, 'Gale', 'good'], [1 << 1, 'Vanish', 'good'], [1 << 30, 'Grace', 'good']
+    [1 << 9, 'Stunned', 'bad', 'stun'], [1 << 23, 'Polymorphed', 'bad', 'poly'], [1 << 28, 'Panicked', 'bad', 'panic'],
+    [1 << 27, 'Rooted', 'bad', 'root'], [1 << 29, 'Snared', 'bad', 'snared'], [1 << 15, 'Spellbound', 'bad', 'bound'],
+    [1 << 7, 'Poisoned', 'bad', 'poison'], [1 << 10, 'Burning', 'bad', 'burn'], [1 << 8, 'Chilled', 'bad', 'chill'],
+    [1 << 25, 'Bleeding', 'bad', 'bleed'], [1 << 26, 'Hemorrhage', 'bad', 'hemorrhage'],
+    [1 << 5, 'Shield', 'good', 'shield'], [1 << 0, 'Battle Cry', 'good', 'aura'], [1 << 2, 'Flame Spirit', 'good', 'spirit'],
+    [1 << 31, 'Dread Aura', 'good', 'dread'], [1 << 4, 'Gale', 'good', 'gale'], [1 << 1, 'Vanish', 'good', 'vanish'],
+    [1 << 30, 'Grace', 'good', 'grace']
   ];
 
   // The party panel is narrow: 4,520 stays whole, 12,345 becomes 12.3k.
@@ -60,6 +62,8 @@
     const state = game()?.state;
     const hpMode = root.getAttribute('data-mtk-party-hp') || 'numbers';
     const fxMode = root.getAttribute('data-mtk-party-fx') || 'all';
+    // Icons go on the name line; text tags under the bar.
+    const asText = (root.getAttribute('data-mtk-party') ?? '').split(' ').includes('fx-text');
     for (const row of list.querySelectorAll('.pm')) {
       prepare(row);
       const bar = row.querySelector('.pm-bar');
@@ -70,6 +74,7 @@
         share = 100 * near.hp / near.max;
         text = hpMode === 'numbers' ? number(near.hp) + ' / ' + number(near.max) : Math.round(share) + '%';
       } else if (share !== null) text = Math.round(share) + '%';
+      if (row.classList.contains('dead')) text = 'Dead';
       if (hpMode === 'off') text = '';
       const name = row.querySelector('.pm-name');
       if (name) set(name, 'mtkHp', text);
@@ -80,19 +85,27 @@
         : effects.filter(([bit, , kind]) => near.fx & bit && (fxMode === 'all' || kind === 'bad'));
       const key = shown.map(([, name]) => name).join('|');
       let chips = row.querySelector('.mtk-pm-fx');
-      if ((chips?.dataset.key ?? '') === key) continue;
+      const place = asText ? 'bar' : 'line';
+      if ((chips?.dataset.key ?? '') === key && chips?.dataset.place === place) continue;
       if (!key) { chips?.remove(); continue; }
-      if (!chips) {
-        chips = Object.assign(document.createElement('div'), { className: 'mtk-pm-fx' });
-        bar ? bar.after(chips) : row.append(chips);
+      if (!chips) chips = Object.assign(document.createElement('div'), { className: 'mtk-pm-fx' });
+      if (chips.dataset.place !== place) {
+        chips.dataset.place = place;
+        if (place === 'line' && name) name.append(chips);
+        else if (bar) bar.after(chips);
+        else row.append(chips);
       }
       chips.dataset.key = key;
-      chips.replaceChildren(...shown.map(([, name, kind]) => Object.assign(document.createElement('span'), { className: 'mtk-fx-' + kind, textContent: name })));
+      chips.replaceChildren(...shown.map(([, label, kind, id]) => {
+        const chip = Object.assign(document.createElement('span'), { className: 'mtk-fx-' + kind, textContent: label, title: label });
+        chip.dataset.fx = id;
+        return chip;
+      }));
     }
   }
   // Party updates rebuild the rows; HP and effects near you change between them, so look again twice a second too.
   new MutationObserver(label).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
-  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-mtk-party-hp', 'data-mtk-party-fx'] });
+  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-mtk-party', 'data-mtk-party-hp', 'data-mtk-party-fx'] });
   setInterval(label, 500);
   label();
 })();
