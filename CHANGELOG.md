@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New **PvP** settings: an **enemy alert** (a line at the top, a red flash and a sound) when a red name, a guild at war with yours, or a guild or player you watch comes on screen, and **Tab targets players only**.
+- New **PvP** settings: **Tab targets players only** makes Tab skip monsters and pick the next enemy player in range.
 
 ## 0.24.0
 

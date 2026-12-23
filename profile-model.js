@@ -61,9 +61,7 @@ const meveinProfiles = (() => {
         }
       }
     }
-    const pvp = fields(input.pvp, { alert: bool, sound: bool, flash: bool, tab: bool });
-    const names = value => typeof value === 'string' && value.length <= 300;
-    pvp.rules = fields(input.pvp?.rules, { flagged: bool, wars: bool, guilds: names, players: names });
+    const pvp = fields(input.pvp, { tab: bool });
     return { layout, chat, alerts, planner, loot, pvp };
   }
   async function transform(bytes, stream) {
