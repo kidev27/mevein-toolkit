@@ -130,9 +130,16 @@ Click **Select** in the Inventory or Storage title bar, then click items to pick
 
 You can pick up to 25 items, the most one `/viewgear` image shows. Gear, mounts and pets can be picked; tools and other items are skipped with a note. Picks stay when you change pages or tabs, so you can collect items from several, until you click **Clear**. Click **Done** or press Escape to stop selecting. Turn it off under **Settings → Tools → Multi Copy**.
 
-## See enemy casts
+## See enemy casts and cooldowns
 
-When an enemy player casts a skill, a red bar under them shows the skill's name and how long is left, so you can see a Hex Bolt or a Polymorph coming. The game already draws a small gold bar under every caster, without the name and only while name labels are on. Only players the game lets you attack right now get the bar, so friends and party members don't. Turn it off under **Settings → Tools → Enemy Cast Bars**.
+When an enemy player casts a skill, a thin red bar at their feet shows the skill's name and how long is left, so you can see a Hex Bolt or a Polymorph coming. Under it, in grey, are the skills they've used that are still on cooldown, with the seconds left, soonest first. The game already draws a small gold bar under every caster, without the name and only while name labels are on. Only players the game lets you attack right now get these, so friends, party members and you don't.
+
+Cooldowns are the same at every skill level, so the times are exact, with a few exceptions:
+- **Battle Cry**'s cooldown depends on the warrior's skill level, which the game doesn't send, so it shows the longest time with a **~**.
+- A dodge resets a ninja's **Piercing Shot**, and the Toolkit can't see that.
+- Uses from before the Toolkit loaded, or from before the enemy came into view, aren't known.
+
+Turn it off under **Settings → Tools → Enemy Cast Bars**.
 
 ## Zoom out further
 
@@ -150,7 +157,7 @@ Pins stay local to this browser and character, including markers in account stor
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Whisper Tabs saves your whispers (name, time and text) in the site’s local storage on this computer. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Enemy Cast Bars reads nearby players and their casts the same way, and Wider Zoom sets the camera zoom. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Whisper Tabs saves your whispers (name, time and text) in the site’s local storage on this computer. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Enemy Cast Bars reads nearby players and their casts the same way, and reads the game’s own skill messages to time enemy cooldowns without changing or sending anything, and Wider Zoom sets the camera zoom. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
 
 ## Development
 

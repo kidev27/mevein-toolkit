@@ -1,6 +1,7 @@
 #mtk-cast-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
 #mtk-cast-layer > div { position: absolute; left: -27px; top: 0; width: 54px; }
-#mtk-cast-layer > div[hidden] { display: none; }
+#mtk-cast-layer [hidden] { display: none !important; }
+#mtk-cast-layer .cast { position: relative; height: 17px; }
 #mtk-cast-layer i {
   display: block;
   height: 4px;
@@ -9,20 +10,22 @@
   box-shadow: 0 0 0 1px rgba(255, 107, 94, .6);
 }
 #mtk-cast-layer b { display: block; height: 100%; border-radius: 2px; background: #ff5a4e; }
-#mtk-cast-layer span {
+#mtk-cast-layer span, #mtk-cast-layer p {
   position: absolute;
   left: 50%;
-  top: 5px;
   transform: translateX(-50%);
-  display: flex;
-  gap: 3px;
+  margin: 0;
   font: 700 9.5px/1.2 system-ui, sans-serif;
   color: #fff;
   text-shadow: 0 0 2px #000, 0 1px 2px #000;
   white-space: nowrap;
 }
+#mtk-cast-layer span { top: 5px; display: flex; gap: 3px; }
 #mtk-cast-layer em { font-style: normal; }
 #mtk-cast-layer small { font: inherit; color: #ffd166; }
+/* Cooldowns: grey, one per line, under the cast bar when there is one. */
+#mtk-cast-layer p { top: 0; white-space: pre; text-align: center; font-weight: 600; font-size: 9px; color: #c9cfcb; }
+#mtk-cast-layer .casting p { top: 18px; }
 
 #mtk-zoom-toast {
   position: fixed;
