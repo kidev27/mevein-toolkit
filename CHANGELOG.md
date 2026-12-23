@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New **Party HP**: party members' HP next to their names in the party panel, as numbers when they're near you and a percentage when they're not, coloured yellow at 50% and red at 25%.
+- Reworked **party panel**, with a new **Settings → Party** page: HP numbers for you and members near you (a percentage for the rest), buffs and debuffs as tags, and a clean style with HP inside the bar, class colours and adjustable bar height, width and text size.
 
 ## 0.24.0
 

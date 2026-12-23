@@ -5,7 +5,7 @@ A lightweight Chrome extension for the browser MMORPG [Mevein](https://mevein.co
 - **Gold / XP Tracker** measures live gold and XP per hour, and shows your Item Find in its title bar. It follows your wallet and XP bar while you play, so Inventory and Character can both stay closed.
 - **Upgrade Planner** shows the gold and materials the next upgrade and the rest of the way to +9 take, what you have, and what you still need. You can keep it open while farming, away from the blacksmith.
 - **Boss Timers** tracks your Werewolf hunt cooldown and estimates when the Crypt reopens after a Demonic Reaper defeat, and when Archangel Seraphiel is back.
-- **Party HP** shows party members' HP next to their names in the party panel: the numbers when they're near you, a percentage when they're not.
+- **Party** reworks the game's party panel: HP numbers, buffs and debuffs, and a cleaner look you can change in Settings → Party.
 
 ## Install
 
@@ -73,9 +73,14 @@ Press <kbd>]</kbd> and open **Loot**. Turn on **Highlight ground loot** to add c
 
 The Toolkit uses the game’s filtered ground list, ignores locked drops and currency, and never picks up items. It draws up to 64 markers at a time and omits labels when there is no room. The layer depends on the client exposing its camera and ground list. See [ground loot limitations](docs/ground-loot.md).
 
-## See your party's HP
+## Party panel
 
-**Party HP** writes each member's HP at the end of their row in the game's party panel: green, yellow at 50% or below, red at 25% or below. For you and members near you it shows HP / max HP, the same numbers the game shows when you target them (10,000 and up as 12.3k). For members on another map or out of view it shows the percentage of the game's own party bar, because the game keeps their numbers inside its party panel.
+The Toolkit adds to the game's party panel and lets you restyle it in **Settings → Party**:
+
+- **HP** for each member: HP / max HP for you and members near you, the same numbers the game shows when you target them (10,000 and up as 12.3k), and a percentage for members out of view or on another map, read from the game's own party bar. Or choose percentages only, or off.
+- **Buffs and debuffs** for members near you, as small tags under their bar: Stunned, Rooted, Snared, Poisoned, Burning, Chilled, Bleeding, Panicked and the rest in red, Shield, Battle Cry, Flame Spirit and the rest in green. The game doesn't send how long they last, so there are no timers. Choose debuffs only, or off.
+- **Clean style** (on by default, computers only): rounded rows, the level in a badge, class colours, and HP inside a taller bar coloured by HP (yellow at 50%, red at 25%), by class, or the game's green. Bar height, panel width and text size are sliders.
+- Hide the level, the class, or the party Item Find and loot lines.
 
 ## Use the tracker
 
@@ -143,7 +148,7 @@ Pins stay local to this browser and character, including markers in account stor
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. Party HP reads your own HP and your party members' HP near you from the same page interface. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. The party panel additions read your own and your party members' HP and effects near you from the same page interface. It does not automate movement, combat, looting, or trading.
 
 ## Development
 

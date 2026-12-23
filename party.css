@@ -1,0 +1,117 @@
+/* Party panel additions. Without Clean style the game's look stays and HP sits at the end of the name line. */
+#party-list .pm-name[data-mtk-hp]::after {
+  content: attr(data-mtk-hp);
+  margin-left: auto;
+  padding-left: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #8fe39a;
+}
+/* Very long names push the HP onto its own line, right-aligned, instead of out of the panel. */
+#party-list .pm-name[data-mtk-hp] { flex-wrap: wrap; }
+#party-list .pm[data-mtk-hp-level="half"] .pm-name::after { color: #ffd166; }
+#party-list .pm[data-mtk-hp-level="low"] .pm-name::after { color: #ff6b5e; }
+
+.mtk-pm-fx { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.mtk-pm-fx span {
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mtk-pm-fx .mtk-fx-bad { color: #ff9a8f; background: rgba(255, 92, 77, .16); box-shadow: inset 0 0 0 1px rgba(255, 92, 77, .3); }
+.mtk-pm-fx .mtk-fx-good { color: #93e8a0; background: rgba(95, 211, 106, .13); box-shadow: inset 0 0 0 1px rgba(95, 211, 106, .28); }
+
+/* Shown or hidden from the Party settings, in either style. */
+html[data-mtk-party~="no-level"] #party-list .mtk-pm-lv,
+html[data-mtk-party~="no-class"] #party-list .pm-cls,
+html[data-mtk-party~="no-extras"] #party-find,
+html[data-mtk-party~="no-extras"] #party-loot { display: none !important; }
+
+/* Clean style, on computers only: the phone layout is the game's own. */
+html[data-mtk-party~="clean"] body:not(.phone) #party { width: var(--mtk-party-width, 240px); }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list { display: flex; flex-direction: column; gap: 3px; }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm {
+  padding: 5px 7px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .035);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm:hover { background: rgba(255, 255, 255, .07); }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm.sel { background: rgba(141, 255, 141, .07); box-shadow: inset 0 0 0 1px rgba(141, 255, 141, .4); }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm-name {
+  font-size: var(--mtk-party-size, 12px);
+  gap: 6px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm-name::after { content: none; }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .mtk-pm-lv {
+  flex: none;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: .78em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--mist, #b9c2bb);
+  background: rgba(0, 0, 0, .35);
+}
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .mtk-pm-nm {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--bone, #eee4cf);
+}
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm.sel .mtk-pm-nm { color: #8dff8d; }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm.apart .mtk-pm-nm { color: var(--faint, #8a918b); }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm-cls { flex: none; margin-left: auto; font-size: .8em; color: var(--mist, #b9c2bb); }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm[data-mtk-cls="warrior"] .pm-cls { color: #7fa2ff; }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm[data-mtk-cls="ninja"] .pm-cls { color: #c9b98a; }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm[data-mtk-cls="sigil"] .pm-cls { color: #ff7a8a; }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm[data-mtk-cls="shaman"] .pm-cls { color: #5fe0d0; }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm[data-mtk-cls="necromancer"] .pm-cls { color: #9fd39a; }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm[data-mtk-cls="shinobi"] .pm-cls { color: #b89cff; }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm[data-mtk-cls="wizard"] .pm-cls { color: #79c8ff; }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm-bar {
+  position: relative;
+  height: var(--mtk-party-bar, 14px);
+  margin-top: 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm-bar > div { border-radius: 4px; transition: width .25s ease-out; }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm-bar[data-mtk-hp]::after {
+  content: attr(data-mtk-hp);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: max(9px, calc(var(--mtk-party-bar, 14px) * .72));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 1px 2px #000;
+  pointer-events: none;
+}
+html[data-mtk-party~="bar-hp"] body:not(.phone) #party-list .pm[data-mtk-hp-level="half"] .pm-bar > div { background: linear-gradient(180deg, #f2c94c, #b8891c); }
+html[data-mtk-party~="bar-hp"] body:not(.phone) #party-list .pm[data-mtk-hp-level="low"] .pm-bar > div { background: linear-gradient(180deg, #ff6b5e, #b3322a); }
+html[data-mtk-party~="bar-class"] body:not(.phone) #party-list .pm[data-mtk-cls="warrior"] .pm-bar > div { background: linear-gradient(180deg, #6d8fff, #3554c4); }
+html[data-mtk-party~="bar-class"] body:not(.phone) #party-list .pm[data-mtk-cls="ninja"] .pm-bar > div { background: linear-gradient(180deg, #c9b98a, #8a7a4c); }
+html[data-mtk-party~="bar-class"] body:not(.phone) #party-list .pm[data-mtk-cls="sigil"] .pm-bar > div { background: linear-gradient(180deg, #e0566a, #9c2236); }
+html[data-mtk-party~="bar-class"] body:not(.phone) #party-list .pm[data-mtk-cls="shaman"] .pm-bar > div { background: linear-gradient(180deg, #46cdbd, #1f8a7e); }
+html[data-mtk-party~="bar-class"] body:not(.phone) #party-list .pm[data-mtk-cls="necromancer"] .pm-bar > div { background: linear-gradient(180deg, #86bd80, #4b7a46); }
+html[data-mtk-party~="bar-class"] body:not(.phone) #party-list .pm[data-mtk-cls="shinobi"] .pm-bar > div { background: linear-gradient(180deg, #a088ee, #5d3fb0); }
+html[data-mtk-party~="bar-class"] body:not(.phone) #party-list .pm[data-mtk-cls="wizard"] .pm-bar > div { background: linear-gradient(180deg, #5fb4f2, #2b6fb5); }
+html[data-mtk-party~="clean"] body:not(.phone) #party-list .pm-where { font-size: 10.5px; margin-top: 3px; }
+
+#mevein-toolkit .mtk-off { opacity: .45; }
+#mevein-toolkit [data-section="party"] label:has(input[type="range"]) { white-space: nowrap; }
