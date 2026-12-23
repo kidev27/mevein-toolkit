@@ -6,14 +6,14 @@
   "content_scripts": [
     {
       "matches": ["https://mevein.com/play*"],
-      "js": ["profile-model.js", "layout.js", "toolkit.js", "updates.js", "chat-model.js", "chat.js", "chat-copy.js", "xp-model.js", "tracker.js", "timer-model.js", "timers.js", "upgrade-data.js", "upgrade-live.js", "upgrade-cost.js", "upgrade-bag.js", "upgrade.js", "gear-export-data.js", "gear-export-code.js", "gear-export.js", "tooltip-image.js", "multi-copy-model.js", "multi-copy.js", "loot-data.js", "loot.js", "profiles.js"],
-      "css": ["tracker.css", "timers.css", "toolkit.css", "chat.css", "chat-copy.css", "upgrade.css", "gear-export.css", "tooltip-image.css", "multi-copy.css", "loot.css", "pins.css", "profiles.css"],
+      "js": ["profile-model.js", "layout.js", "toolkit.js", "updates.js", "chat-model.js", "chat.js", "chat-copy.js", "xp-model.js", "tracker.js", "timer-model.js", "timers.js", "upgrade-data.js", "upgrade-live.js", "upgrade-cost.js", "upgrade-bag.js", "upgrade.js", "gear-export-data.js", "gear-export-code.js", "gear-export.js", "tooltip-image.js", "multi-copy-model.js", "multi-copy.js", "loot-data.js", "loot.js", "cast-bars.js", "wide-zoom.js", "whisper-tabs.js", "profiles.js"],
+      "css": ["tracker.css", "timers.css", "toolkit.css", "chat.css", "chat-copy.css", "upgrade.css", "gear-export.css", "tooltip-image.css", "multi-copy.css", "loot.css", "pins.css", "profiles.css", "cast-bars.css", "whisper-tabs.css"],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://mevein.com/play*"],
       "world": "MAIN",
-      "js": ["loot-render.js", "pins.js"],
+      "js": ["loot-render.js", "pins.js", "cast-bars-live.js", "wide-zoom-live.js"],
       "run_at": "document_idle"
     }
   ]

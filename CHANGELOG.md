@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Enemy Cast Bars**: when an enemy player casts, a thin red bar at their feet shows the skill's name and the time left. Under it, the skills they've used that are still on cooldown count down in grey.
+- **Wider Zoom**: press **H** to zoom out until everything the server sends you fits from top to bottom, and **H** again to go back. Scrolling the mouse wheel also ends it. Change the key in Settings → Layout.
+- **Whisper Tabs**: each person you whisper with gets a chat tab with an unread count. Pick a tab to see only their messages, with earlier ones saved on this computer, and to whisper them. Right-click a tab to close it.
+
 ## 0.24.0
 
 - **Boss Timers** now tracks **Archangel Seraphiel**: when she falls and the Rift of the Fallen tears open, an estimated 20-minute countdown to her return starts. **Adjust timers → Start now** starts any boss's full timer for a kill you saw.

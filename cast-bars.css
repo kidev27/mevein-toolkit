@@ -1,0 +1,45 @@
+#mtk-cast-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; user-select: none; zoom: 1 !important; contain: strict; }
+#mtk-cast-layer > div { position: absolute; left: -27px; top: 0; width: 54px; }
+#mtk-cast-layer [hidden] { display: none !important; }
+#mtk-cast-layer .cast { position: relative; height: 17px; }
+#mtk-cast-layer i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, .8);
+  box-shadow: 0 0 0 1px rgba(255, 107, 94, .6);
+}
+#mtk-cast-layer b { display: block; height: 100%; border-radius: 2px; background: #ff5a4e; }
+#mtk-cast-layer span, #mtk-cast-layer p {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font: 700 9.5px/1.2 system-ui, sans-serif;
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 1px 2px #000;
+  white-space: nowrap;
+}
+#mtk-cast-layer span { top: 5px; display: flex; gap: 3px; }
+#mtk-cast-layer em { font-style: normal; }
+#mtk-cast-layer small { font: inherit; color: #ffd166; }
+/* Cooldowns: grey, one per line, under the cast bar when there is one. */
+#mtk-cast-layer p { top: 0; white-space: pre; text-align: center; font-weight: 600; font-size: 9px; color: #c9cfcb; }
+#mtk-cast-layer .casting p { top: 18px; }
+
+#mtk-zoom-toast {
+  position: fixed;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  padding: 5px 12px;
+  border: 1px solid #96835a;
+  border-radius: 6px;
+  background: rgb(12 27 24 / .9);
+  color: #edcf8e;
+  font: 700 13px system-ui, sans-serif;
+  pointer-events: none;
+}
+#mtk-zoom-toast[hidden] { display: none; }
+.mtk-key { min-width: 48px; font-weight: 700; }
