@@ -1,27 +1,27 @@
 #mtk-cast-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
-#mtk-cast-layer > div { position: absolute; left: -58px; top: 0; width: 116px; }
+#mtk-cast-layer > div { position: absolute; left: -27px; top: 0; width: 54px; }
 #mtk-cast-layer > div[hidden] { display: none; }
 #mtk-cast-layer i {
   display: block;
-  height: 9px;
-  padding: 2px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, .78);
-  box-shadow: 0 0 0 1px #ff6b5e, 0 0 8px rgba(255, 92, 77, .45);
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, .8);
+  box-shadow: 0 0 0 1px rgba(255, 107, 94, .6);
 }
-#mtk-cast-layer b { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ff9a5c, #ff4f43); }
+#mtk-cast-layer b { display: block; height: 100%; border-radius: 2px; background: #ff5a4e; }
 #mtk-cast-layer span {
+  position: absolute;
+  left: 50%;
+  top: 5px;
+  transform: translateX(-50%);
   display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 1px;
-  padding: 0 2px;
-  font: 700 11px/1.2 system-ui, sans-serif;
+  gap: 3px;
+  font: 700 9.5px/1.2 system-ui, sans-serif;
   color: #fff;
-  text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 4px #000;
+  text-shadow: 0 0 2px #000, 0 1px 2px #000;
   white-space: nowrap;
 }
-#mtk-cast-layer em { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+#mtk-cast-layer em { font-style: normal; }
 #mtk-cast-layer small { font: inherit; color: #ffd166; }
 
 #mtk-zoom-toast {

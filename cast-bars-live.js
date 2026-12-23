@@ -41,7 +41,9 @@
     if (root.hasAttribute('data-mtk-cast-bars') && s?.players?.values && Number.isFinite(cam?.x) && zoom > 0) {
       const now = performance.now() / 1000;
       for (const player of s.players.values()) {
-        if (player.dead || !(player.cast >= 0) || player.fx & mounting || player.id === s.myId) continue;
+        if (player.dead || !(player.cast >= 0) || player.fx & mounting) continue;
+        // Never yourself: by id, and by name in case the game lists you as another player.
+        if (String(player.id) === String(s.myId) || (s.myName && s.names?.get?.(player.id) === s.myName)) continue;
         if (typeof s.foePlayer === 'function' && !s.foePlayer(player.id)) continue;
         const pos = s.remotePos?.(player, now)?.pos;
         if (!Number.isFinite(pos?.x)) continue;
@@ -51,7 +53,7 @@
         const [name, time] = skills[s.looks?.get?.(player.id)?.cls]?.[slot(player.fx)] ?? ['Casting', 0];
         const done = Math.max(0, Math.min(1, player.cast));
         const node = bar(used++);
-        node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y + 22 * zoom)}px)`;
+        node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y + 12 * zoom)}px)`;
         node.querySelector('b').style.width = `${done * 100}%`;
         const label = node.querySelector('em'), left = node.querySelector('small');
         if (label.textContent !== name) label.textContent = name;
