@@ -75,7 +75,7 @@ The Toolkit uses the game’s filtered ground list, ignores locked drops and cur
 
 ## See your party's HP
 
-**Party HP** writes each member's HP at the end of their row in the game's party panel: green, yellow at 50% or below, red at 25% or below. For you and members near you it shows HP / max HP, the same numbers the game shows when you target them (10,000 and up as 12.3k). For members on another map or out of view it shows the percentage of the game's own party bar, because the game keeps their numbers inside its party panel. Turn it off in **Settings → Tools**.
+**Party HP** writes each member's HP at the end of their row in the game's party panel: green, yellow at 50% or below, red at 25% or below. For you and members near you it shows HP / max HP, the same numbers the game shows when you target them (10,000 and up as 12.3k). For members on another map or out of view it shows the percentage of the game's own party bar, because the game keeps their numbers inside its party panel.
 
 ## Use the tracker
 

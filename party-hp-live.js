@@ -37,23 +37,20 @@
   }
 
   function label() {
-    const on = root.hasAttribute('data-mtk-party-hp');
-    const state = on ? game()?.state : null;
+    const state = game()?.state;
     for (const row of list.querySelectorAll('.pm')) {
       const name = row.querySelector('.pm-name');
       if (!name) continue;
       let text = '', share = null;
-      if (on) {
-        const known = exact(state, rowName(row));
-        if (known && Number.isFinite(known.hp) && known.max > 0) {
-          share = 100 * known.hp / known.max;
-          text = number(known.hp) + ' / ' + number(known.max);
-        } else {
-          const width = parseFloat(row.querySelector('.pm-bar > div')?.style.width);
-          if (Number.isFinite(width)) {
-            share = width;
-            text = Math.round(width) + '%';
-          }
+      const known = exact(state, rowName(row));
+      if (known && Number.isFinite(known.hp) && known.max > 0) {
+        share = 100 * known.hp / known.max;
+        text = number(known.hp) + ' / ' + number(known.max);
+      } else {
+        const width = parseFloat(row.querySelector('.pm-bar > div')?.style.width);
+        if (Number.isFinite(width)) {
+          share = width;
+          text = Math.round(width) + '%';
         }
       }
       set(name, 'mtkHp', text);
@@ -62,7 +59,6 @@
   }
   // Party updates rebuild the rows; HP near you changes between them, so look again twice a second too.
   new MutationObserver(label).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
-  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-mtk-party-hp'] });
   setInterval(label, 500);
   label();
 })();

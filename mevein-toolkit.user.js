@@ -304,7 +304,6 @@ const meveinToolkit = (() => {
     'chat-copy': 'M4 4h16v11H9l-5 4zM8 8h8M8 11h5',
     'gear-export': 'M9 4h6v4H9zM9 6H5v15h14V6h-4M9 12h6m-6 4h4',
     'multi-copy': 'M4 8h12v12H4zM8 8V4h12v12h-4M7 14l2 2 4-4',
-    'party-hp': 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10zM8 11h2l1-2 2 4 1-2h2',
     settings: 'M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9M9 4h4v4H9zM14 10h4v4h-4zM7 16h4v4H7z',
     close: 'M6 6l12 12M6 18 18 6',
     collapse: 'M5 12h14', expand: 'M5 12h14M12 5v14'
@@ -3670,18 +3669,6 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   apply();
 })();
 
-// The Party HP switch. The page-world part (party-hp-live.js) writes the numbers while this attribute is set.
-(() => {
-  const root = document.documentElement;
-  if (!document.getElementById('party-list')) return;
-  const isOn = meveinToolkit.register({
-    id: 'party-hp', name: 'Party HP',
-    description: "Shows party members' HP next to their names: the numbers when they're near you, a percentage when they're not.",
-    onChange: on => root.toggleAttribute('data-mtk-party-hp', on)
-  });
-  root.toggleAttribute('data-mtk-party-hp', isOn());
-})();
-
 (() => {
   const model = meveinProfiles;
   const key = 'mevein-toolkit.profiles.v1';
@@ -4378,23 +4365,20 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   }
 
   function label() {
-    const on = root.hasAttribute('data-mtk-party-hp');
-    const state = on ? game()?.state : null;
+    const state = game()?.state;
     for (const row of list.querySelectorAll('.pm')) {
       const name = row.querySelector('.pm-name');
       if (!name) continue;
       let text = '', share = null;
-      if (on) {
-        const known = exact(state, rowName(row));
-        if (known && Number.isFinite(known.hp) && known.max > 0) {
-          share = 100 * known.hp / known.max;
-          text = number(known.hp) + ' / ' + number(known.max);
-        } else {
-          const width = parseFloat(row.querySelector('.pm-bar > div')?.style.width);
-          if (Number.isFinite(width)) {
-            share = width;
-            text = Math.round(width) + '%';
-          }
+      const known = exact(state, rowName(row));
+      if (known && Number.isFinite(known.hp) && known.max > 0) {
+        share = 100 * known.hp / known.max;
+        text = number(known.hp) + ' / ' + number(known.max);
+      } else {
+        const width = parseFloat(row.querySelector('.pm-bar > div')?.style.width);
+        if (Number.isFinite(width)) {
+          share = width;
+          text = Math.round(width) + '%';
         }
       }
       set(name, 'mtkHp', text);
@@ -4403,7 +4387,6 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   }
   // Party updates rebuild the rows; HP near you changes between them, so look again twice a second too.
   new MutationObserver(label).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
-  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-mtk-party-hp'] });
   setInterval(label, 500);
   label();
 })();
