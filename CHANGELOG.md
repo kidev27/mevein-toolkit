@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.25.0
 
 - **Enemy Cast Bars**: when an enemy player casts, a thin red bar at their feet shows the skill's name and the time left. Under it, the skills they've used that are still on cooldown count down in grey.
 - **Wider Zoom**: press **H** to zoom out until everything the server sends you fits from top to bottom, and **H** again to go back. Scrolling the mouse wheel also ends it. Change the key in Settings → Layout.
