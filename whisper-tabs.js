@@ -51,6 +51,8 @@
     line.className = 'line mtk-past';
     line.dataset.ch = 'whisper';
     line.dataset.mtkWith = name;
+    // The game's whisper colour, as on its own lines. A custom chat colour still overrides it.
+    line.style.color = '#ee9cff';
     const when = document.createElement('span');
     when.className = 'mtk-when';
     when.textContent = `${day.format(message.t)} ${clock.format(message.t)} `;

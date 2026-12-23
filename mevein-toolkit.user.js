@@ -881,7 +881,8 @@ const meveinChatModel = (() => {
 
   function decorate(line, incoming) {
     if (!line.matches?.('.line')) return;
-    if (incoming && !times.has(line)) times.set(line, clock.format(Date.now()));
+    // Saved whispers carry their own date and time.
+    if (incoming && !times.has(line) && !line.classList.contains('mtk-past')) times.set(line, clock.format(Date.now()));
     const id = model.channel(line.dataset.ch, !!line.querySelector('.from'));
     const color = active && prefs.colors[id];
     if (color) line.style.setProperty('--mtc-color', color);
@@ -3819,6 +3820,8 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     line.className = 'line mtk-past';
     line.dataset.ch = 'whisper';
     line.dataset.mtkWith = name;
+    // The game's whisper colour, as on its own lines. A custom chat colour still overrides it.
+    line.style.color = '#ee9cff';
     const when = document.createElement('span');
     when.className = 'mtk-when';
     when.textContent = `${day.format(message.t)} ${clock.format(message.t)} `;
