@@ -1,4 +1,4 @@
-#mtk-cast-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+#mtk-cast-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; user-select: none; zoom: 1 !important; contain: strict; }
 #mtk-cast-layer > div { position: absolute; left: -27px; top: 0; width: 54px; }
 #mtk-cast-layer [hidden] { display: none !important; }
 #mtk-cast-layer .cast { position: relative; height: 17px; }
