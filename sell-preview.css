@@ -1,0 +1,31 @@
+/* Sell Gear Preview: bag pieces the game's Sell gear button would sell, and the matching pieces it keeps. */
+#inv-bag .islot.mtk-sell, #inv-bag .islot.mtk-kept { position: relative; }
+#inv-bag .islot.mtk-sell { box-shadow: inset 0 0 0 2px #ff6b5e, inset 0 0 14px rgba(255, 92, 77, .45); }
+#inv-bag .islot.mtk-sell::after {
+  content: '$';
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  z-index: 2;
+  font: 800 10px/1 system-ui, sans-serif;
+  color: #ffd166;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+#inv-bag .islot.mtk-kept { box-shadow: inset 0 0 0 2px rgba(143, 227, 154, .75); }
+#inv-bag .islot.mtk-kept::after {
+  content: 'kept';
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 1px;
+  transform: translateX(-50%);
+  padding: 0 3px;
+  border-radius: 3px;
+  font: 700 8px/11px system-ui, sans-serif;
+  color: #0c1a12;
+  background: #8fe39a;
+  pointer-events: none;
+}
+#mtk-sell-note { margin-top: 4px; font-size: 11px; color: var(--mist, #b9c2bb); }
+#mtk-sell-note.mtk-sell-mismatch { color: #ffd166; }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New **Sell Gear Preview**: at a merchant, marks the bag items the game's **Sell gear** button will sell, and the matching pieces it keeps (locked, soulbound or holding a jewel), with a count for other bag pages.
+
 ## 0.24.0
 
 - **Boss Timers** now tracks **Archangel Seraphiel**: when she falls and the Rift of the Fallen tears open, an estimated 20-minute countdown to her return starts. **Adjust timers → Start now** starts any boss's full timer for a kill you saw.
