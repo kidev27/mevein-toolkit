@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.27.0
 
 - **Enemy Cast Bars**: bigger text, and crowd control in red, both while it's cast and on cooldown. Other casts are gold.
 - **Ground loot**: the new **Firework** can be highlighted.
