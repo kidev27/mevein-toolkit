@@ -22,7 +22,7 @@ const meveinProfiles = (() => {
     }
     return result;
   }
-  const panels = { gold: bool, upgrade: bool, timers: bool };
+  const panels = { gold: bool, upgrade: bool, timers: bool, books: bool };
   const tools = { ...panels, pins: bool, 'gear-export': bool, 'tooltip-image': bool,
     'cast-bars': bool, 'wide-zoom': bool, 'whisper-tabs': bool };
   const geometry = { left: pixels, top: pixels, width: pixels, height: pixels };
