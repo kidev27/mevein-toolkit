@@ -3,7 +3,7 @@
   const root = document.documentElement;
   if (!document.getElementById('game')) return;
   const isOn = meveinToolkit.register({
-    id: 'cast-bars', name: 'Enemy Cast Bars',
+    id: 'cast-bars', name: 'Enemy Cast Bars', always: true,
     description: 'Under enemy players: the skill they\'re casting with the time left, and their skills on cooldown.',
     onChange: on => root.toggleAttribute('data-mtk-cast-bars', on)
   });

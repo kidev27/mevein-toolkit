@@ -23,7 +23,7 @@
   }
 
   const isOn = meveinToolkit.register({
-    id: 'wide-zoom', name: 'Wider Zoom',
+    id: 'wide-zoom', name: 'Wider Zoom', always: true,
     description: `Press ${keyName(code)} to zoom out to everything the server sends you, and again to go back.`,
     onChange: on => {
       root.toggleAttribute('data-mtk-zoom', on);
@@ -31,8 +31,6 @@
     }
   });
   root.toggleAttribute('data-mtk-zoom', isOn());
-  const description = [...panel.querySelectorAll('.mtk-tool')].find(row => row.querySelector('b')?.textContent === 'Wider Zoom')
-    ?.querySelector('small');
 
   // Settings → Layout: change the key.
   const row = document.createElement('label');
@@ -43,14 +41,13 @@
   button.className = 'mtk-key';
   row.append(button);
   const note = document.createElement('small');
-  note.textContent = 'Click, then press a key. Pick one the game doesn\'t use (H, T and U are free).';
+  note.textContent = 'Press it in game to zoom out to everything the server sends you, and again to go back. Click, then press a key to change it; H, T and U are free in the game.';
   const heading = document.createElement('h3');
   heading.textContent = 'Wider zoom';
   panel.querySelector('[data-section="layout"]')?.append(heading, row, note);
   let listening = false;
   function label() {
     button.textContent = listening ? 'Press a key…' : keyName(code);
-    if (description) description.textContent = `Press ${keyName(code)} to zoom out to everything the server sends you, and again to go back.`;
   }
   label();
   button.onclick = () => { listening = !listening; label(); };
