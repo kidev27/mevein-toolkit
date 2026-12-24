@@ -21,6 +21,9 @@
   };
   const byId = new Map(Object.values(skills).flat().map(skill => [skill[0], skill]));
   const approximate = new Set(['battle_cry']);
+  // Crowd control: stuns, freezes, roots, binds, throws and Polymorph. Shown in red.
+  const control = new Set(['charge', 'sword_strike', 'snare_shot', 'bear_trap', 'hex_bolt', 'flying_talisman', 'blessing',
+    'poison_cloud', 'frost_nova', 'polymorph']);
   const mounting = 1 << 14;
   // The game packs the skill slot into a player's status bits.
   const slot = fx => (fx >> 12 & 3) | (fx >> 22 & 1) << 2;
@@ -49,7 +52,7 @@
   function node(index) {
     if (nodes[index]) return nodes[index];
     const item = document.createElement('div');
-    item.innerHTML = '<div class="cast"><i><b></b></i><span><em></em><small></small></span></div><p></p>';
+    item.innerHTML = '<div class="cast"><i><b></b></i><span><em></em><small></small></span></div><ul></ul>';
     layer.append(item);
     nodes.push(item);
     return item;
@@ -73,7 +76,7 @@
         if (mine) {
           for (const [skill, at] of mine) {
             if (at <= now) { mine.delete(skill); continue; }
-            cooldowns.push([byId.get(skill)[1], at - now, approximate.has(skill)]);
+            cooldowns.push([byId.get(skill)[1], at - now, approximate.has(skill), control.has(skill)]);
           }
         }
         if (!casting && !cooldowns.length) continue;
@@ -88,16 +91,22 @@
         const cast = item.firstChild;
         cast.hidden = !casting;
         if (casting) {
-          const [, name, time] = skills[s.looks?.get?.(player.id)?.cls]?.[slot(player.fx)] ?? [, 'Casting', 0];
+          const [id, name, time] = skills[s.looks?.get?.(player.id)?.cls]?.[slot(player.fx)] ?? [, 'Casting', 0];
+          cast.classList.toggle('cc', control.has(id));
           const done = Math.max(0, Math.min(1, player.cast));
           cast.querySelector('b').style.width = `${done * 100}%`;
           set(cast.querySelector('em'), name);
           set(cast.querySelector('small'), time > 0 ? `${((1 - done) * time).toFixed(1)}s` : '');
         }
-        const text = cooldowns.sort((a, b) => a[1] - b[1])
-          .map(([name, left, rough]) => `${name} ${rough ? '~' : ''}${left < 10 ? left.toFixed(1) : Math.ceil(left)}`).join('\n');
-        set(item.lastChild, text);
-        item.lastChild.hidden = !text;
+        cooldowns.sort((a, b) => a[1] - b[1]);
+        const list = item.lastChild;
+        while (list.children.length > cooldowns.length) list.lastChild.remove();
+        cooldowns.forEach(([name, left, rough, cc], i) => {
+          const line = list.children[i] ?? list.appendChild(document.createElement('li'));
+          set(line, `${name} ${rough ? '~' : ''}${left < 10 ? left.toFixed(1) : Math.ceil(left)}`);
+          line.classList.toggle('cc', cc);
+        });
+        list.hidden = !cooldowns.length;
         item.classList.toggle('casting', casting);
       }
     }

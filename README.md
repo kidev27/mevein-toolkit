@@ -132,7 +132,7 @@ You can pick up to 25 items, the most one `/viewgear` image shows. Gear, mounts 
 
 ## See enemy casts and cooldowns
 
-When an enemy player casts a skill, a thin red bar at their feet shows the skill's name and how long is left, so you can see a Hex Bolt or a Polymorph coming. Under it, in grey, are the skills they've used that are still on cooldown, with the seconds left, soonest first. The game already draws a small gold bar under every caster, without the name and only while name labels are on. Only players the game lets you attack right now get these, so friends, party members and you don't.
+When an enemy player casts a skill, a bar at their feet shows the skill's name and how long is left. Under it are the skills they've used that are still on cooldown, with the seconds left, soonest first. Crowd control (stuns, freezes, roots, binds, throws and Polymorph) is in red: a red cast is one to dodge, such as a Hex Bolt or a Polymorph, and a red cooldown means that CC is down. Most CC skills are instant, so they show only in the cooldown list. The game already draws a small gold bar under every caster, without the name and only while name labels are on. Only players the game lets you attack right now get these, so friends, party members and you don't.
 
 Cooldowns are the same at every skill level, so the times are exact, with a few exceptions:
 - **Battle Cry**'s cooldown depends on the warrior's skill level, which the game doesn't send, so it shows the longest time with a **~**.
