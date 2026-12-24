@@ -166,7 +166,7 @@
     }
   }
   const isOn = meveinToolkit.register({
-    id: 'whisper-tabs', name: 'Whisper Tabs',
+    id: 'whisper-tabs', name: 'Whisper Tabs', always: true,
     description: 'A chat tab for each person you whisper with, with your history saved on this computer.',
     onChange: apply
   });

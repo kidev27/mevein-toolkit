@@ -64,7 +64,7 @@ Turn on **Always show chat** to keep messages visible when chat is idle. Choose 
 
 ## Copy chat messages
 
-Right-click a message in chat and choose **Copy message** for only what was said, or **Copy with name** for the whole line, such as `[Guild] [WOOF] Foli: selling [Abyssal Wyrmstring Bow +6] pm me`. Item links keep their brackets, and the local time comes first when chat timestamps are on. Right-clicking a sender's name still opens the game's player menu, with the same two options at the bottom. Item links keep their own menu. Turn this off under **Settings → Tools → Chat Copy**.
+Right-click a message in chat and choose **Copy message** for only what was said, or **Copy with name** for the whole line, such as `[Guild] [WOOF] Foli: selling [Abyssal Wyrmstring Bow +6] pm me`. Item links keep their brackets, and the local time comes first when chat timestamps are on. Right-clicking a sender's name still opens the game's player menu, with the same two options at the bottom. Item links keep their own menu.
 
 ## Highlight ground loot
 
@@ -139,15 +139,13 @@ Cooldowns are the same at every skill level, so the times are exact, with a few 
 - A dodge resets a ninja's **Piercing Shot**, and the Toolkit can't see that.
 - Uses from before the Toolkit loaded, or from before the enemy came into view, aren't known.
 
-Turn it off under **Settings → Tools → Enemy Cast Bars**.
-
 ## Zoom out further
 
-Press **H** to zoom out until the whole area the server sends you (about 1,400 px each way from your character) fits from top to bottom, and press **H** again to return to your own zoom. Scrolling the mouse wheel also ends wide view and hands the zoom back to the game. On a wide screen the edges show ground past the server's range, with no players or monsters. Change the key in **Settings → Layout → Wider zoom**, or turn it off under **Settings → Tools → Wider Zoom**.
+Press **H** to zoom out until the whole area the server sends you (about 1,400 px each way from your character) fits from top to bottom, and press **H** again to return to your own zoom. Scrolling the mouse wheel also ends wide view and hands the zoom back to the game. On a wide screen the edges show ground past the server's range, with no players or monsters. Change the key in **Settings → Layout → Wider zoom**.
 
 ## Whisper tabs
 
-Each person you whisper with, or who whispers you, gets their own tab after the game's chat tabs, with a red count of unread messages. Pick a tab to see only your whispers with that person and to start a whisper to them; opening chat while the tab is picked whispers them too. Earlier messages with that person, saved on this computer, show greyed out with their date. The last 100 messages with each of your 30 most recent people are kept. Right-click a tab to close it; it comes back with their next whisper. Turn it off under **Settings → Tools → Whisper Tabs**.
+Each person you whisper with, or who whispers you, gets their own tab after the game's chat tabs, with a red count of unread messages. Pick a tab to see only your whispers with that person and to start a whisper to them; opening chat while the tab is picked whispers them too. Earlier messages with that person, saved on this computer, show greyed out with their date. The last 100 messages with each of your 30 most recent people are kept. Right-click a tab to close it; it comes back with their next whisper.
 
 ## Count Skill Books for the Librarian
 
@@ -157,7 +155,7 @@ The **Skill Books** panel shows the Skill Books, Soul Shards and Souls of Master
 
 Click the pushpin in the Inventory or Storage title bar. Click items to pin or unpin them, then click the pushpin again or press Escape. Pinned items appear first in the open bag page or storage tab. Bag page one and the first Character storage tab show icon shortcuts for items on their other pages or tabs. The stack count updates as quantities change. Click an icon to jump to the item, or click it in pin mode to unpin it. The game keeps its original slot numbers. Pins do not prevent selling or dropping items. Missing items lose their pins silently.
 
-Pins stay local to this browser and character, including markers in account storage. They follow items across sorting, page changes, reloads and signing back in to the same character. The Toolkit reads the game's loaded inventory and uses serials when available, so pinned gear also follows transfers. Items without serials, such as materials and Jewel Removers, are pinned in their place: your bag or one storage tab. The same item elsewhere doesn't block the pin and isn't pinned with it, and moving the item to another place drops its pin. Within one place, the Toolkit matches item details including stack size, so identical copies in the same bag or tab cannot be distinguished. If use, a pickup or Sort leaves one matching stack, its pin follows it. A split, upgrade or persistently ambiguous match can require re-pinning. An identical replacement between observations can look like the original. Turn off **Item Pins** under **Settings → Tools**. Pinned icons are cached in this browser. Existing pins can load icons from Mevein’s item wiki. Shared profiles exclude pin records.
+Pins stay local to this browser and character, including markers in account storage. They follow items across sorting, page changes, reloads and signing back in to the same character. The Toolkit reads the game's loaded inventory and uses serials when available, so pinned gear also follows transfers. Items without serials, such as materials and Jewel Removers, are pinned in their place: your bag or one storage tab. The same item elsewhere doesn't block the pin and isn't pinned with it, and moving the item to another place drops its pin. Within one place, the Toolkit matches item details including stack size, so identical copies in the same bag or tab cannot be distinguished. If use, a pickup or Sort leaves one matching stack, its pin follows it. A split, upgrade or persistently ambiguous match can require re-pinning. An identical replacement between observations can look like the original. Pinned icons are cached in this browser. Existing pins can load icons from Mevein’s item wiki. Shared profiles exclude pin records.
 
 ## Privacy and permissions
 

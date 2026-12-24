@@ -162,8 +162,13 @@ const meveinToolkit = (() => {
   document.addEventListener('keydown', event => { if (event.key === 'Escape') panelMenu.hidden = true; }, true);
   window.addEventListener('blur', () => { panelMenu.hidden = true; });
 
-  function isOn(id) { return playing && enabled[id] !== false; }
-  function register({ id, name, description, onChange, panel: overlay, layout: geometry, setCollapsed }) {
+  function isOn(id) { return playing && (tools.get(id)?.always || enabled[id] !== false); }
+  // always: a built-in feature with no switch in Settings → Tools; it's on whenever you're in the game.
+  function register({ id, name, description, onChange, panel: overlay, layout: geometry, setCollapsed, always }) {
+    if (always) {
+      tools.set(id, { onChange, always: true });
+      return () => isOn(id);
+    }
     const row = document.createElement('label');
     row.className = 'mtk-tool';
     row.innerHTML = icon(id) + '<span><b></b><small></small></span><input type="checkbox" role="switch">';
@@ -226,6 +231,7 @@ const meveinToolkit = (() => {
     range.value = String(opacity);
     apply();
     for (const [id, tool] of tools) {
+      if (tool.always) { tool.onChange(isOn(id)); continue; }
       tool.box.checked = enabled[id] = next.enabled[id] ?? true;
       if (tool.layout) {
         minimized[id] = next.minimized[id] ?? false;
@@ -265,7 +271,7 @@ const meveinToolkit = (() => {
       childList: node === player, subtree: node === player, characterData: node === player });
   }
   const pinsOn = register({
-    id: 'pins', name: 'Item Pins',
+    id: 'pins', name: 'Item Pins', always: true,
     description: 'Pin unique items in Inventory or Storage. Pins stay on this browser and character.',
     onChange: on => root.toggleAttribute('data-mtk-pins', on)
   });

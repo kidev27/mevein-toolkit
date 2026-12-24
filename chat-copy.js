@@ -4,7 +4,7 @@
   const players = document.getElementById('pmenu');
   if (!lines || !players) return;
   const isOn = meveinToolkit.register({
-    id: 'chat-copy', name: 'Chat Copy',
+    id: 'chat-copy', name: 'Chat Copy', always: true,
     description: 'Right-click a chat message to copy its text, with or without the sender.',
     onChange: on => { if (!on) hide(); }
   });

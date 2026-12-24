@@ -4,6 +4,7 @@
 
 - **Enemy Cast Bars**: bigger text, and crowd control in red, both while it's cast and on cooldown. Other casts are gold.
 - **Ground loot**: the new **Firework** can be highlighted.
+- Enemy Cast Bars, Wider Zoom, Whisper Tabs, Chat Copy and Item Pins are always on, and no longer have switches in Settings → Tools. Wider Zoom does nothing until you press its key (H).
 
 ## 0.26.0
 

@@ -441,8 +441,13 @@ const meveinToolkit = (() => {
   document.addEventListener('keydown', event => { if (event.key === 'Escape') panelMenu.hidden = true; }, true);
   window.addEventListener('blur', () => { panelMenu.hidden = true; });
 
-  function isOn(id) { return playing && enabled[id] !== false; }
-  function register({ id, name, description, onChange, panel: overlay, layout: geometry, setCollapsed }) {
+  function isOn(id) { return playing && (tools.get(id)?.always || enabled[id] !== false); }
+  // always: a built-in feature with no switch in Settings → Tools; it's on whenever you're in the game.
+  function register({ id, name, description, onChange, panel: overlay, layout: geometry, setCollapsed, always }) {
+    if (always) {
+      tools.set(id, { onChange, always: true });
+      return () => isOn(id);
+    }
     const row = document.createElement('label');
     row.className = 'mtk-tool';
     row.innerHTML = icon(id) + '<span><b></b><small></small></span><input type="checkbox" role="switch">';
@@ -505,6 +510,7 @@ const meveinToolkit = (() => {
     range.value = String(opacity);
     apply();
     for (const [id, tool] of tools) {
+      if (tool.always) { tool.onChange(isOn(id)); continue; }
       tool.box.checked = enabled[id] = next.enabled[id] ?? true;
       if (tool.layout) {
         minimized[id] = next.minimized[id] ?? false;
@@ -544,7 +550,7 @@ const meveinToolkit = (() => {
       childList: node === player, subtree: node === player, characterData: node === player });
   }
   const pinsOn = register({
-    id: 'pins', name: 'Item Pins',
+    id: 'pins', name: 'Item Pins', always: true,
     description: 'Pin unique items in Inventory or Storage. Pins stay on this browser and character.',
     onChange: on => root.toggleAttribute('data-mtk-pins', on)
   });
@@ -1095,7 +1101,7 @@ const meveinChatModel = (() => {
   const players = document.getElementById('pmenu');
   if (!lines || !players) return;
   const isOn = meveinToolkit.register({
-    id: 'chat-copy', name: 'Chat Copy',
+    id: 'chat-copy', name: 'Chat Copy', always: true,
     description: 'Right-click a chat message to copy its text, with or without the sender.',
     onChange: on => { if (!on) hide(); }
   });
@@ -3680,7 +3686,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   const root = document.documentElement;
   if (!document.getElementById('game')) return;
   const isOn = meveinToolkit.register({
-    id: 'cast-bars', name: 'Enemy Cast Bars',
+    id: 'cast-bars', name: 'Enemy Cast Bars', always: true,
     description: 'Under enemy players: the skill they\'re casting with the time left, and their skills on cooldown.',
     onChange: on => root.toggleAttribute('data-mtk-cast-bars', on)
   });
@@ -3712,7 +3718,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   }
 
   const isOn = meveinToolkit.register({
-    id: 'wide-zoom', name: 'Wider Zoom',
+    id: 'wide-zoom', name: 'Wider Zoom', always: true,
     description: `Press ${keyName(code)} to zoom out to everything the server sends you, and again to go back.`,
     onChange: on => {
       root.toggleAttribute('data-mtk-zoom', on);
@@ -3720,8 +3726,6 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     }
   });
   root.toggleAttribute('data-mtk-zoom', isOn());
-  const description = [...panel.querySelectorAll('.mtk-tool')].find(row => row.querySelector('b')?.textContent === 'Wider Zoom')
-    ?.querySelector('small');
 
   // Settings → Layout: change the key.
   const row = document.createElement('label');
@@ -3732,14 +3736,13 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   button.className = 'mtk-key';
   row.append(button);
   const note = document.createElement('small');
-  note.textContent = 'Click, then press a key. Pick one the game doesn\'t use (H, T and U are free).';
+  note.textContent = 'Press it in game to zoom out to everything the server sends you, and again to go back. Click, then press a key to change it; H, T and U are free in the game.';
   const heading = document.createElement('h3');
   heading.textContent = 'Wider zoom';
   panel.querySelector('[data-section="layout"]')?.append(heading, row, note);
   let listening = false;
   function label() {
     button.textContent = listening ? 'Press a key…' : keyName(code);
-    if (description) description.textContent = `Press ${keyName(code)} to zoom out to everything the server sends you, and again to go back.`;
   }
   label();
   button.onclick = () => { listening = !listening; label(); };
@@ -3936,7 +3939,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     }
   }
   const isOn = meveinToolkit.register({
-    id: 'whisper-tabs', name: 'Whisper Tabs',
+    id: 'whisper-tabs', name: 'Whisper Tabs', always: true,
     description: 'A chat tab for each person you whisper with, with your history saved on this computer.',
     onChange: apply
   });
