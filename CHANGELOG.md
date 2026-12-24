@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Skill Books** panel: the Skill Books, Soul Shards and Souls of Mastery in your bag, and how many of each Librarian trade you can make, with progress to the next. Prices come live from the game.
+
 ## 0.25.1
 
 - keep saved whispers purple (#39)

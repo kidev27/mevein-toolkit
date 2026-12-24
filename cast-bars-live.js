@@ -37,28 +37,9 @@
     if ((mine.get(skill) ?? 0) - info[3] + 1 > now) return;
     mine.set(skill, now + info[3]);
   }
-  function listen(socket) {
-    socket.addEventListener('message', event => {
-      if (typeof event.data !== 'string' || !event.data.includes('"skill"')) return;
-      let message;
-      try { message = JSON.parse(event.data); } catch { return; }
-      const list = message?.t === 'b' && Array.isArray(message.m) ? message.m : [message];
-      for (const item of list) if (item?.t === 'skill') used(item.id, item.s);
-    });
-  }
-  // Watch sockets the game opens from now on. The game connects when you log in, after the Toolkit loads.
-  const Socket = page.WebSocket;
-  if (typeof Socket === 'function' && !Socket.mtkWatched) {
-    const Watched = function (...args) {
-      const socket = new Socket(...args);
-      try { listen(socket); } catch { /* Never break the game's connection. */ }
-      return socket;
-    };
-    Watched.prototype = Socket.prototype;
-    Object.setPrototypeOf(Watched, Socket);
-    Watched.mtkWatched = true;
-    page.WebSocket = Watched;
-  }
+  meveinOnSocket(data => {
+    for (const item of meveinSocketParts(data, 'skill')) used(item.id, item.s);
+  });
 
   const layer = document.createElement('div');
   layer.id = 'mtk-cast-layer';

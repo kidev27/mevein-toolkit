@@ -26,6 +26,7 @@ const meveinToolkit = (() => {
     'chat-copy': 'M4 4h16v11H9l-5 4zM8 8h8M8 11h5',
     'gear-export': 'M9 4h6v4H9zM9 6H5v15h14V6h-4M9 12h6m-6 4h4',
     'multi-copy': 'M4 8h12v12H4zM8 8V4h12v12h-4M7 14l2 2 4-4',
+    books: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z',
     'cast-bars': 'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8M3 16h18v4H3zM3 18h11',
     'wide-zoom': 'M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12M14.5 14.5 20 20M7 10h6',
     'whisper-tabs': 'M3 5h12v9H8l-5 4zM15 9h6v9l-4-3h-6v-1',
