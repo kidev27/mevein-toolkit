@@ -4,6 +4,8 @@ const meveinToolkit = (() => {
   const tools = new Map();
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(storageKey)) ?? {}; } catch { /* Use defaults. */ }
+  // Whisper Tabs is gone; delete the private messages it saved.
+  try { localStorage.removeItem('mevein-toolkit.whispers.v1'); } catch { /* No storage. */ }
   const enabled = { ...saved.enabled };
   const minimized = { ...saved.minimized };
   let snap = saved.snap === true;
@@ -29,7 +31,6 @@ const meveinToolkit = (() => {
     books: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z',
     'cast-bars': 'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8M3 16h18v4H3zM3 18h11',
     'wide-zoom': 'M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12M14.5 14.5 20 20M7 10h6',
-    'whisper-tabs': 'M3 5h12v9H8l-5 4zM15 9h6v9l-4-3h-6v-1',
     settings: 'M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9M9 4h4v4H9zM14 10h4v4h-4zM7 16h4v4H7z',
     close: 'M6 6l12 12M6 18 18 6',
     collapse: 'M5 12h14', expand: 'M5 12h14M12 5v14'

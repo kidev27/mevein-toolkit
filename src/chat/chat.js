@@ -70,8 +70,7 @@
 
   function decorate(line, incoming) {
     if (!line.matches?.('.line')) return;
-    // Saved whispers carry their own date and time.
-    if (incoming && !times.has(line) && !line.classList.contains('mtk-past')) times.set(line, clock.format(Date.now()));
+    if (incoming && !times.has(line)) times.set(line, clock.format(Date.now()));
     const id = model.channel(line.dataset.ch, !!line.querySelector('.from'));
     const color = active && prefs.colors[id];
     if (color) line.style.setProperty('--mtc-color', color);

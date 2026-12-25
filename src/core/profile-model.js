@@ -26,7 +26,7 @@ const meveinProfiles = (() => {
   }
   const panels = { gold: bool, upgrade: bool, timers: bool, books: bool };
   const tools = { ...panels, pins: bool, 'gear-export': bool, 'tooltip-image': bool, 'multi-copy': bool,
-    'cast-bars': bool, 'wide-zoom': bool, 'whisper-tabs': bool };
+    'cast-bars': bool, 'wide-zoom': bool };
   const geometry = { left: pixels, top: pixels, width: pixels, height: pixels };
   const anchor = value => value === null || pixels(value);
   // Explicit allowlist. Never include local storage keys or arbitrary module state.
