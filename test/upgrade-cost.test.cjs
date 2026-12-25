@@ -6,7 +6,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const context = {};
-for (const file of ['upgrade-data.js', 'upgrade-live.js', 'upgrade-cost.js']) {
+for (const file of ['src/upgrade/upgrade-data.js', 'src/upgrade/upgrade-live.js', 'src/upgrade/upgrade-cost.js']) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context);
 }
 const { meveinUpgradeStep, meveinUpgradePlan, meveinLiveUpgradeData } = vm.runInNewContext(

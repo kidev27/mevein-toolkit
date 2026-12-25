@@ -169,35 +169,25 @@ With Playwright and Chromium available, run `node scripts/check-ui.cjs` to check
 
 The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome extension needs no build step or dependencies. Load this directory as an unpacked extension during development. After edits, reload it at `chrome://extensions`, then reload the game tab.
 
-| File | Purpose |
+| Path | What's in it |
 |---|---|
-| [manifest.json](manifest.json) | Extension metadata and page scope. |
-| [layout.js](layout.js) | Moves and resizes the desktop panel and remembers its placement. |
-| [loot.js](loot.js), [loot-render.js](loot-render.js), [loot-data.js](loot-data.js) | Ground drop preferences, projection and bundled item names. |
-| [chat.js](chat.js), [chat-model.js](chat-model.js), [chat.css](chat.css) | Optional desktop chat controls, preferences and presentation. |
-| [profile-model.js](profile-model.js), [profiles.js](profiles.js) | Validated settings snapshots, local library, undo and versioned share codes. |
-| [toolkit.js](toolkit.js) | The settings panel opened with <kbd>]</kbd>, where each tool is turned on or off and panels can start minimized. |
-| [updates.js](updates.js) | Checks GitHub releases and shows update notices in-game. |
-| [toolkit.css](toolkit.css) | Styles the settings panel. |
-| [gear-export-data.js](gear-export-data.js) | Gear names and IDs, generated from the MeveinX bot's catalog. |
-| [gear-export-code.js](gear-export-code.js) | Turns a gear tooltip into a MeveinX share code. |
-| [gear-export.js](gear-export.js) | The **Copy** buttons in Inventory and Inspect. |
-| [tooltip-image.js](tooltip-image.js) | Item image preview, clipboard and PNG export. |
-| [multi-copy.js](multi-copy.js), [multi-copy-model.js](multi-copy-model.js), [multi-copy.css](multi-copy.css) | **Select** in Inventory and Storage: pick several items and copy their codes or one image. |
-| [gear-export.css](gear-export.css) | Styles the button and its message. |
-| [docs/gear-export.md](docs/gear-export.md) | Gear export format, limits, and manual verification. |
-| [tracker.js](tracker.js) | Reads the HUD and manages session state and controls. |
-| [timers.js](timers.js), [timer-model.js](timer-model.js), [timers.css](timers.css) | Boss Timers, countdowns and alerts. |
-| [tracker.css](tracker.css) | Styles the panels. |
-| [upgrade-data.js](upgrade-data.js) | Upgrade costs and the gear list, generated from the game client. |
-| [upgrade-live.js](upgrade-live.js) | Upgrade rules the live server changes, copied from its `tune` message. See [docs/upgrade.md](docs/upgrade.md). |
-| [upgrade-cost.js](upgrade-cost.js) | Works out each upgrade step's gold and materials. |
-| [upgrade.js](upgrade.js) | The Upgrade Planner panel. |
-| [upgrade.css](upgrade.css) | Styles the planner. |
-| [docs/upgrade.md](docs/upgrade.md) | Planner data source, limits, and manual verification. |
-| [docs/tracker.md](docs/tracker.md) | Data source, edge cases, and manual verification. |
-| [mevein-toolkit.user.js](mevein-toolkit.user.js) | The Tampermonkey script, generated from the files above. |
-| [CHANGELOG.md](CHANGELOG.md) | Version history. |
+| [manifest.json](manifest.json) | Extension metadata, and the order the files load in. |
+| [mevein-toolkit.user.js](mevein-toolkit.user.js) | The Tampermonkey script, generated from `src`. Don't edit it. |
+| [src/core](src/core) | Settings panel, panel layout, profiles, update checks and the shared game message reader. |
+| [src/chat](src/chat) | Chat appearance, copying messages and whisper tabs. |
+| [src/tracker](src/tracker) | Gold and XP tracker. |
+| [src/timers](src/timers) | Boss Timers, countdowns and alerts. |
+| [src/upgrade](src/upgrade) | Upgrade Planner, its costs and the live server's rule changes. |
+| [src/gear](src/gear) | Gear and character export, item images and Multi Copy. |
+| [src/loot](src/loot) | Ground loot labels and pinned items. |
+| [src/cast-bars](src/cast-bars) | Enemy casts, cooldowns and the combat bar. |
+| [src/wide-zoom](src/wide-zoom) | Wider zoom. |
+| [src/skill-books](src/skill-books) | Skill Books panel. |
+| [scripts](scripts) | Build, release, data import and browser checks. |
+| [test](test) | Unit tests and their fixtures. |
+| [docs](docs) | Data sources, limits and manual checks for each tool. |
+
+In `src`, files ending in `-live.js`, plus `socket-watch.js`, `loot-render.js` and `pins.js`, run in the game's own page. `upgrade-live.js` is the exception: it only holds data. Files ending in `-model.js` hold logic without any page code, which the unit tests cover.
 
 After editing the extension, run `node scripts/build-userscript.cjs` to regenerate the Tampermonkey file. Run the same command with `--check` to check that the generated file matches its sources.
 

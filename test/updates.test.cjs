@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const release = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'updates.js'), 'utf8') + '\nmeveinRelease');
+const release = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src/core/updates.js'), 'utf8') + '\nmeveinRelease');
 
 test('only a newer stable version prompts an update', () => {
   assert.ok(release.newer('v0.10.0', 'v0.9.9'));

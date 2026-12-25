@@ -20,7 +20,7 @@ The tooltip says how many bonuses and jewels the item holds ("Bonuses 4 / 4" on 
 - The Character window shows no other guild perks. Set Vitality, Fury and Bulwark with `/playerstats` options.
 - The seven gear slots, the mount and the pet are exported. The tool and wedding wear are skipped.
 - Ancient bonuses (✸) are exported with their values, but the share code has no ancient marker, so the bot shows them as ordinary bonuses.
-- Item names and IDs come from a copy of the bot's catalog, [gear-export-data.js](../gear-export-data.js). Gear the game adds later is refused with "isn't in the toolkit's item list yet" until that copy is refreshed.
+- Item names and IDs come from a copy of the bot's catalog, [gear-export-data.js](../src/gear/gear-export-data.js). Gear the game adds later is refused with "isn't in the toolkit's item list yet" until that copy is refreshed.
 
 ## Format
 

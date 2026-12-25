@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const xp = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'xp-model.js'), 'utf8') + '\nmeveinXp');
+const xp = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src/tracker/xp-model.js'), 'utf8') + '\nmeveinXp');
 
 test('the XP bar is read in any number format', () => {
   assert.deepEqual({ ...xp.read('EXP 1,234,567 / 9,000,000', '86') }, { level: 86, exp: 1234567, next: 9000000 });

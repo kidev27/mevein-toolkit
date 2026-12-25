@@ -6,7 +6,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const context = {};
-for (const file of ['gear-export-data.js', 'gear-export-code.js']) {
+for (const file of ['src/gear/gear-export-data.js', 'src/gear/gear-export-code.js']) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context);
 }
 const { meveinGearCode, meveinCopyText, meveinCharacterCode } = vm.runInNewContext('({ meveinGearCode, meveinCopyText, meveinCharacterCode })', context);

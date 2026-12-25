@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const context = {};
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'upgrade-bag.js'), 'utf8'), context);
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src/upgrade/upgrade-bag.js'), 'utf8'), context);
 const { meveinBagDrop: drop, meveinBagScan: scan } = context;
 const empty = () => ({ have: {}, bag: {}, refresh: [] });
 const visit = (counts, page, ...stacks) => scan(counts, page,

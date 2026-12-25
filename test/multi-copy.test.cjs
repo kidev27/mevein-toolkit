@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const context = {};
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'multi-copy-model.js'), 'utf8'), context);
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src/gear/multi-copy-model.js'), 'utf8'), context);
 const { meveinSelection, meveinSelectToggle, meveinSelectAdd, meveinSelectRange, meveinSelectionText } = context;
 const item = (ref, code = `mv1:ring_15:u${ref}`) => ({ ref, code });
 

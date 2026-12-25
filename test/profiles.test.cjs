@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const files = ['upgrade-data.js', 'loot-data.js', 'chat-model.js', 'profile-model.js'];
+const files = ['src/upgrade/upgrade-data.js', 'src/loot/loot-data.js', 'src/chat/chat-model.js', 'src/core/profile-model.js'];
 const model = vm.runInNewContext(files.map(name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8')).join('\n') +
   '\nmeveinProfiles', { CompressionStream, DecompressionStream, Blob, TextEncoder, TextDecoder, btoa, atob });
 const example = {

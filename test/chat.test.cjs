@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const chat = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'chat-model.js'), 'utf8') + '\nmeveinChatModel');
+const chat = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src/chat/chat-model.js'), 'utf8') + '\nmeveinChatModel');
 
 test('chat is opt-in and validates local preferences', () => {
   assert.equal(chat.settings('{').enabled, false);
