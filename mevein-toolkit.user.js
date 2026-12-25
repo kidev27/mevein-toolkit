@@ -283,6 +283,8 @@ const meveinToolkit = (() => {
   const tools = new Map();
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(storageKey)) ?? {}; } catch { /* Use defaults. */ }
+  // Whisper Tabs is gone; delete the private messages it saved.
+  try { localStorage.removeItem('mevein-toolkit.whispers.v1'); } catch { /* No storage. */ }
   const enabled = { ...saved.enabled };
   const minimized = { ...saved.minimized };
   let snap = saved.snap === true;
