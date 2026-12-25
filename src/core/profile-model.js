@@ -10,6 +10,8 @@ const meveinProfiles = (() => {
   const bool = value => typeof value === 'boolean';
   const color = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
   const pixels = value => Number.isFinite(value) && value >= 0 && value <= 100000;
+  const offset = value => Number.isFinite(value) && Math.abs(value) <= 100000;
+  const zoomKey = value => typeof value === 'string' && /^(Key[A-Z]|Digit\d|F\d{1,2}|Backquote|Minus|Equal|Backslash|Comma|Period|Slash|Semicolon|Quote)$/.test(value);
   const integer = (min, max) => value => Number.isInteger(value) && value >= min && value <= max;
   function fields(source, schema) {
     if (source === undefined) return {};
@@ -23,7 +25,7 @@ const meveinProfiles = (() => {
     return result;
   }
   const panels = { gold: bool, upgrade: bool, timers: bool, books: bool };
-  const tools = { ...panels, pins: bool, 'gear-export': bool, 'tooltip-image': bool,
+  const tools = { ...panels, pins: bool, 'gear-export': bool, 'tooltip-image': bool, 'multi-copy': bool,
     'cast-bars': bool, 'wide-zoom': bool, 'whisper-tabs': bool };
   const geometry = { left: pixels, top: pixels, width: pixels, height: pixels };
   const anchor = value => value === null || pixels(value);
@@ -62,7 +64,9 @@ const meveinProfiles = (() => {
         }
       }
     }
-    return { layout, chat, alerts, planner, loot };
+    const fight = fields(input.fight, { on: bool, dx: offset, dy: offset });
+    const zoom = fields(input.zoom, { key: zoomKey });
+    return { layout, chat, alerts, planner, loot, fight, zoom };
   }
   async function transform(bytes, stream) {
     const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
@@ -102,5 +106,5 @@ const meveinProfiles = (() => {
     const next = normalize(value);
     for (const [id, adapter] of sections) adapter.restore(next[id]);
   }
-  return { register(id, read, restore) { sections.set(id, { read, restore }); }, snapshot, apply, encode, decode, normalize };
+  return { register(id, read, restore) { sections.set(id, { read, restore }); }, snapshot, apply, encode, decode, normalize, zoomKey };
 })();

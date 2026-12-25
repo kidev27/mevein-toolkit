@@ -7,11 +7,12 @@ const files = ['src/upgrade/upgrade-data.js', 'src/loot/loot-data.js', 'src/chat
 const model = vm.runInNewContext(files.map(name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8')).join('\n') +
   '\nmeveinProfiles', { CompressionStream, DecompressionStream, Blob, TextEncoder, TextDecoder, btoa, atob });
 const example = {
-  layout: { settings: { left: 500, top: 40.5 }, opacity: 75, snap: true, enabled: { gold: false }, collapsed: { timers: true } },
+  layout: { settings: { left: 500, top: 40.5 }, opacity: 75, snap: true, enabled: { gold: false, 'multi-copy': false }, collapsed: { timers: true } },
   planner: { item: 'sword_2', smith: 'guild', from: 4, characters: { Secret: { have: { refine_stone: 77 } } } },
   chat: { colors: { party: '#abcdef' }, left: null, enabled: true, text: 'Secret' },
   loot: { items: { sword_2: false, refine_stone: '#ffccee' }, groups: { boss: { on: false } } },
-  alerts: { alerts: true, sound: false, lastKill: 'Secret' }, session: 'Secret'
+  alerts: { alerts: true, sound: false, lastKill: 'Secret' }, session: 'Secret',
+  fight: { on: false, dx: -120.5, dy: 40, name: 'Secret' }, zoom: { key: 'KeyT' }
 };
 
 test('profile code round trips preferences only and preserves false and null', async () => {
@@ -22,6 +23,8 @@ test('profile code round trips preferences only and preserves false and null', a
   assert.equal(result.layout.settings.top, 40.5);
   assert.equal(result.loot.items.sword_2, false);
   assert.equal(result.chat.left, null);
+  assert.equal(result.layout.enabled['multi-copy'], false);
+  assert.equal(JSON.stringify([result.fight, result.zoom]), '[{"on":false,"dx":-120.5,"dy":40},{"key":"KeyT"}]');
   assert.doesNotMatch(JSON.stringify(result), /Secret|characters|lastKill|session/);
 });
 
@@ -31,11 +34,13 @@ test('v1 accepts missing options and ignores unknown keys', async () => {
   assert.equal(old.layout.future, undefined);
   assert.equal(old.later, undefined);
   assert.equal(Object.keys(old.loot.items).length, 0);
+  assert.equal(JSON.stringify([old.fight, old.zoom]), '[{},{}]', 'the panels fall back to their defaults');
 });
 
 test('fail before applying invalid settings or corrupted, oversized and unsupported codes', async () => {
   for (const bad of [null, {}, { layout: { opacity: -1 } }, { layout: { locked: 'yes' } },
-    { layout: {}, loot: { items: { sword_2: 'bad' } } }, { layout: {}, chat: { size: 99 } }]) {
+    { layout: {}, loot: { items: { sword_2: 'bad' } } }, { layout: {}, chat: { size: 99 } },
+    { layout: {}, fight: { on: 1 } }, { layout: {}, fight: { dx: '5' } }, { layout: {}, zoom: { key: 'Escape' } }]) {
     assert.throws(() => model.apply(bad));
   }
   const code = await model.encode(example);
