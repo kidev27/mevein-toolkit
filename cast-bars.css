@@ -34,6 +34,18 @@
 #mtk-cast-layer li.cc { color: #ff7a6b; font-weight: 700; }
 #mtk-cast-layer .casting ul { top: 24px; }
 
+/* Your fight timer, at your feet. */
+#mtk-cast-layer #mtk-fight {
+  left: -60px;
+  width: 120px;
+  text-align: center;
+  font: 700 12px/1.25 system-ui, sans-serif;
+  color: #ffb4a8;
+  text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 4px #000;
+  white-space: nowrap;
+}
+#mtk-cast-layer #mtk-fight.free { color: #8fe3a0; }
+
 #mtk-zoom-toast {
   position: fixed;
   left: 50%;
