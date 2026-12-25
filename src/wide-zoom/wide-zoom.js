@@ -1,4 +1,29 @@
 // The Wider Zoom switch and its key. The key turns wide view on and off; wide-zoom-live.js moves the camera.
+// shortcut: the game's default keys, copied from its client on 25 December 2026. Update them if the game changes its defaults.
+const meveinGameKeys = (() => {
+  const defaults = {
+    move_up: ['Move up', 'KeyW', 'ArrowUp'], move_down: ['Move down', 'KeyS', 'ArrowDown'],
+    move_left: ['Move left', 'KeyA', 'ArrowLeft'], move_right: ['Move right', 'KeyD', 'ArrowRight'],
+    auto_run: ['Auto-run', 'KeyX'], attack: ['Attack (hold)', 'Space'], dodge: ['Dodge / blink', 'ShiftLeft'],
+    raise_dead: ['Skill R', 'KeyR'], target_next: ['Next target', 'Tab'],
+    skill_1: ['Skill 1', 'Digit1'], skill_2: ['Skill 2', 'Digit2'], skill_3: ['Skill 3', 'Digit3'], skill_4: ['Skill 4', 'Digit4'],
+    potion_hp: ['Potion key 1', 'KeyQ'], potion_mp: ['Potion key 2', 'KeyE'], interact: ['Talk / enter gate', 'KeyF'],
+    mount: ['Mount / dismount', 'KeyZ'], inventory: ['Inventory', 'KeyI', 'KeyB'], character: ['Character window', 'KeyC'],
+    skill_window: ['Skill window', 'KeyK'], guild: ['Guild window', 'KeyG'], world_map: ['World map', 'KeyM'],
+    damage_meter: ['Damage meter', 'KeyN'], war_board: ['Guild war scoreboard', 'KeyO'], friends: ['Friends', 'KeyL'],
+    quest_log: ['Quest log', 'KeyJ'], events: ['Events', 'KeyV'], achievements: ['Achievements', 'KeyY'],
+    chat: ['Chat', 'Enter'], help: ['Help', 'F1'], fullscreen: ['Fullscreen'], photo_mode: ['Photo mode', 'KeyP'],
+    photo_save: ['Save photo', 'F8']
+  };
+  /** The game action on a key, or undefined. The game saves only the keys you changed, as { action: [keys] }. */
+  function action(code, raw) {
+    let changed;
+    try { changed = JSON.parse(raw); } catch { /* Defaults only. */ }
+    return Object.entries(defaults).find(([id, [, ...keys]]) =>
+      (Array.isArray(changed?.[id]) ? changed[id] : keys).includes(code))?.[1][0];
+  }
+  return { action };
+})();
 (() => {
   const root = document.documentElement;
   const panel = document.getElementById('mevein-toolkit');
@@ -42,14 +67,22 @@
   row.append(button);
   const note = document.createElement('small');
   note.textContent = 'Press it in game to zoom out to everything the server sends you, and again to go back. Click, then press a key to change it; H, T and U are free in the game.';
+  const warning = document.createElement('small');
+  warning.style.color = '#ffb454';
+  warning.setAttribute('role', 'status');
   const heading = document.createElement('h3');
   heading.textContent = 'Wider zoom';
-  panel.querySelector('[data-section="layout"]')?.append(heading, row, note);
+  panel.querySelector('[data-section="layout"]')?.append(heading, row, warning, note);
   let listening = false;
   function label() {
     button.textContent = listening ? 'Press a key…' : keyName(code);
+    let used;
+    try { used = meveinGameKeys.action(code, localStorage.getItem('m2.keys')); } catch { /* No storage, no warning. */ }
+    warning.textContent = used ? `The game uses ${keyName(code)} for ${used}. That stops working on ${keyName(code)} while it's your zoom key.` : '';
   }
   label();
+  // The game's keys may have changed since.
+  panel.querySelector('[data-view="layout"]').addEventListener('click', label);
   button.onclick = () => { listening = !listening; label(); };
   button.onblur = () => { listening = false; label(); };
 
