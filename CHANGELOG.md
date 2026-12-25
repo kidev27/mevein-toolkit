@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Combat bar**: a thin bar above your skill bar that empties while you're in a fight and can't mount. Turn it off in Settings → Layout.
+- **Combat bar**: a thin bar above your skill bar that empties while you're in a fight and can't mount. Move it or turn it off in Settings → Layout.
 
 ## 0.27.0
 

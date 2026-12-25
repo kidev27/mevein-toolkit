@@ -74,18 +74,22 @@
     if (sent !== fightSeen) { fightSeen = sent; fightLeft = sent; fightAt = now; }
     const left = Math.max(0, fightLeft - (now - fightAt));
     fightFull = left > 0 ? Math.max(fightFull, left) : 0;
-    const show = left > 0 && !s?.dead && !root.hasAttribute('data-mtk-fight-bar-off');
+    // While you move it in Settings → Layout, it shows full whether or not you're fighting.
+    const editing = root.hasAttribute('data-mtk-fight-bar-edit');
+    const show = editing || (left > 0 && !s?.dead && !root.hasAttribute('data-mtk-fight-bar-off'));
     fight.hidden = !show;
     if (!show) return;
-    fill.style.width = `${(left / fightFull) * 100}%`;
+    fill.style.width = editing ? '100%' : `${(left / fightFull) * 100}%`;
     // Sit just above the game's skill bar; look it up a few times a second, it rarely moves.
     if (now - barAt > .25) {
       barAt = now;
       const rect = document.getElementById('skillbar')?.getBoundingClientRect();
       bar = rect?.width ? rect : null;
     }
-    const x = bar ? bar.left + bar.width / 2 : innerWidth / 2;
-    const y = bar ? bar.top - 8 : innerHeight - 90;
+    // Where you moved it: an offset from its place above the skill bar, kept on screen.
+    const [dx, dy] = (root.getAttribute('data-mtk-fight-bar-pos') ?? '').split(',').map(Number);
+    const x = Math.max(80, Math.min(innerWidth - 80, (bar ? bar.left + bar.width / 2 : innerWidth / 2) + (dx || 0)));
+    const y = Math.max(30, Math.min(innerHeight - 4, (bar ? bar.top - 8 : innerHeight - 90) + (dy || 0)));
     fight.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 

@@ -50,6 +50,17 @@
 }
 #mtk-cast-layer #mtk-fight i { display: block; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, .6); box-shadow: none; }
 #mtk-cast-layer #mtk-fight b { display: block; height: 100%; border-radius: 2px; background: #ff7a6b; }
+/* Moving it: drag it anywhere. */
+[data-mtk-fight-bar-edit] #mtk-cast-layer #mtk-fight {
+  pointer-events: auto;
+  cursor: move;
+  padding: 6px 8px;
+  margin: 0 -8px -6px;
+  border-radius: 6px;
+  outline: 1px dashed rgba(237, 207, 142, .8);
+  background: rgba(0, 0, 0, .25);
+  touch-action: none;
+}
 
 #mtk-zoom-toast {
   position: fixed;
