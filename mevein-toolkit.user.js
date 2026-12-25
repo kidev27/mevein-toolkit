@@ -2589,6 +2589,11 @@ function meveinTooltipItem(data, title, species) {
   return Object.hasOwn(data.items, name) ? data.items[name] : null;
 }
 
+// An item's own lines start at its title: a merchant stall puts the price above it.
+function meveinItemLines(rows) {
+  return rows.slice(Math.max(0, rows.findIndex(row => row.title))).map(row => row.text);
+}
+
 function meveinItemCode(data, item, lines) {
   const [id, slot] = item;
   if (slot !== 'tool') return meveinGearCode(data, slot, lines).code;
@@ -3044,7 +3049,7 @@ function meveinInspectCode(data, name, sub) {
   async function copyCode(selection, at) {
     let code;
     try {
-      code = meveinItemCode(MEVEIN_GEAR_DATA, selection.item, selection.rows.map(row => row.text));
+      code = meveinItemCode(MEVEIN_GEAR_DATA, selection.item, meveinItemLines(selection.rows));
     } catch (error) {
       say(at, error.message);
       toastTimer = setTimeout(hideToast, 4000);
@@ -3317,7 +3322,7 @@ function meveinSelectionText(selection) {
     if (!picked) return { problem: `${title.textContent.trim()} isn't gear.` };
     if (picked.item[1] === 'tool') return { problem: `${picked.name}: tools can't go in /viewgear.` };
     try {
-      const code = meveinItemCode(MEVEIN_GEAR_DATA, picked.item, picked.rows.map(row => row.text));
+      const code = meveinItemCode(MEVEIN_GEAR_DATA, picked.item, meveinItemLines(picked.rows));
       return { entry: { ref: square.dataset.ref, code, name: picked.name, slot: picked.item[1], rows: picked.rows, icon: picked.icon } };
     } catch (error) {
       return { problem: `${picked.name}: ${error.message}` };

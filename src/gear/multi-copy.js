@@ -109,7 +109,7 @@
     if (!picked) return { problem: `${title.textContent.trim()} isn't gear.` };
     if (picked.item[1] === 'tool') return { problem: `${picked.name}: tools can't go in /viewgear.` };
     try {
-      const code = meveinItemCode(MEVEIN_GEAR_DATA, picked.item, picked.rows.map(row => row.text));
+      const code = meveinItemCode(MEVEIN_GEAR_DATA, picked.item, meveinItemLines(picked.rows));
       return { entry: { ref: square.dataset.ref, code, name: picked.name, slot: picked.item[1], rows: picked.rows, icon: picked.icon } };
     } catch (error) {
       return { problem: `${picked.name}: ${error.message}` };

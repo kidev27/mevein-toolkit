@@ -25,6 +25,15 @@ test('turns each live tooltip into the share code the bot accepted', () => {
   }
 });
 
+test('copies an item on sale at a stall, whose tooltip starts with the price', () => {
+  const item = ['Bloodstone Ring +6', 'Ring', 'Legendary 99% · Red tier · Requires level 65', '', 'Max HP +137', 'Max MP +128', '',
+    '✦ DEX +16 72%', '✦ Defense +36 66%', '✦ Min Damage +7 64%', '✦ Max Damage +9 88%', '', 'Jewel slot 0 / 2', '',
+    'Upgrade level +6 / +9 Bonuses 4 / 4'];
+  const rows = ['175,000,000 gold', ...item].map((text, index) => ({ text, title: index === 1 }));
+  const code = vm.runInNewContext('meveinItemCode(data, ["ring_15", "ring"], meveinItemLines(rows))', Object.assign(context, { data, rows }));
+  assert.match(code, /^mv1:ring_15:q99:u6:bdex@72=16:/);
+});
+
 test('copies the share codes in slot order, after the character code when there is one', () => {
   const equipment = Object.entries(allTooltips).reverse().map(([slot, lines]) => ({ slot, code: meveinGearCode(data, slot, lines).code }));
   const gear = expected.equipment.map(({ code }) => code).join(' ');
