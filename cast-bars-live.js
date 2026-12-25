@@ -1,7 +1,8 @@
 // Runs in the page world. While Enemy Cast Bars is on, draws under each enemy player: a small bar with the skill
 // they're casting and its time left, and the skills they've used that are still on cooldown. Enemies are the players
 // the game itself lets you attack right now. Casts come from the player data the game already has; skill uses come
-// from the game's own "skill" messages, read without changing them. Sends nothing.
+// from the game's own "skill" messages, read without changing them. Above the skill bar, a thin bar shows how long you're
+// still in a fight and can't mount. Sends nothing.
 (() => {
   const root = document.documentElement;
   const game = document.getElementById('game');
@@ -59,12 +60,49 @@
   }
   const set = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 
+  // Your own fight timer: a thin bar above the skill bar that empties while you're in a fight, when you can't mount,
+  // use teleports or get the roads' bonus. The server sends the seconds left with every update (you.fight).
+  const fight = document.createElement('div');
+  fight.id = 'mtk-fight';
+  fight.hidden = true;
+  fight.innerHTML = '<span>In combat<small></small></span><i><b></b></i>';
+  const secs = fight.querySelector('small');
+  layer.append(fight);
+  const fill = fight.querySelector('b');
+  let fightLeft = 0, fightAt = 0, fightSeen, fightFull = 0, bar, barAt = 0;
+  function drawFight(s, now) {
+    const sent = Number(s?.you?.fight) || 0;
+    if (sent !== fightSeen) { fightSeen = sent; fightLeft = sent; fightAt = now; }
+    const left = Math.max(0, fightLeft - (now - fightAt));
+    fightFull = left > 0 ? Math.max(fightFull, left) : 0;
+    // While you move it in Settings → Layout, it shows full whether or not you're fighting.
+    const editing = root.hasAttribute('data-mtk-fight-bar-edit');
+    const show = editing || (left > 0 && !s?.dead && !root.hasAttribute('data-mtk-fight-bar-off'));
+    fight.hidden = !show;
+    if (!show) return;
+    fill.style.width = editing ? '100%' : `${(left / fightFull) * 100}%`;
+    set(secs, editing ? '' : `${left.toFixed(1)}s`);
+    // Sit just above the game's skill bar; look it up a few times a second, it rarely moves.
+    if (now - barAt > .25) {
+      barAt = now;
+      const rect = document.getElementById('skillbar')?.getBoundingClientRect();
+      bar = rect?.width ? rect : null;
+    }
+    // Where you moved it: an offset from its place above the skill bar, kept on screen.
+    const [dx, dy] = (root.getAttribute('data-mtk-fight-bar-pos') ?? '').split(',').map(Number);
+    const x = Math.max(80, Math.min(innerWidth - 80, (bar ? bar.left + bar.width / 2 : innerWidth / 2) + (dx || 0)));
+    const y = Math.max(30, Math.min(innerHeight - 4, (bar ? bar.top - 8 : innerHeight - 90) + (dy || 0)));
+    fight.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+
   function draw() {
     requestAnimationFrame(draw);
     let count = 0;
     const m2 = client(), s = m2?.state, cam = m2?.cam, zoom = m2?.zoom;
     const now = performance.now() / 1000;
-    if (root.hasAttribute('data-mtk-cast-bars') && s?.players?.values && Number.isFinite(cam?.x) && zoom > 0) {
+    const on = root.hasAttribute('data-mtk-cast-bars') && Number.isFinite(cam?.x) && zoom > 0;
+    if (on) drawFight(s, now); else fight.hidden = true;
+    if (on && s?.players?.values) {
       for (const player of s.players.values()) {
         if (player.dead) continue;
         // Never yourself: by id, and by name in case the game lists you as another player.

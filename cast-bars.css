@@ -34,6 +34,62 @@
 #mtk-cast-layer li.cc { color: #ff7a6b; font-weight: 700; }
 #mtk-cast-layer .casting ul { top: 24px; }
 
+/* Your fight timer: a small copy of the game's own HP bar (its track, red and shine), with its label and seconds
+   left like the HP text. It sizes with the game's UI scale. Its bottom edge sits on the point it's placed at. */
+#mtk-cast-layer #mtk-fight {
+  --s: var(--ui, 1);
+  left: calc(-70px * var(--s));
+  top: auto;
+  bottom: 100%;
+  width: calc(140px * var(--s));
+}
+#mtk-cast-layer #mtk-fight span {
+  position: static;
+  transform: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 1px calc(2px * var(--s));
+  font: 700 calc(10px * var(--s))/1.2 Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: #eee6d3;
+  text-shadow: 0 1px 2px #000, 0 0 2px #000;
+}
+#mtk-cast-layer #mtk-fight small { font: inherit; color: #eee6d3; opacity: .8; }
+#mtk-cast-layer #mtk-fight i {
+  position: relative;
+  display: block;
+  height: calc(7px * var(--s));
+  border-radius: 3px;
+  overflow: hidden;
+  background: #07100e;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8), 0 0 0 1px rgba(0, 0, 0, .35);
+}
+#mtk-cast-layer #mtk-fight b {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #8f1c14, #e04a36);
+}
+#mtk-cast-layer #mtk-fight b::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 50% 0;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .04));
+}
+/* Moving it: drag it anywhere. */
+[data-mtk-fight-bar-edit] #mtk-cast-layer #mtk-fight {
+  pointer-events: auto;
+  cursor: move;
+  padding: 6px 8px;
+  margin: 0 -8px -6px;
+  border-radius: 6px;
+  outline: 1px dashed rgba(214, 180, 108, .8);
+  background: rgba(0, 0, 0, .25);
+  touch-action: none;
+}
+
 #mtk-zoom-toast {
   position: fixed;
   left: 50%;
