@@ -1,8 +1,8 @@
 // Runs in the page world. While Enemy Cast Bars is on, draws under each enemy player: a small bar with the skill
 // they're casting and its time left, and the skills they've used that are still on cooldown. Enemies are the players
 // the game itself lets you attack right now. Casts come from the player data the game already has; skill uses come
-// from the game's own "skill" messages, read without changing them. Under you, it shows how long you're still in a
-// fight and can't mount. Sends nothing.
+// from the game's own "skill" messages, read without changing them. Above the skill bar, a thin bar shows how long you're
+// still in a fight and can't mount. Sends nothing.
 (() => {
   const root = document.documentElement;
   const game = document.getElementById('game');
@@ -60,27 +60,33 @@
   }
   const set = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 
-  // Your own fight timer. The server sends the seconds of fight you have left with every update (you.fight); while
-  // it runs you can't mount, use teleports or get the roads' bonus. Counts down between updates, then says you can.
+  // Your own fight timer: a thin bar above the skill bar that empties while you're in a fight, when you can't mount,
+  // use teleports or get the roads' bonus. The server sends the seconds left with every update (you.fight).
   const fight = document.createElement('div');
   fight.id = 'mtk-fight';
   fight.hidden = true;
+  fight.innerHTML = '<span>combat</span><i><b></b></i>';
   layer.append(fight);
-  let fightLeft = 0, fightAt = 0, fightSeen, freeUntil = 0;
-  function drawFight(s, cam, zoom, now) {
+  const fill = fight.querySelector('b');
+  let fightLeft = 0, fightAt = 0, fightSeen, fightFull = 0, bar, barAt = 0;
+  function drawFight(s, now) {
     const sent = Number(s?.you?.fight) || 0;
     if (sent !== fightSeen) { fightSeen = sent; fightLeft = sent; fightAt = now; }
     const left = Math.max(0, fightLeft - (now - fightAt));
-    if (left > 0) freeUntil = now + 1.2;
-    const pos = typeof s?.drawPos === 'function' ? s.drawPos() : null;
-    const show = !s?.dead && Number.isFinite(pos?.x) && (left > 0 || now < freeUntil);
+    fightFull = left > 0 ? Math.max(fightFull, left) : 0;
+    const show = left > 0 && !s?.dead && !root.hasAttribute('data-mtk-fight-bar-off');
     fight.hidden = !show;
     if (!show) return;
-    fight.classList.toggle('free', left <= 0);
-    set(fight, left > 0 ? `In combat ${left.toFixed(1)}s` : 'Can mount');
-    const x = innerWidth / 2 + (pos.x - cam.x) * zoom;
-    const y = innerHeight / 2 + (pos.y - cam.y) * zoom;
-    fight.style.transform = `translate(${Math.round(x)}px, ${Math.round(y + 12 * zoom)}px)`;
+    fill.style.width = `${(left / fightFull) * 100}%`;
+    // Sit just above the game's skill bar; look it up a few times a second, it rarely moves.
+    if (now - barAt > .25) {
+      barAt = now;
+      const rect = document.getElementById('skillbar')?.getBoundingClientRect();
+      bar = rect?.width ? rect : null;
+    }
+    const x = bar ? bar.left + bar.width / 2 : innerWidth / 2;
+    const y = bar ? bar.top - 8 : innerHeight - 90;
+    fight.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 
   function draw() {
@@ -89,7 +95,7 @@
     const m2 = client(), s = m2?.state, cam = m2?.cam, zoom = m2?.zoom;
     const now = performance.now() / 1000;
     const on = root.hasAttribute('data-mtk-cast-bars') && Number.isFinite(cam?.x) && zoom > 0;
-    if (on) drawFight(s, cam, zoom, now); else fight.hidden = true;
+    if (on) drawFight(s, now); else fight.hidden = true;
     if (on && s?.players?.values) {
       for (const player of s.players.values()) {
         if (player.dead) continue;

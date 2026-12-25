@@ -34,17 +34,22 @@
 #mtk-cast-layer li.cc { color: #ff7a6b; font-weight: 700; }
 #mtk-cast-layer .casting ul { top: 24px; }
 
-/* Your fight timer, at your feet. */
-#mtk-cast-layer #mtk-fight {
-  left: -60px;
-  width: 120px;
+/* Your fight timer: a thin bar just above the skill bar. Its bottom edge sits on the point it's placed at. */
+#mtk-cast-layer #mtk-fight { left: -75px; top: auto; bottom: 100%; width: 150px; }
+#mtk-cast-layer #mtk-fight span {
+  position: static;
+  transform: none;
+  display: block;
+  margin-bottom: 3px;
+  font: 600 10px/1.2 system-ui, sans-serif;
+  letter-spacing: .04em;
   text-align: center;
-  font: 700 12px/1.25 system-ui, sans-serif;
-  color: #ffb4a8;
-  text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 4px #000;
-  white-space: nowrap;
+  color: #fff;
+  opacity: .85;
+  text-shadow: 0 0 2px #000, 0 1px 2px #000;
 }
-#mtk-cast-layer #mtk-fight.free { color: #8fe3a0; }
+#mtk-cast-layer #mtk-fight i { display: block; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, .6); box-shadow: none; }
+#mtk-cast-layer #mtk-fight b { display: block; height: 100%; border-radius: 2px; background: #ff7a6b; }
 
 #mtk-zoom-toast {
   position: fixed;

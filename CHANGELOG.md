@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Combat timer**: under your character, how long you're still in a fight and can't mount, then **Can mount** in green.
+- **Combat bar**: a thin bar above your skill bar that empties while you're in a fight and can't mount. Turn it off in Settings → Layout.
 
 ## 0.27.0
 
