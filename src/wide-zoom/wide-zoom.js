@@ -6,7 +6,7 @@
   const storageKey = 'mevein-toolkit.zoom.v1';
   let code = 'KeyH';
   try { code = JSON.parse(localStorage.getItem(storageKey))?.key ?? code; } catch { /* Default key. */ }
-  if (typeof code !== 'string' || !/^(Key[A-Z]|Digit\d|F\d{1,2}|Backquote|Minus|Equal|Backslash|Comma|Period|Slash|Semicolon|Quote)$/.test(code)) code = 'KeyH';
+  if (!meveinProfiles.zoomKey(code)) code = 'KeyH';
   const keyName = value => value.replace(/^Key|^Digit/, '').replace('Backquote', '`');
   const wide = on => root.toggleAttribute('data-mtk-zoom-wide', on);
 
@@ -49,6 +49,13 @@
   function label() {
     button.textContent = listening ? 'Press a key…' : keyName(code);
   }
+  function choose(key) {
+    code = key;
+    listening = false;
+    try { localStorage.setItem(storageKey, JSON.stringify({ key: code })); } catch { /* Session only. */ }
+    label();
+  }
+  meveinProfiles.register('zoom', () => ({ key: code }), next => choose(next.key ?? 'KeyH'));
   label();
   button.onclick = () => { listening = !listening; label(); };
   button.onblur = () => { listening = false; label(); };
@@ -56,13 +63,10 @@
   document.addEventListener('keydown', event => {
     if (listening) {
       if (event.code === 'Escape') { listening = false; label(); event.preventDefault(); event.stopPropagation(); return; }
-      if (!/^(Key[A-Z]|Digit\d|F\d{1,2}|Backquote|Minus|Equal|Backslash|Comma|Period|Slash|Semicolon|Quote)$/.test(event.code)) return;
+      if (!meveinProfiles.zoomKey(event.code)) return;
       event.preventDefault();
       event.stopPropagation();
-      code = event.code;
-      listening = false;
-      try { localStorage.setItem(storageKey, JSON.stringify({ key: code })); } catch { /* Session only. */ }
-      label();
+      choose(event.code);
       return;
     }
     if (event.code !== code || event.repeat || event.ctrlKey || event.altKey || event.metaKey || !isOn()) return;

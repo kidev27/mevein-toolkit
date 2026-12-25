@@ -50,7 +50,7 @@ Press <kbd>]</kbd> and choose **Profiles** in the settings footer.
 - **Copy current settings** exports your live setup. **Copy selected profile** exports a saved snapshot. Save the code outside your browser as a backup or send it to another player.
 - Paste an `mtk1:` code into Profiles, choose **Preview**, then **Apply code**. To keep it as a named profile, use **Save new** after applying. If clipboard access is blocked, copy the selected text manually.
 
-Snapshots include tool switches, panel positions and sizes, current and startup minimization, locking, grid snapping, opacity, chat settings and geometry, boss alert options, loot rules, and planner item, upgrade level and smith. Layouts fit the receiving viewport. The next launch uses the saved startup options.
+Snapshots include tool switches, panel positions and sizes, current and startup minimization, locking, grid snapping, opacity, chat settings and geometry, boss alert options, loot rules, planner item, upgrade level and smith, the combat bar's switch and position, and the wider zoom key. Layouts fit the receiving viewport. The next launch uses the saved startup options.
 
 Codes contain one setup without the profile name, other profiles, character names, bag counts, gold sessions, boss observations or update history. Encoding is local and does not encrypt the settings. The format version is independent of the Toolkit release. Older codes use defaults for missing settings, unknown fields are ignored, and unsupported formats are rejected before applying.
 

@@ -34,6 +34,8 @@ const meveinProfiles = (() => {
   const bool = value => typeof value === 'boolean';
   const color = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
   const pixels = value => Number.isFinite(value) && value >= 0 && value <= 100000;
+  const offset = value => Number.isFinite(value) && Math.abs(value) <= 100000;
+  const zoomKey = value => typeof value === 'string' && /^(Key[A-Z]|Digit\d|F\d{1,2}|Backquote|Minus|Equal|Backslash|Comma|Period|Slash|Semicolon|Quote)$/.test(value);
   const integer = (min, max) => value => Number.isInteger(value) && value >= min && value <= max;
   function fields(source, schema) {
     if (source === undefined) return {};
@@ -47,7 +49,7 @@ const meveinProfiles = (() => {
     return result;
   }
   const panels = { gold: bool, upgrade: bool, timers: bool, books: bool };
-  const tools = { ...panels, pins: bool, 'gear-export': bool, 'tooltip-image': bool,
+  const tools = { ...panels, pins: bool, 'gear-export': bool, 'tooltip-image': bool, 'multi-copy': bool,
     'cast-bars': bool, 'wide-zoom': bool, 'whisper-tabs': bool };
   const geometry = { left: pixels, top: pixels, width: pixels, height: pixels };
   const anchor = value => value === null || pixels(value);
@@ -86,7 +88,9 @@ const meveinProfiles = (() => {
         }
       }
     }
-    return { layout, chat, alerts, planner, loot };
+    const fight = fields(input.fight, { on: bool, dx: offset, dy: offset });
+    const zoom = fields(input.zoom, { key: zoomKey });
+    return { layout, chat, alerts, planner, loot, fight, zoom };
   }
   async function transform(bytes, stream) {
     const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
@@ -126,7 +130,7 @@ const meveinProfiles = (() => {
     const next = normalize(value);
     for (const [id, adapter] of sections) adapter.restore(next[id]);
   }
-  return { register(id, read, restore) { sections.set(id, { read, restore }); }, snapshot, apply, encode, decode, normalize };
+  return { register(id, read, restore) { sections.set(id, { read, restore }); }, snapshot, apply, encode, decode, normalize, zoomKey };
 })();
 
 // Snap the edge under the pointer in screen pixels, even at a custom game UI scale.
@@ -3705,8 +3709,8 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   let dx = Number(saved.dx) || 0, dy = Number(saved.dy) || 0;
   const store = () => { try { localStorage.setItem(fightKey, JSON.stringify({ on: fightOn, dx, dy })); } catch { /* Session only. */ } };
   const place = () => root.setAttribute('data-mtk-fight-bar-pos', `${Math.round(dx)},${Math.round(dy)}`);
-  root.toggleAttribute('data-mtk-fight-bar-off', !fightOn);
-  place();
+  const apply = () => { root.toggleAttribute('data-mtk-fight-bar-off', !fightOn); place(); };
+  apply();
 
   const panel = document.getElementById('mevein-toolkit');
   const heading = document.createElement('h3');
@@ -3721,9 +3725,16 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   row.append(box);
   box.onchange = () => {
     fightOn = box.checked;
-    root.toggleAttribute('data-mtk-fight-bar-off', !fightOn);
+    apply();
     store();
   };
+  meveinProfiles.register('fight', () => ({ on: fightOn, dx, dy }), next => {
+    fightOn = box.checked = next.on ?? true;
+    dx = next.dx ?? 0;
+    dy = next.dy ?? 0;
+    apply();
+    store();
+  });
   const moveRow = document.createElement('div');
   moveRow.className = 'mtk-setting';
   moveRow.textContent = 'Position';
@@ -3778,7 +3789,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   const storageKey = 'mevein-toolkit.zoom.v1';
   let code = 'KeyH';
   try { code = JSON.parse(localStorage.getItem(storageKey))?.key ?? code; } catch { /* Default key. */ }
-  if (typeof code !== 'string' || !/^(Key[A-Z]|Digit\d|F\d{1,2}|Backquote|Minus|Equal|Backslash|Comma|Period|Slash|Semicolon|Quote)$/.test(code)) code = 'KeyH';
+  if (!meveinProfiles.zoomKey(code)) code = 'KeyH';
   const keyName = value => value.replace(/^Key|^Digit/, '').replace('Backquote', '`');
   const wide = on => root.toggleAttribute('data-mtk-zoom-wide', on);
 
@@ -3821,6 +3832,13 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   function label() {
     button.textContent = listening ? 'Press a key…' : keyName(code);
   }
+  function choose(key) {
+    code = key;
+    listening = false;
+    try { localStorage.setItem(storageKey, JSON.stringify({ key: code })); } catch { /* Session only. */ }
+    label();
+  }
+  meveinProfiles.register('zoom', () => ({ key: code }), next => choose(next.key ?? 'KeyH'));
   label();
   button.onclick = () => { listening = !listening; label(); };
   button.onblur = () => { listening = false; label(); };
@@ -3828,13 +3846,10 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   document.addEventListener('keydown', event => {
     if (listening) {
       if (event.code === 'Escape') { listening = false; label(); event.preventDefault(); event.stopPropagation(); return; }
-      if (!/^(Key[A-Z]|Digit\d|F\d{1,2}|Backquote|Minus|Equal|Backslash|Comma|Period|Slash|Semicolon|Quote)$/.test(event.code)) return;
+      if (!meveinProfiles.zoomKey(event.code)) return;
       event.preventDefault();
       event.stopPropagation();
-      code = event.code;
-      listening = false;
-      try { localStorage.setItem(storageKey, JSON.stringify({ key: code })); } catch { /* Session only. */ }
-      label();
+      choose(event.code);
       return;
     }
     if (event.code !== code || event.repeat || event.ctrlKey || event.altKey || event.metaKey || !isOn()) return;
@@ -4138,7 +4153,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
       <button type="button" id="mtp-share">Copy selected profile</button>
     </div>
     <h3>Share settings</h3>
-    <small>Codes include panel positions, chat, loot, alerts and planner choices. Character and session data stay private.</small>
+    <small>Codes include panel positions, chat, loot, alerts, planner choices, the combat bar and the zoom key. Character and session data stay private.</small>
     <textarea id="mtp-code" spellcheck="false" aria-label="Settings code" placeholder="Paste an mtk1: code here" rows="2"></textarea>
     <div class="mtp-row"><button type="button" id="mtp-export">Copy current settings</button>
       <button type="button" id="mtp-preview">Preview</button></div>

@@ -17,8 +17,8 @@
   let dx = Number(saved.dx) || 0, dy = Number(saved.dy) || 0;
   const store = () => { try { localStorage.setItem(fightKey, JSON.stringify({ on: fightOn, dx, dy })); } catch { /* Session only. */ } };
   const place = () => root.setAttribute('data-mtk-fight-bar-pos', `${Math.round(dx)},${Math.round(dy)}`);
-  root.toggleAttribute('data-mtk-fight-bar-off', !fightOn);
-  place();
+  const apply = () => { root.toggleAttribute('data-mtk-fight-bar-off', !fightOn); place(); };
+  apply();
 
   const panel = document.getElementById('mevein-toolkit');
   const heading = document.createElement('h3');
@@ -33,9 +33,16 @@
   row.append(box);
   box.onchange = () => {
     fightOn = box.checked;
-    root.toggleAttribute('data-mtk-fight-bar-off', !fightOn);
+    apply();
     store();
   };
+  meveinProfiles.register('fight', () => ({ on: fightOn, dx, dy }), next => {
+    fightOn = box.checked = next.on ?? true;
+    dx = next.dx ?? 0;
+    dy = next.dy ?? 0;
+    apply();
+    store();
+  });
   const moveRow = document.createElement('div');
   moveRow.className = 'mtk-setting';
   moveRow.textContent = 'Position';
