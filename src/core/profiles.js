@@ -16,7 +16,7 @@
       <button type="button" id="mtp-share">Copy selected profile</button>
     </div>
     <h3>Share settings</h3>
-    <small>Codes include panel positions, chat, loot, alerts, planner choices, the combat bar and the zoom key. Character and session data stay private.</small>
+    <small>Codes include panel positions, chat, loot, alerts, planner choices, the combat bar and the zoom and change character keys. Character and session data stay private.</small>
     <textarea id="mtp-code" spellcheck="false" aria-label="Settings code" placeholder="Paste an mtk1: code here" rows="2"></textarea>
     <div class="mtp-row"><button type="button" id="mtp-export">Copy current settings</button>
       <button type="button" id="mtp-preview">Preview</button></div>

@@ -11,7 +11,7 @@ const meveinProfiles = (() => {
   const color = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
   const pixels = value => Number.isFinite(value) && value >= 0 && value <= 100000;
   const offset = value => Number.isFinite(value) && Math.abs(value) <= 100000;
-  const zoomKey = value => typeof value === 'string' && /^(Key[A-Z]|Digit\d|F\d{1,2}|Backquote|Minus|Equal|Backslash|Comma|Period|Slash|Semicolon|Quote)$/.test(value);
+  const validKey = value => typeof value === 'string' && /^(Key[A-Z]|Digit\d|F\d{1,2}|Backquote|Minus|Equal|Backslash|Comma|Period|Slash|Semicolon|Quote)$/.test(value);
   const integer = (min, max) => value => Number.isInteger(value) && value >= min && value <= max;
   function fields(source, schema) {
     if (source === undefined) return {};
@@ -65,8 +65,9 @@ const meveinProfiles = (() => {
       }
     }
     const fight = fields(input.fight, { on: bool, dx: offset, dy: offset });
-    const zoom = fields(input.zoom, { key: zoomKey });
-    return { layout, chat, alerts, planner, loot, fight, zoom };
+    const zoom = fields(input.zoom, { key: validKey });
+    const swap = fields(input.swap, { key: validKey });
+    return { layout, chat, alerts, planner, loot, fight, zoom, swap };
   }
   async function transform(bytes, stream) {
     const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
@@ -106,5 +107,5 @@ const meveinProfiles = (() => {
     const next = normalize(value);
     for (const [id, adapter] of sections) adapter.restore(next[id]);
   }
-  return { register(id, read, restore) { sections.set(id, { read, restore }); }, snapshot, apply, encode, decode, normalize, zoomKey };
+  return { register(id, read, restore) { sections.set(id, { read, restore }); }, snapshot, apply, encode, decode, normalize, validKey };
 })();

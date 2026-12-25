@@ -3,10 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname, '../src/wide-zoom/wide-zoom.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../src/core/key-setting.js'), 'utf8');
 const { action } = vm.runInNewContext(source + '\nmeveinGameKeys', { document: { getElementById: () => null } });
 
-test('the zoom key warning names the game action on that key', () => {
+test('the key warning names the game action on that key', () => {
   assert.equal(action('KeyI', null), 'Inventory');
   assert.equal(action('KeyB', null), 'Inventory', 'a second key counts too');
   for (const free of ['KeyH', 'KeyT', 'KeyU']) assert.equal(action(free, null), undefined);

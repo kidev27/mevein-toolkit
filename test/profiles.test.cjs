@@ -12,7 +12,7 @@ const example = {
   chat: { colors: { party: '#abcdef' }, left: null, enabled: true, text: 'Secret' },
   loot: { items: { sword_2: false, refine_stone: '#ffccee' }, groups: { boss: { on: false } } },
   alerts: { alerts: true, sound: false, lastKill: 'Secret' }, session: 'Secret',
-  fight: { on: false, dx: -120.5, dy: 40, name: 'Secret' }, zoom: { key: 'KeyT' }
+  fight: { on: false, dx: -120.5, dy: 40, name: 'Secret' }, zoom: { key: 'KeyT' }, swap: { key: 'F9' }
 };
 
 test('profile code round trips preferences only and preserves false and null', async () => {
@@ -24,7 +24,7 @@ test('profile code round trips preferences only and preserves false and null', a
   assert.equal(result.loot.items.sword_2, false);
   assert.equal(result.chat.left, null);
   assert.equal(result.layout.enabled['multi-copy'], false);
-  assert.equal(JSON.stringify([result.fight, result.zoom]), '[{"on":false,"dx":-120.5,"dy":40},{"key":"KeyT"}]');
+  assert.equal(JSON.stringify([result.fight, result.zoom, result.swap]), '[{"on":false,"dx":-120.5,"dy":40},{"key":"KeyT"},{"key":"F9"}]');
   assert.doesNotMatch(JSON.stringify(result), /Secret|characters|lastKill|session/);
 });
 
@@ -34,7 +34,7 @@ test('v1 accepts missing options and ignores unknown keys', async () => {
   assert.equal(old.layout.future, undefined);
   assert.equal(old.later, undefined);
   assert.equal(Object.keys(old.loot.items).length, 0);
-  assert.equal(JSON.stringify([old.fight, old.zoom]), '[{},{}]', 'the panels fall back to their defaults');
+  assert.equal(JSON.stringify([old.fight, old.zoom, old.swap]), '[{},{},{}]', 'the panels fall back to their defaults');
 });
 
 test('fail before applying invalid settings or corrupted, oversized and unsupported codes', async () => {

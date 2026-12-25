@@ -50,7 +50,7 @@ Press <kbd>]</kbd> and choose **Profiles** in the settings footer.
 - **Copy current settings** exports your live setup. **Copy selected profile** exports a saved snapshot. Save the code outside your browser as a backup or send it to another player.
 - Paste an `mtk1:` code into Profiles, choose **Preview**, then **Apply code**. To keep it as a named profile, use **Save new** after applying. If clipboard access is blocked, copy the selected text manually.
 
-Snapshots include tool switches, panel positions and sizes, current and startup minimization, locking, grid snapping, opacity, chat settings and geometry, boss alert options, loot rules, planner item, upgrade level and smith, the combat bar's switch and position, and the wider zoom key. Layouts fit the receiving viewport. The next launch uses the saved startup options.
+Snapshots include tool switches, panel positions and sizes, current and startup minimization, locking, grid snapping, opacity, chat settings and geometry, boss alert options, loot rules, planner item, upgrade level and smith, the combat bar's switch and position, and the wider zoom and change character keys. Layouts fit the receiving viewport. The next launch uses the saved startup options.
 
 Codes contain one setup without the profile name, other profiles, character names, bag counts, gold sessions, boss observations or update history. Encoding is local and does not encrypt the settings. The format version is independent of the Toolkit release. Older codes use defaults for missing settings, unknown fields are ignored, and unsupported formats are rejected before applying.
 
@@ -145,6 +145,10 @@ Cooldowns are the same at every skill level, so the times are exact, with a few 
 
 Press **H** to zoom out until the whole area the server sends you (about 1,400 px each way from your character) fits from top to bottom, and press **H** again to return to your own zoom. Scrolling the mouse wheel also ends wide view and hands the zoom back to the game. On a wide screen the edges show ground past the server's range, with no players or monsters. Change the key in **Settings → Layout → Wider zoom**. If the game already uses the key you pick, including one you changed in the game's own settings, a warning names what stops working. You can keep it anyway.
 
+## Change character faster
+
+Press **F2** to go to the character screen, the same as **Change character** in the game's Esc menu, so the game still doesn't allow it in a fight. There, press **1** to **8** to play the character in that slot. Change the key in **Settings → Layout → Change character**.
+
 ## Count Skill Books for the Librarian
 
 The **Skill Books** panel shows the Skill Books, Soul Shards and Souls of Mastery in your bag, and what they trade for at the Librarian in the Celestial Sanctum: Skill Books for a Soul Shard, Skill Books for a Soul of Mastery, or Soul Shards for a Soul of Mastery. Each trade shows how many you can make now and how close you are to the next one. Both book trades use the same books. Like the Librarian, it counts only your bag, and not locked stacks. The prices come from the game server when you log in, so they follow any change the game makes. Minimize it to one line, or turn it off under **Settings → Tools → Skill Books**.
@@ -171,6 +175,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [mevein-toolkit.user.js](mevein-toolkit.user.js) | The Tampermonkey script, generated from `src`. Don't edit it. |
 | [src/core](src/core) | Settings panel, panel layout, profiles, update checks and the shared game message reader. |
 | [src/chat](src/chat) | Chat appearance and copying messages. |
+| [src/characters](src/characters) | The change character key, and number keys on the character screen. |
 | [src/tracker](src/tracker) | Gold and XP tracker. |
 | [src/timers](src/timers) | Boss Timers, countdowns and alerts. |
 | [src/upgrade](src/upgrade) | Upgrade Planner, its costs and the live server's rule changes. |
