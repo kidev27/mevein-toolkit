@@ -57,6 +57,11 @@ function meveinTooltipItem(data, title, species) {
   return Object.hasOwn(data.items, name) ? data.items[name] : null;
 }
 
+// An item's own lines start at its title: a merchant stall puts the price above it.
+function meveinItemLines(rows) {
+  return rows.slice(Math.max(0, rows.findIndex(row => row.title))).map(row => row.text);
+}
+
 function meveinItemCode(data, item, lines) {
   const [id, slot] = item;
   if (slot !== 'tool') return meveinGearCode(data, slot, lines).code;

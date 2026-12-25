@@ -147,7 +147,7 @@
   async function copyCode(selection, at) {
     let code;
     try {
-      code = meveinItemCode(MEVEIN_GEAR_DATA, selection.item, selection.rows.map(row => row.text));
+      code = meveinItemCode(MEVEIN_GEAR_DATA, selection.item, meveinItemLines(selection.rows));
     } catch (error) {
       say(at, error.message);
       toastTimer = setTimeout(hideToast, 4000);

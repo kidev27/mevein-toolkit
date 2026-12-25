@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Item copy**: items on sale at a merchant stall can be copied again. The price above the name was read as the item's name.
+
 ## 0.28.0
 
 - **Combat bar**: a thin bar above your skill bar that empties while you're in a fight and can't mount. Move it or turn it off in Settings → Layout.
