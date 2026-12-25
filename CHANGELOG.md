@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.29.0
 
 - **Profiles** and share codes now save the combat bar's switch and position and the wider zoom key. Applying a profile no longer turns Multi Copy back on. Older codes still work.
 - **Wider Zoom** warns you when the key you pick is one the game already uses, and names what stops working.
