@@ -143,7 +143,7 @@ Cooldowns are the same at every skill level, so the times are exact, with a few 
 
 ## Zoom out further
 
-Press **H** to zoom out until the whole area the server sends you (about 1,400 px each way from your character) fits from top to bottom, and press **H** again to return to your own zoom. Scrolling the mouse wheel also ends wide view and hands the zoom back to the game. On a wide screen the edges show ground past the server's range, with no players or monsters. Change the key in **Settings → Layout → Wider zoom**.
+Press **H** to zoom out until the whole area the server sends you (about 1,400 px each way from your character) fits from top to bottom, and press **H** again to return to your own zoom. Scrolling the mouse wheel also ends wide view and hands the zoom back to the game. On a wide screen the edges show ground past the server's range, with no players or monsters. Change the key in **Settings → Layout → Wider zoom**. If the game already uses the key you pick, including one you changed in the game's own settings, a warning names what stops working. You can keep it anyway.
 
 ## Whisper tabs
 
