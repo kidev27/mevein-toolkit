@@ -65,7 +65,8 @@
   const fight = document.createElement('div');
   fight.id = 'mtk-fight';
   fight.hidden = true;
-  fight.innerHTML = '<span>combat</span><i><b></b></i>';
+  fight.innerHTML = '<span>In combat<small></small></span><i><b></b></i>';
+  const secs = fight.querySelector('small');
   layer.append(fight);
   const fill = fight.querySelector('b');
   let fightLeft = 0, fightAt = 0, fightSeen, fightFull = 0, bar, barAt = 0;
@@ -80,6 +81,7 @@
     fight.hidden = !show;
     if (!show) return;
     fill.style.width = editing ? '100%' : `${(left / fightFull) * 100}%`;
+    set(secs, editing ? '' : `${left.toFixed(1)}s`);
     // Sit just above the game's skill bar; look it up a few times a second, it rarely moves.
     if (now - barAt > .25) {
       barAt = now;
