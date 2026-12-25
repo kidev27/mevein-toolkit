@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.30.0
 
 - **Change character with keys**: press **F2** in game to go to the character screen, then **1** to **8** to play that character. Change the key or turn it off in Settings → Layout → Change character. Profiles keep both.
 
