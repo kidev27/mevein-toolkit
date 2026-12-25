@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Change character with keys**: press **F2** in game to go to the character screen, then **1** to **8** to play that character. Change the key or turn it off in Settings → Layout → Change character. Profiles keep both.
+
 ## 0.29.0
 
 - **Profiles** and share codes now save the combat bar's switch and position and the wider zoom key. Applying a profile no longer turns Multi Copy back on. Older codes still work.

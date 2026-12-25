@@ -1,4 +1,4 @@
 /* The key that plays each character, on its Play button. */
 #slots-row { counter-reset: mtk-slot; }
 #slots-row > * { counter-increment: mtk-slot; }
-#slots-row > :not(:has(.vip-why)) .cbtns .btn.gold::after { content: " (" counter(mtk-slot) ")"; opacity: .7; }
+html:not([data-mtk-swap-off]) #slots-row > :not(:has(.vip-why)) .cbtns .btn.gold::after { content: " (" counter(mtk-slot) ")"; opacity: .7; }

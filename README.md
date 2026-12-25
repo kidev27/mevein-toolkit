@@ -147,7 +147,7 @@ Press **H** to zoom out until the whole area the server sends you (about 1,400 p
 
 ## Change character faster
 
-Press **F2** to go to the character screen, the same as **Change character** in the game's Esc menu, so the game still doesn't allow it in a fight. There, press **1** to **8** to play the character in that slot. Change the key in **Settings → Layout → Change character**.
+Press **F2** to go to the character screen, the same as **Change character** in the game's Esc menu, so the game still doesn't allow it in a fight. There, press **1** to **8** to play the character in that slot. Change the key, or turn both off, in **Settings → Layout → Change character**.
 
 ## Count Skill Books for the Librarian
 

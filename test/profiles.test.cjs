@@ -12,7 +12,7 @@ const example = {
   chat: { colors: { party: '#abcdef' }, left: null, enabled: true, text: 'Secret' },
   loot: { items: { sword_2: false, refine_stone: '#ffccee' }, groups: { boss: { on: false } } },
   alerts: { alerts: true, sound: false, lastKill: 'Secret' }, session: 'Secret',
-  fight: { on: false, dx: -120.5, dy: 40, name: 'Secret' }, zoom: { key: 'KeyT' }, swap: { key: 'F9' }
+  fight: { on: false, dx: -120.5, dy: 40, name: 'Secret' }, zoom: { key: 'KeyT' }, swap: { key: 'F9', on: false }
 };
 
 test('profile code round trips preferences only and preserves false and null', async () => {
@@ -24,7 +24,7 @@ test('profile code round trips preferences only and preserves false and null', a
   assert.equal(result.loot.items.sword_2, false);
   assert.equal(result.chat.left, null);
   assert.equal(result.layout.enabled['multi-copy'], false);
-  assert.equal(JSON.stringify([result.fight, result.zoom, result.swap]), '[{"on":false,"dx":-120.5,"dy":40},{"key":"KeyT"},{"key":"F9"}]');
+  assert.equal(JSON.stringify([result.fight, result.zoom, result.swap]), '[{"on":false,"dx":-120.5,"dy":40},{"key":"KeyT"},{"key":"F9","on":false}]');
   assert.doesNotMatch(JSON.stringify(result), /Secret|characters|lastKill|session/);
 });
 

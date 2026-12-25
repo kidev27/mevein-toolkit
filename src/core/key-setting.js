@@ -31,8 +31,9 @@ const meveinKeySetting = (() => {
   const all = [];
   const keyName = value => value.replace(/^Key|^Digit/, '').replace('Backquote', '`');
   function clash(setting) {
+    if (!setting.on) return '';
     const { code, name } = setting, key = keyName(code);
-    const other = all.find(one => one !== setting && one.code === code);
+    const other = all.find(one => one !== setting && one.on && one.code === code);
     if (other) return `${key} is also your ${other.name}, so only one of them works.`;
     let used;
     try { used = meveinGameKeys.action(code, localStorage.getItem('m2.keys')); } catch { /* No storage, no warning. */ }
@@ -42,9 +43,11 @@ const meveinKeySetting = (() => {
   // The game's keys may have changed since.
   panel?.querySelector('[data-view="layout"]').addEventListener('click', refresh);
 
-  return ({ id, title, name, storageKey, fallback, help, onPress }) => {
-    let code = fallback;
-    try { code = JSON.parse(localStorage.getItem(storageKey))?.key ?? code; } catch { /* Default key. */ }
+  // toggle: the label of an on/off switch, for a key you can turn off. While off, <html> has data-mtk-<id>-off.
+  return ({ id, title, name, storageKey, fallback, help, toggle, onPress }) => {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(storageKey)) ?? {}; } catch { /* Defaults. */ }
+    let code = saved.key ?? fallback, on = !toggle || saved.on !== false;
     if (!meveinProfiles.validKey(code)) code = fallback;
     const heading = document.createElement('h3');
     heading.textContent = title;
@@ -61,19 +64,36 @@ const meveinKeySetting = (() => {
     const note = document.createElement('small');
     note.textContent = help;
     panel.querySelector('[data-section="layout"]')?.append(heading, row, warning, note);
+    const box = document.createElement('input');
+    if (toggle) {
+      const switchRow = document.createElement('label');
+      switchRow.className = 'mtk-setting';
+      switchRow.textContent = toggle;
+      box.type = 'checkbox';
+      box.setAttribute('role', 'switch');
+      box.onchange = () => { on = box.checked; save(); };
+      switchRow.append(box);
+      row.before(switchRow);
+    }
     let listening = false;
-    const setting = { name, get code() { return code; }, label() {
+    const setting = { name, get code() { return code; }, get on() { return on; }, label() {
+      box.checked = on;
+      root.toggleAttribute(`data-mtk-${id}-off`, !on);
       button.textContent = listening ? 'Press a key…' : keyName(code);
       warning.textContent = clash(setting);
     } };
     all.push(setting);
-    function choose(key) {
-      code = key;
+    function save() {
       listening = false;
-      try { localStorage.setItem(storageKey, JSON.stringify({ key: code })); } catch { /* Session only. */ }
+      try { localStorage.setItem(storageKey, JSON.stringify(read())); } catch { /* Session only. */ }
       refresh();
     }
-    meveinProfiles.register(id, () => ({ key: code }), next => choose(next.key ?? fallback));
+    const read = () => toggle ? { key: code, on } : { key: code };
+    meveinProfiles.register(id, read, next => {
+      code = next.key ?? fallback;
+      on = next.on ?? true;
+      save();
+    });
     refresh();
     button.onclick = () => { listening = !listening; setting.label(); };
     button.onblur = () => { listening = false; setting.label(); };
@@ -83,12 +103,11 @@ const meveinKeySetting = (() => {
         if (event.code !== 'Escape' && !meveinProfiles.validKey(event.code)) return;
         event.preventDefault();
         event.stopPropagation();
-        if (event.code !== 'Escape') choose(event.code);
-        listening = false;
-        setting.label();
+        if (event.code !== 'Escape') code = event.code;
+        save();
         return;
       }
-      if (event.code !== code || event.repeat || event.ctrlKey || event.altKey || event.metaKey || !root.hasAttribute('data-mtk-playing')) return;
+      if (!on || event.code !== code || event.repeat || event.ctrlKey || event.altKey || event.metaKey || !root.hasAttribute('data-mtk-playing')) return;
       const target = event.target;
       if (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || panel.contains(target)) return;
       event.preventDefault();

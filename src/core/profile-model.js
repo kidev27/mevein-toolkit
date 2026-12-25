@@ -66,7 +66,7 @@ const meveinProfiles = (() => {
     }
     const fight = fields(input.fight, { on: bool, dx: offset, dy: offset });
     const zoom = fields(input.zoom, { key: validKey });
-    const swap = fields(input.swap, { key: validKey });
+    const swap = fields(input.swap, { key: validKey, on: bool });
     return { layout, chat, alerts, planner, loot, fight, zoom, swap };
   }
   async function transform(bytes, stream) {
