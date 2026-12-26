@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Attribute points**: when you have points to spend, the Character window shows **Add 1, 10, 50, All** above the attributes. Pick an amount, then click the game's **+**. **All** asks you to click the same **+** again to confirm.
+
 ## 0.30.0
 
 - **Change character with keys**: press **F2** in game to go to the character screen, then **1** to **8** to play that character. Change the key or turn it off in Settings → Layout → Change character. Profiles keep both.
