@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.31.0
 
 - **Attribute points**: when you have points to spend, the Character window shows **Add 1, 10, 50, All** above the attributes. Pick an amount, then click the game's **+**. **All** asks you to click the same **+** again to confirm.
 
