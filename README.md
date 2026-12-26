@@ -149,6 +149,10 @@ Press **H** to zoom out until the whole area the server sends you (about 1,400 p
 
 Press **F2** to go to the character screen, the same as **Change character** in the game's Esc menu, so the game still doesn't allow it in a fight. There, press **1** to **8** to play the character in that slot. Change the key, or turn both off, in **Settings → Layout → Change character**.
 
+## Put in attribute points faster
+
+When you have attribute points to spend, the Character window shows **Add 1, 10, 50, All** above the attributes. Pick an amount, then click the **+** on an attribute. **All** asks first: click the same **+** again within five seconds to confirm. The Toolkit presses the game's own **+** for you, 10 points at a time, so a large amount takes a few seconds. Closing the window stops it.
+
 ## Count Skill Books for the Librarian
 
 The **Skill Books** panel shows the Skill Books, Soul Shards and Souls of Mastery in your bag, and what they trade for at the Librarian in the Celestial Sanctum: Skill Books for a Soul Shard, Skill Books for a Soul of Mastery, or Soul Shards for a Soul of Mastery. Each trade shows how many you can make now and how close you are to the next one. Both book trades use the same books. Like the Librarian, it counts only your bag, and not locked stacks. The prices come from the game server when you log in, so they follow any change the game makes. Minimize it to one line, or turn it off under **Settings → Tools → Skill Books**.
@@ -175,7 +179,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [mevein-toolkit.user.js](mevein-toolkit.user.js) | The Tampermonkey script, generated from `src`. Don't edit it. |
 | [src/core](src/core) | Settings panel, panel layout, profiles, update checks and the shared game message reader. |
 | [src/chat](src/chat) | Chat appearance and copying messages. |
-| [src/characters](src/characters) | The change character key, and number keys on the character screen. |
+| [src/characters](src/characters) | The change character key, number keys on the character screen, and adding several attribute points at once. |
 | [src/tracker](src/tracker) | Gold and XP tracker. |
 | [src/timers](src/timers) | Boss Timers, countdowns and alerts. |
 | [src/upgrade](src/upgrade) | Upgrade Planner, its costs and the live server's rule changes. |
