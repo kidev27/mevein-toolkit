@@ -1326,8 +1326,8 @@ const meveinEmoji = (() => {
     'sleeping 😴 sick 🤢 clown 🤡 nerd 🤓 cold 🥶 hot 🥵 mindblown 🤯 party 🥳 salute 🫡 shush 🤫 devil 😈 ghost 👻 ' +
     'robot 🤖 poop 💩 eyes 👀 brain 🧠 thumbsup 👍 thumbsdown 👎 ok 👌 clap 👏 pray 🙏 wave 👋 muscle 💪 shrug 🤷 ' +
     'facepalm 🤦 handshake 🤝 heart ❤️ broken_heart 💔 fire 🔥 100 💯 star ⭐ sparkles ✨ boom 💥 tada 🎉 crown 👑 gem 💎 ' +
-    'gold 🪙 moneybag 💰 trophy 🏆 gift 🎁 sword ⚔️ shield 🛡️ bow 🏹 dragon 🐉 wolf 🐺 goat 🐐 rat 🐀 snake 🐍 frog 🐸 ' +
-    'fish 🐟 beer 🍺 popcorn 🍿 salt 🧂 warning ⚠️ check ✅ x ❌ question ❓ zzz 💤 clock ⏰ rip 🪦'
+    'gold 🪙 moneybag 💰 trophy 🏆 gift 🎁 sword ⚔️ shield 🛡️ bow 🏹 goat 🐐 ' +
+    'beer 🍺 popcorn 🍿 salt 🧂 warning ⚠️ check ✅ x ❌ question ❓ zzz 💤 clock ⏰ rip 🪦'
   ).split(' ').reduce((pairs, word, i) => (i % 2 ? pairs.at(-1).push(word) : pairs.push([word]), pairs), []));
   // :skull: anywhere, or :skull as a word of its own.
   const code = /:([a-z0-9_]+):|(?<!\S):([a-z0-9_]+)(?!\S)/gi;
