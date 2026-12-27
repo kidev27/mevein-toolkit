@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Chat emojis**: type a code such as `:skull:` or `:skull` in chat, and everyone with the Toolkit sees 💀. Players without it see the code. The full list is in Settings → Chat → Emojis.
+
 ## 0.31.0
 
 - **Attribute points**: when you have points to spend, the Character window shows **Add 1, 10, 50, All** above the attributes. Pick an amount, then click the game's **+**. **All** asks you to click the same **+** again to confirm.

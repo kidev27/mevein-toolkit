@@ -62,6 +62,10 @@ Turn on **Always show chat** to keep messages visible when chat is idle. Choose 
 
 **Reset layout** resets chat position and dimensions while keeping appearance preferences. **Reset all chat** also clears these preferences and turns customization off. Temporarily turn off **Customize chat** to use native chat without losing your changes. The Toolkit leaves chat alone during Mevein’s layout editor and on touch layouts.
 
+## Chat emojis
+
+Type a code such as `:skull:` in chat, or `:skull` as a word of its own. Everyone with the Toolkit sees 💀, in every channel. The message is still sent as text, so players without the Toolkit see the code, and so does the speech bubble above your character. Open **Chat → Emojis** in settings for the full list.
+
 ## Copy chat messages
 
 Right-click a message in chat and choose **Copy message** for only what was said, or **Copy with name** for the whole line, such as `[Guild] [WOOF] Foli: selling [Abyssal Wyrmstring Bow +6] pm me`. Item links keep their brackets, and the local time comes first when chat timestamps are on. Right-clicking a sender's name still opens the game's player menu, with the same two options at the bottom. Item links keep their own menu.

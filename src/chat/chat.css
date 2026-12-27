@@ -118,3 +118,5 @@ html[data-mtk-locked] #chat[data-mtc] .mtc-edges { display: none; }
   width: 13px;
   height: 13px;
 }
+#mevein-toolkit [data-section="chat"] summary { padding: 6px 0; cursor: pointer; }
+#mevein-toolkit [data-section="chat"] details p { margin: 8px 0; line-height: 1.8; overflow-wrap: anywhere; }
