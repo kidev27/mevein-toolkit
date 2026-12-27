@@ -11,7 +11,7 @@ const example = {
   planner: { item: 'sword_2', smith: 'guild', from: 4, characters: { Secret: { have: { refine_stone: 77 } } } },
   chat: { colors: { party: '#abcdef' }, left: null, enabled: true, text: 'Secret' },
   loot: { items: { sword_2: false, refine_stone: '#ffccee' }, groups: { boss: { on: false } } },
-  alerts: { alerts: true, sound: false, lastKill: 'Secret' }, session: 'Secret',
+  alerts: { alerts: true, sound: false, lead: 30, lastKill: 'Secret' }, session: 'Secret',
   fight: { on: false, dx: -120.5, dy: 40, name: 'Secret' }, zoom: { key: 'KeyT' }, swap: { key: 'F9', on: false }
 };
 
@@ -24,6 +24,7 @@ test('profile code round trips preferences only and preserves false and null', a
   assert.equal(result.loot.items.sword_2, false);
   assert.equal(result.chat.left, null);
   assert.equal(result.layout.enabled['multi-copy'], false);
+  assert.equal(result.alerts.lead, 30);
   assert.equal(JSON.stringify([result.fight, result.zoom, result.swap]), '[{"on":false,"dx":-120.5,"dy":40},{"key":"KeyT"},{"key":"F9","on":false}]');
   assert.doesNotMatch(JSON.stringify(result), /Secret|characters|lastKill|session/);
 });
@@ -40,7 +41,7 @@ test('v1 accepts missing options and ignores unknown keys', async () => {
 test('fail before applying invalid settings or corrupted, oversized and unsupported codes', async () => {
   for (const bad of [null, {}, { layout: { opacity: -1 } }, { layout: { locked: 'yes' } },
     { layout: {}, loot: { items: { sword_2: 'bad' } } }, { layout: {}, chat: { size: 99 } },
-    { layout: {}, fight: { on: 1 } }, { layout: {}, fight: { dx: '5' } }, { layout: {}, zoom: { key: 'Escape' } }]) {
+    { layout: {}, fight: { on: 1 } }, { layout: {}, fight: { dx: '5' } }, { layout: {}, zoom: { key: 'Escape' } }, { layout: {}, alerts: { lead: '10' } }]) {
     assert.throws(() => model.apply(bad));
   }
   const code = await model.encode(example);

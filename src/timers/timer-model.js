@@ -59,13 +59,10 @@ const meveinTimers = (() => {
 
   // Only alert on a live crossing. Loading a saved timer or resuming after
   // a long gap must not play a backlog of alerts.
-  function crossing(timer, previous, now) {
-    if (!timer || previous < timer.at || now - previous > 15000) return null;
-    for (const minutes of [5, 1, 0]) {
-      const threshold = timer.end - minutes * 60000;
-      if (previous < threshold && threshold <= now && !timer.sent?.includes(minutes)) return minutes;
-    }
-    return null;
+  function crossing(timer, previous, now, seconds) {
+    if (!timer || previous < timer.at || now - previous > 15000) return false;
+    const threshold = timer.end - seconds * 1000;
+    return previous < threshold && threshold <= now && !timer.sent?.includes(seconds);
   }
 
   function load(raw, now) {

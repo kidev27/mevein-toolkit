@@ -72,7 +72,10 @@ const meveinToolkit = (() => {
       <section data-section="alerts" hidden>
         <h3>Boss Timers</h3>
         <label class="mtk-setting">Countdown alerts<input type="checkbox" role="switch" value="alerts"></label>
-        <small>Show a reminder at five minutes, one minute and expiry, even when the timer panel is minimized.</small>
+        <label class="mtk-setting">Remind me<select aria-label="Remind me">
+          <option value="0">When it ends</option><option value="10" selected>10 seconds before</option>
+          <option value="30">30 seconds before</option><option value="60">1 minute before</option>
+          <option value="120">2 minutes before</option><option value="300">5 minutes before</option></select></label>
         <label class="mtk-setting">Play a chime<input type="checkbox" role="switch" value="sound"></label>
         <small>Sound requires alerts and a click in the game.</small>
       </section>

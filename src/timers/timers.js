@@ -65,31 +65,37 @@
   controls.querySelector('.mbt-alerts').onclick = () => meveinToolkit.toggle(true, 'alerts');
   const alerts = meveinToolkit.alerts.querySelector('[value="alerts"]');
   const sound = meveinToolkit.alerts.querySelector('[value="sound"]');
+  const lead = meveinToolkit.alerts.querySelector('select');
+  // Seconds before a timer ends.
+  const setLead = seconds => { lead.value = [...lead.options].some(option => option.value === String(seconds)) ? seconds : 10; };
   const settingsKey = 'mevein-toolkit.timer-alerts.v1';
   try {
     const saved = JSON.parse(localStorage.getItem(settingsKey));
     alerts.checked = saved?.alerts === true;
     sound.checked = saved?.sound === true;
+    setLead(saved?.lead);
   } catch { /* Alerts default to off. */ }
 
-  sound.disabled = !alerts.checked;
+  lead.disabled = sound.disabled = !alerts.checked;
+  const preferences = () => ({ alerts: alerts.checked, sound: sound.checked, lead: Number(lead.value) });
   function enableSound() {
     if (!key || !alerts.checked || !sound.checked || !window.AudioContext) return;
     audio ??= new AudioContext();
     if (audio.state === 'suspended') audio.resume().catch(() => {});
   }
   document.addEventListener('pointerdown', enableSound, { passive: true });
-  for (const box of [alerts, sound]) box.onchange = () => {
-    sound.disabled = !alerts.checked;
+  for (const input of [alerts, sound, lead]) input.onchange = () => {
+    lead.disabled = sound.disabled = !alerts.checked;
     try {
-      localStorage.setItem(settingsKey, JSON.stringify({ alerts: alerts.checked, sound: sound.checked }));
+      localStorage.setItem(settingsKey, JSON.stringify(preferences()));
     } catch { /* Keep the selection for this session. */ }
     enableSound();
   };
 
-  meveinProfiles.register('alerts', () => ({ alerts: alerts.checked, sound: sound.checked }), next => {
+  meveinProfiles.register('alerts', preferences, next => {
     alerts.checked = next.alerts === true;
     sound.checked = next.sound === true;
+    setLead(next.lead);
     alerts.onchange();
   });
 
@@ -133,10 +139,10 @@
       row.querySelector('span').textContent = left;
       row.querySelector('small').textContent = describe(boss, timer, left !== '-');
       lines.push(short[boss] + ' ' + left);
-      const threshold = model.crossing(timer, previous, now);
-      if (threshold === null || !alerts.checked) continue;
-      (timer.sent ??= []).push(threshold);
-      messages.push(labels[boss] + (threshold ? ' · ' + threshold + ' min left' : ' ended'));
+      const seconds = Number(lead.value);
+      if (!alerts.checked || !model.crossing(timer, previous, now, seconds)) continue;
+      (timer.sent ??= []).push(seconds);
+      messages.push(labels[boss] + (seconds ? ' · ' + lead.selectedOptions[0].text.replace('before', 'left') : ' ended'));
     }
     previous = now;
     if (messages.length) {

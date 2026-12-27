@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Chat emojis**: type a code such as `:skull:` or `:skull` in chat, and everyone with the Toolkit sees 💀. Players without it see the code. The full list is in Settings → Chat → Emojis.
+- **Boss Timers alerts** now come once, 10 seconds before a timer ends, instead of at 5 minutes, 1 minute and the end. Pick another time in Settings → Alerts → Remind me. Alerts are off until you turn them on.
 
 ## 0.31.0
 

@@ -43,7 +43,7 @@ const meveinProfiles = (() => {
       width: pixels, height: pixels, left: anchor, bottom: anchor
     });
     chat.colors = fields(input.chat?.colors, Object.fromEntries(Object.keys(meveinChatModel.channels).map(id => [id, color])));
-    const alerts = fields(input.alerts, { alerts: bool, sound: bool });
+    const alerts = fields(input.alerts, { alerts: bool, sound: bool, lead: integer(0, 3600) });
     const planner = fields(input.planner, {
       item: v => typeof v === 'string' && /^[a-z0-9_]{0,100}$/.test(v),
       from: integer(0, 100), smith: v => typeof v === 'string' && /^[a-z0-9_]{1,40}$/.test(v)

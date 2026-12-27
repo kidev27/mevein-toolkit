@@ -72,22 +72,22 @@ test('scopes personal timers by account with a character fallback', () => {
 
 test('persist expiry and alert markers across reloads, reject invalid timestamps', () => {
   const reaper = timers.start(null, solo, now);
-  reaper.sent = [5];
+  reaper.sent = [300];
   const saved = JSON.stringify({ reaper, wolf: { at: now, end: now + 3600001, source: 'Manual' } });
   const loaded = timers.load(saved, now + 3300000);
   assert.equal(loaded.wolf, undefined);
   assert.equal(timers.countdown(loaded.reaper, now + 3300000), '5:00');
-  assert.equal(timers.crossing(loaded.reaper, now + 3299000, now + 3300000), null);
+  assert.equal(timers.crossing(loaded.reaper, now + 3299000, now + 3300000, 300), false);
   assert.equal(timers.load('{', now).wolf, undefined);
 });
 
 test('alerts fire on live crossings only', () => {
   const timer = timers.start(null, solo, now);
-  for (const minutes of [5, 1, 0]) {
-    const at = timer.end - minutes * 60000;
-    assert.equal(timers.crossing(timer, at - 800, at + 200), minutes);
-    assert.equal(timers.crossing(timer, at + 200, at + 1200), null);
-    assert.equal(timers.crossing(timer, at - 90000, at), null);
-    assert.equal(timers.crossing(null, at - 1000, at), null);
+  for (const seconds of [300, 10, 0]) {
+    const at = timer.end - seconds * 1000;
+    assert.equal(timers.crossing(timer, at - 800, at + 200, seconds), true);
+    assert.equal(timers.crossing(timer, at + 200, at + 1200, seconds), false);
+    assert.equal(timers.crossing(timer, at - 90000, at, seconds), false);
+    assert.equal(timers.crossing(null, at - 1000, at, seconds), false);
   }
 });
