@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Boss Timers alerts** now also come while the game is in a background tab. They can be up to a minute early there, and show the real time left.
-- **Vault gold**: **Store max** fills in all the gold in your bag, and **+1M** adds a million per click. Then press the game's **Store** or **Take**.
+- **Vault gold**: **Store max** fills in all the gold in your bag, and **+1M** adds a million per click. Then press the game's **Store** or **Take**. **Take 10K** takes 10,000 gold out right away.
 
 ## 0.32.0
 

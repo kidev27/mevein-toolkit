@@ -159,7 +159,7 @@ When you have attribute points to spend, the Character window shows **Add 1, 10,
 
 ## Fill in vault gold
 
-The vault has two buttons under its gold box. **Store max** fills in all the gold in your bag, and **+1M** adds 1,000,000 with each click. They only fill in the amount: press the game's own **Store** or **Take** to move the gold. The game's 5% storing fee still applies.
+The vault has three buttons under its gold box. **Store max** fills in all the gold in your bag, and **+1M** adds 1,000,000 with each click. These two only fill in the amount: press the game's own **Store** or **Take** to move the gold. **Take 10K** takes 10,000 gold out right away, which has no fee. The game's 5% storing fee still applies.
 
 ## Count Skill Books for the Librarian
 
