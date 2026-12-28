@@ -26,3 +26,15 @@ test('release metadata excludes installation instructions and rejects invalid re
     assert.throws(() => release.parse(invalid));
   }
 });
+
+test('release notes split into plain, bold and code pieces without losing text', () => {
+  const pieces = line => Array.from(release.pieces(line), piece => [...piece]);
+  assert.deepEqual(pieces('**Vault gold**: click **+1M**, type `:skull:` or read [the docs](https://example.com/a).'), [
+    ['strong', 'Vault gold'], ['', ': click '], ['strong', '+1M'], ['', ', type '], ['code', ':skull:'], ['', ' or read '],
+    ['', 'the docs'], ['', '.']
+  ]);
+  for (const line of ['2 * 3 ** 4', 'a [b] c', 'one ` tick', '<b>plain</b>']) {
+    assert.equal(pieces(line).map(piece => piece[1]).join(''), line);
+    assert.ok(pieces(line).every(piece => !piece[0]));
+  }
+});

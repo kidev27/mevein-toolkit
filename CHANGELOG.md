@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Update notes are easier to read: Settings → Updates now shows a clean list with bold names instead of raw symbols.
+
 ## 0.33.0
 
 - **Boss Timers alerts** now also come while the game is in a background tab. They can be up to a minute early there, and show the real time left.
