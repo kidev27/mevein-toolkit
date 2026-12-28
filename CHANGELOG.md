@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Boss Timers alerts** now also come while the game is in a background tab. They can be up to a minute early there, and show the real time left.
+
 ## 0.32.0
 
 - **Chat emojis**: type a code such as `:skull:` or `:skull` in chat, and everyone with the Toolkit sees 💀. Players without it see the code. The full list is in Settings → Chat → Emojis.

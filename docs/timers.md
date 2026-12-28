@@ -22,7 +22,7 @@ When the Archangel falls in the Orrery, the game says *Seraphiel falls... behind
 
 Timers use absolute local expiry times. They persist across maps and reloads, keyed by the displayed login label. Without that label they use the character name. The Toolkit stores timer details, including a reported killer, on this device. It does not save chat logs or send new game requests. Observations can be missed while offline or disabled.
 
-Open **Adjust timers**, choose the boss, enter 1–60 minutes remaining and click **Set**. **Reset** clears that timer. A new personal countdown from the game can replace a manual correction. Enable alerts in **Settings → Alerts**. Each timer gives one alert, 10 seconds before it ends. **Remind me** changes that to when it ends, or 30 seconds, 1, 2 or 5 minutes before. The alert stays in the panel for ten seconds. Sound needs a browser interaction. Paused tabs may miss alerts. Old alerts are skipped after a long gap.
+Open **Adjust timers**, choose the boss, enter 1–60 minutes remaining and click **Set**. **Reset** clears that timer. A new personal countdown from the game can replace a manual correction. Enable alerts in **Settings → Alerts**. Each timer gives one alert, 10 seconds before it ends. **Remind me** changes that to when it ends, or 30 seconds, 1, 2 or 5 minutes before. The alert stays in the panel for ten seconds. Sound needs a browser interaction. In a background tab, where browsers update a page about once a minute, an alert can come up to a minute early and shows the real time left. A tab the browser has put to sleep still misses alerts, and old alerts are skipped after a gap of more than 90 seconds.
 
 ## Live checks
 

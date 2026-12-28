@@ -60,9 +60,12 @@ const meveinTimers = (() => {
   // Only alert on a live crossing. Loading a saved timer or resuming after
   // a long gap must not play a backlog of alerts.
   function crossing(timer, previous, now, seconds) {
-    if (!timer || previous < timer.at || now - previous > 15000) return false;
+    const gap = now - previous;
+    if (!timer || previous < timer.at || gap > 90000) return false;
+    // Browsers update a hidden tab about once a minute. Alert early when the next update would be too late.
+    const reach = gap > 15000 ? now + gap : now;
     const threshold = timer.end - seconds * 1000;
-    return previous < threshold && threshold <= now && !timer.sent?.includes(seconds);
+    return previous < threshold && threshold <= reach && !timer.sent?.includes(seconds);
   }
 
   function load(raw, now) {

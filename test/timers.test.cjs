@@ -87,7 +87,23 @@ test('alerts fire on live crossings only', () => {
     const at = timer.end - seconds * 1000;
     assert.equal(timers.crossing(timer, at - 800, at + 200, seconds), true);
     assert.equal(timers.crossing(timer, at + 200, at + 1200, seconds), false);
-    assert.equal(timers.crossing(timer, at - 90000, at, seconds), false);
+    assert.equal(timers.crossing(timer, at - 91000, at, seconds), false);
     assert.equal(timers.crossing(null, at - 1000, at, seconds), false);
+  }
+});
+
+test('a hidden tab that updates once a minute still alerts once, before the boss is back', () => {
+  for (const seconds of [300, 10, 0]) {
+    for (let offset = 0; offset < 60; offset++) {
+      const timer = timers.start(null, solo, now);
+      const alerts = [];
+      for (let at = now + offset * 1000; at < timer.end + 300000; at += 60000) {
+        if (!timers.crossing(timer, at - 60000, at, seconds)) continue;
+        (timer.sent ??= []).push(seconds);
+        alerts.push((timer.end - at) / 1000);
+      }
+      assert.equal(alerts.length, 1);
+      assert.ok(alerts[0] >= seconds && alerts[0] <= seconds + 60, alerts[0] + ' seconds left');
+    }
   }
 });

@@ -142,7 +142,7 @@
       const seconds = Number(lead.value);
       if (!alerts.checked || !model.crossing(timer, previous, now, seconds)) continue;
       (timer.sent ??= []).push(seconds);
-      messages.push(labels[boss] + (seconds ? ' · ' + lead.selectedOptions[0].text.replace('before', 'left') : ' ended'));
+      messages.push(labels[boss] + (left === '-' ? ' ended' : ' · ' + left + ' left'));
     }
     previous = now;
     if (messages.length) {
