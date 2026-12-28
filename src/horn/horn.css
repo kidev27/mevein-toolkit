@@ -1,0 +1,8 @@
+#mtk-horn svg { display: block; width: 26px; height: 26px; border-radius: 5px; background: #0f1f1a; box-shadow: 0 0 0 1.5px var(--gold, #b49a56); }
+#mtk-horn:not(.ready) svg { opacity: .7; }
+#mtk-horn span { right: auto; left: 50%; transform: translateX(-50%); white-space: nowrap; color: #fff; }
+#mtk-horn.ready svg { box-shadow: 0 0 0 1.5px #ffd978, 0 0 9px 2px #ffcf5cc0; }
+#mtk-horn.ready span { color: #ffe19a; }
+#mtk-horn-spots[aria-pressed="true"] { border-color: #ffd978; color: #ffe19a; background: #6b5320; }
+#mtk-horn-spots[hidden], #worldmap #mtk-horn-map[hidden] { display: none; }
+#worldmap #mtk-horn-map { position: absolute; margin: 0; background: none; pointer-events: none; }

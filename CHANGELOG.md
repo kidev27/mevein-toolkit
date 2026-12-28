@@ -3,6 +3,9 @@
 ## Unreleased
 
 - **Vault gold**: the button under **Take** now says **+10K**, like **+1M**. It works the same.
+- **Horn timer**: after you or a party member blows a Horn of Lure, a small horn beside your buffs counts down until the monsters you killed are back, then glows **Ready**.
+- **Horn spots**: a new button on the map (**M**) shows where a horn reaches the most monsters. The star is the best place to stand. The Wraith Halls need their map in your bag, and the Catacomb's first hall has no map in the game.
+- Turn both off under **Settings → Tools → Horn of Lure**.
 
 ## 0.33.1
 

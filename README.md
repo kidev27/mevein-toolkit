@@ -167,6 +167,14 @@ The vault has a quick button under each gold control:
 
 **Sort** moves up beside **Stash** and **Retrieve**, because it sorts items.
 
+## Time your Horn of Lure
+
+After you or a party member blows a Horn of Lure, a small horn appears beside your buffs. From the first kill it counts down until the monsters killed from that pull are back, then glows **Ready**. It waits for 9 in 10 of them, so one late kill doesn't hold it up. Each monster's respawn time comes from the game. Changing maps clears it, and it goes away two minutes after **Ready**. It counts monsters that disappear within 1,000 px of you, so kills far away aren't included. You always blow the horn yourself.
+
+Click **Horn spots** on the map (<kbd>M</kbd>) to see where a horn reaches the most monsters. Brighter is better, the star is the best place to stand, and the dashed circle is the horn's reach. It assumes every monster is alive and spread evenly over its area. The Wraith Halls show it only while you carry that layer's map, like the game's own map, and the Catacomb's first hall has no map in the game. The button needs the English game client.
+
+Turn both off under **Settings → Tools → Horn of Lure**.
+
 ## Count Skill Books for the Librarian
 
 The **Skill Books** panel shows the Skill Books, Soul Shards and Souls of Mastery in your bag, and what they trade for at the Librarian in the Celestial Sanctum: Skill Books for a Soul Shard, Skill Books for a Soul of Mastery, or Soul Shards for a Soul of Mastery. Each trade shows how many you can make now and how close you are to the next one. Both book trades use the same books. Like the Librarian, it counts only your bag, and not locked stacks. The prices come from the game server when you log in, so they follow any change the game makes. Minimize it to one line, or turn it off under **Settings → Tools → Skill Books**.
@@ -179,7 +187,7 @@ Pins stay local to this browser and character, including markers in account stor
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Enemy Cast Bars reads nearby players and their casts the same way, and reads the game’s own skill messages to time enemy cooldowns without changing or sending anything, and Wider Zoom sets the camera zoom. The Skill Books panel reads your bag and the Librarian’s prices from the game’s login message. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Enemy Cast Bars reads nearby players and their casts the same way, and reads the game’s own skill messages to time enemy cooldowns without changing or sending anything, and Wider Zoom sets the camera zoom. The Skill Books panel reads your bag and the Librarian’s prices from the game’s login message. The Horn of Lure timer and map read nearby monsters, your party, the game’s horn messages, its map data, and your bag for the Wraith Hall maps. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
 
 ## Development
 
@@ -202,6 +210,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [src/loot](src/loot) | Ground loot labels and pinned items. |
 | [src/cast-bars](src/cast-bars) | Enemy casts, cooldowns and the combat bar. |
 | [src/wide-zoom](src/wide-zoom) | Wider zoom. |
+| [src/horn](src/horn) | Horn of Lure countdown and the best horn spots on the map. |
 | [src/skill-books](src/skill-books) | Skill Books panel. |
 | [scripts](scripts) | Build, release, data import and browser checks. |
 | [test](test) | Unit tests and their fixtures. |
