@@ -163,7 +163,7 @@ The vault has a quick button under each gold control:
 
 - **+1M**, under the amount, adds 1,000,000 with each click.
 - **Store max**, under **Store**, fills in all the gold in your bag. Press **Store** to move it. The game's 5% fee comes out of what you store.
-- **Take +10K**, under **Take**, adds 10,000 with each click. Press **Take** to move it.
+- **+10K**, under **Take**, adds 10,000 with each click. Press **Take** to move it.
 
 **Sort** moves up beside **Stash** and **Retrieve**, because it sorts items.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Vault gold**: the button under **Take** now says **+10K**, like **+1M**. It works the same.
+
 ## 0.33.1
 
 - Boss Timers alerts now also come while the game is in a background tab. They can be up to a minute early there, and show the real time left.

@@ -30,7 +30,7 @@
     quick('+1M', 'Add 1,000,000 to the amount', () => add(1000000)),
     // The 5% fee comes out of what you store, so the whole bag can go in.
     quick('Store max', 'Fill in all the gold in your bag, then press Store', () => fill(Number(bag.textContent.replace(/\D/g, '')))),
-    quick('Take +10K', 'Add 10,000 to the amount, then press Take', () => add(10000)));
+    quick('+10K', 'Add 10,000 to the amount, then press Take', () => add(10000)));
   line.append(info, grid);
   stash.before(sort); // Sort is for items, so it sits with Stash and Retrieve.
 })();
