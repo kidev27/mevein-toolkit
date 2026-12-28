@@ -33,6 +33,8 @@
 
   function countdown(m2, now) {
     const { state, map } = m2;
+    if (pull?.map !== map.id) pull = null;
+    if (!pull) { near.clear(); return icon.remove(); }
     const here = state.pos;
     const seen = new Map();
     for (const [id, mob] of state.mobs) {
@@ -40,18 +42,14 @@
       // Summoned minions have an owner; horns don't call the others.
       if (spot && !mob.owner && !mob.type.boss && !mob.type.stone && !mob.type.vein) seen.set(id, { x: spot.x, y: spot.y, respawn: mob.type.respawn ?? 30 });
     }
-    if (pull?.map !== map.id) pull = null;
-    if (pull) {
-      for (const [id, mob] of near) {
-        // A monster this close can only disappear by dying. Farther off it may have left your view.
-        if (state.mobs.has(id) || Math.hypot(mob.x - here.x, mob.y - here.y) > 1000) continue;
-        // Once the first ones are back, later kills aren't from this pull.
-        if (now < Math.min(...pull.backs)) pull.backs.push(now + mob.respawn * 1000);
-      }
-      if (now > (meveinHorn.ready(pull.backs) ?? pull.at) + 120000) pull = null;
+    for (const [id, mob] of near) {
+      // A monster this close can only disappear by dying. Farther off it may have left your view.
+      if (state.mobs.has(id) || Math.hypot(mob.x - here.x, mob.y - here.y) > 1000) continue;
+      // Once the first ones are back, later kills aren't from this pull.
+      if (now < Math.min(...pull.backs)) pull.backs.push(now + mob.respawn * 1000);
     }
+    if (now > (meveinHorn.ready(pull.backs) ?? pull.at) + 120000) { pull = null; return icon.remove(); }
     near = seen;
-    if (!pull) return icon.remove();
     const ready = meveinHorn.ready(pull.backs);
     const left = ready === null ? null : Math.max(0, Math.ceil((ready - now) / 1000));
     const shown = left === null ? '' : left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Ready';
@@ -109,11 +107,11 @@
     const { columns, rows, counts, best, most } = meveinHorn.heat(map, range);
     const small = new OffscreenCanvas(columns, rows);
     const pixels = new ImageData(columns, rows);
+    const { data } = pixels;
     counts.forEach((count, i) => {
       if (count < 0 || !most) return;
-      const share = Math.min(1, count / most);
-      const heat = share ** 1.6; // Dark to gold, so it reads the same on pale and dark maps.
-      pixels.data.set([30 + 225 * heat, 24 + 190 * heat, 20 + 95 * heat, 140], i * 4);
+      const heat = (count / most) ** 1.6; // Dark to gold, so it reads the same on pale and dark maps.
+      data.set([30 + 225 * heat, 24 + 190 * heat, 20 + 95 * heat, 140], i * 4);
     });
     small.getContext('2d').putImageData(pixels, 0, 0);
     overlay.width = width * ratio;

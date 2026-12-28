@@ -33,3 +33,12 @@ test('no spot is picked inside a town, or on a map without monsters', () => {
   assert.ok(x < 541);
   assert.equal(horn.heat({ ...map, zones: [] }, 300).best, null);
 });
+
+test('the map stays light inside a userscript manager, where every global name is slow to read', () => {
+  let reads = 0;
+  const box = new Proxy({}, { has: () => true, get: (_, name) => { reads++; return name === Symbol.unscopables ? undefined : globalThis[name]; } });
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src/horn/horn-model.js'), 'utf8');
+  const wrapped = Function('box', `with (box) { return (() => { ${source}; return meveinHorn; })(); }`)(box);
+  assert.ok(wrapped.heat(map, 300).best);
+  assert.ok(reads < 10000, `${reads} global reads`); // Reading them for every monster and spot froze the game.
+});
