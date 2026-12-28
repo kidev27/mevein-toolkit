@@ -157,9 +157,15 @@ Press **F2** to go to the character screen, the same as **Change character** in 
 
 When you have attribute points to spend, the Character window shows **Add 1, 10, 50, All** above the attributes. Pick an amount, then click the **+** on an attribute. **All** asks first: click the same **+** again within five seconds to confirm. The Toolkit presses the game's own **+** for you, 10 points at a time, so a large amount takes a few seconds. Closing the window stops it.
 
-## Fill in vault gold
+## Move vault gold faster
 
-The vault has three buttons under its gold box. **Store max** fills in all the gold in your bag, and **+1M** adds 1,000,000 with each click. These two only fill in the amount: press the game's own **Store** or **Take** to move the gold. **Take 10K** takes 10,000 gold out right away, which has no fee. The game's 5% storing fee still applies.
+The vault has a quick button under each gold control:
+
+- **+1M**, under the amount, adds 1,000,000 with each click.
+- **Store max**, under **Store**, fills in all the gold in your bag. Press **Store** to move it. The game's 5% fee comes out of what you store.
+- **Take +10K**, under **Take**, adds 10,000 with each click. Press **Take** to move it.
+
+**Sort** moves up beside **Stash** and **Retrieve**, because it sorts items.
 
 ## Count Skill Books for the Librarian
 
@@ -188,7 +194,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [src/core](src/core) | Settings panel, panel layout, profiles, update checks and the shared game message reader. |
 | [src/chat](src/chat) | Chat appearance and copying messages. |
 | [src/characters](src/characters) | The change character key, number keys on the character screen, and adding several attribute points at once. |
-| [src/vault](src/vault) | Buttons that fill in the vault's gold amount. |
+| [src/vault](src/vault) | The vault's gold line and its quick buttons. |
 | [src/tracker](src/tracker) | Gold and XP tracker. |
 | [src/timers](src/timers) | Boss Timers, countdowns and alerts. |
 | [src/upgrade](src/upgrade) | Upgrade Planner, its costs and the live server's rule changes. |
