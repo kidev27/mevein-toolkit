@@ -1,0 +1,2 @@
+#mtk-vault-gold { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; margin-top: 5px; font-size: 11px; color: var(--mist, #a0b8af); }
+#mtk-vault-gold .btn { padding: 2px 8px; font-size: 11px; line-height: 1.3; }
