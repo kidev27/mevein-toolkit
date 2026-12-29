@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.34.0
 
 - **Vault gold**: the button under **Take** now says **+10K**, like **+1M**. It works the same.
 - **Horn timer**: after you or a party member blows a Horn of Lure, a small horn beside your buffs counts down until the monsters you killed are back, then glows **Ready**.
