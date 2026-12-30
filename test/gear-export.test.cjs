@@ -119,6 +119,9 @@ test('refuses mount and pet tooltips it cannot read for sure', () => {
   assert.throws(() => meveinGearCode(data, 'mount', mount.filter(line => !line.startsWith('Level'))), /upgrade level/);
   assert.throws(() => meveinGearCode(data, 'pet', mount), /Fire Wolf isn't a pet/);
   assert.throws(() => meveinGearCode(data, 'pet', pet.with(1, 'Shadow Pup')), /isn't in the toolkit's item list/);
+  // Only a mount or pet the list doesn't know may be left out of a copy.
+  assert.throws(() => meveinGearCode(data, 'pet', pet.with(1, 'Shadow Pup')), { unlisted: true });
+  assert.throws(() => meveinGearCode(data, 'pet', ['Bloodstone Ring', 'Bloodstone Ring', 'Bonuses 0 / 4']), { unlisted: false });
   assert.throws(() => meveinGearCode(data, 'pet', ['loup', 'Louveteau', 'Bonus 4 / 4']), /isn't in English/);
   assert.throws(() => meveinGearCode(data, 'pet', pet.map(line => line.replace('INT', 'Mana'))), /Couldn't read the bonus/);
 });

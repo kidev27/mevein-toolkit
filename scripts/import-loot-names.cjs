@@ -9,21 +9,43 @@ const file = process.argv[2];
 if (!file) throw new Error('Usage: node scripts/import-loot-names.cjs path/to/main.js');
 const client = fs.readFileSync(file, 'utf8');
 const build = /var \w+="([0-9a-f]{12})",\w+=null;function/.exec(client)?.[1] ?? 'unknown';
+// Returns the object literal that follows the "=" at `start`.
+function literal(start) {
+  let depth = 0, end = start + 1;
+  for (let quote = ''; end < client.length; end++) {
+    const c = client[end];
+    if (quote) { if (c === '\\') end++; else if (c === quote) quote = ''; continue; }
+    if (c === '"' || c === "'" || c === '`') quote = c;
+    else if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) break;
+  }
+  return client.slice(start + 1, end + 1);
+}
 // The item table starts with the first sword; its minified name changes every build.
 const start = client.search(/=\{sword_1:\{name:"Sword",slot:"weapon"/);
 if (start < 0) throw new Error('Item table not found.');
-let depth = 0, end = start + 1;
-for (let quote = ''; end < client.length; end++) {
-  const c = client[end];
-  if (quote) { if (c === '\\') end++; else if (c === quote) quote = ''; continue; }
-  if (c === '"' || c === "'" || c === '`') quote = c;
-  else if (c === '{') depth++;
-  else if (c === '}' && --depth === 0) break;
-}
 // Values may call helpers like u(r,g,b) for colours; any unknown name evaluates to a harmless stub.
 const stub = new Proxy(() => stub, { get: (_, key) => key === Symbol.toPrimitive ? () => 0 : stub });
 const scope = new Proxy({}, { has: () => true, get: (_, key) => key === Symbol.unscopables ? undefined : stub });
-const items = vm.runInNewContext(`with (scope) { (${client.slice(start + 1, end + 1)}) }`, { scope }, { timeout: 500 });
+const read = (source, scope) => vm.runInNewContext(`with (scope) { (${source}) }`, { scope }, { timeout: 500 });
+const items = read(literal(start), scope);
+
+// The year's events keep their items in tables of their own, spread together right before the item table. Their
+// keys are variables, such as [ZT]:{name:"Love Letter"}, so look up the text each one holds.
+const escape = name => name.replace(/\$/g, '\\$');
+const events = /=\{((?:\.\.\.[\w$]+,?)+)\};var [\w$]+$/.exec(client.slice(Math.max(0, start - 500), start))?.[1].match(/[\w$]+/g) ?? [];
+const text = new Proxy({}, {
+  has: () => true,
+  get: (_, key) => key === Symbol.unscopables ? undefined
+    : new RegExp(`[,; ]${escape(key)}="([^"]*)"`).exec(client)?.[1] ?? stub
+});
+for (const name of events) {
+  const at = client.search(new RegExp(`[,; ]${escape(name)}=\\{`));
+  if (at < 0) throw new Error(`Event item table not found: ${name}`);
+  const table = read(literal(at + name.length + 1), text);
+  if (!Object.keys(table).every(id => /^[a-z][a-z0-9_]*$/.test(id))) throw new Error(`Couldn't read the item ids in ${name}.`);
+  Object.assign(items, table);
+}
 
 const sandbox = {};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src/upgrade/upgrade-data.js'), 'utf8') + ';this.data = MEVEIN_UPGRADE_DATA;', sandbox);

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Ready for **The Endless Trial** update: Loot Highlights knows its new items, such as **Golden Hour** and **Endless Trial Pass**, and the items of the year's events.
+- **Gear Export**: a new mount or pet no longer stops the whole copy. The rest of your gear is copied, and a note says what was left out.
+
 ## 0.34.0
 
 - **Vault gold**: the button under **Take** now says **+10K**, like **+1M**. It works the same.

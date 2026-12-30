@@ -101,7 +101,8 @@ function meveinCompanionCode(data, slot, text) {
   if (!name) {
     if (!count) throw new Error('The tooltip isn\'t in English. Switch the game to English to export.');
     const known = candidates.find(candidate => data.items[candidate.toLowerCase()]);
-    throw new Error(known ? `${known} isn't a ${what}.` : `Your ${what} isn't in the toolkit's item list yet.`);
+    // `unlisted` lets the export copy everything else: the game adds new mounts and pets often.
+    throw Object.assign(new Error(known ? `${known} isn't a ${what}.` : `Your ${what} isn't in the toolkit's item list yet.`), { unlisted: !known });
   }
   const parts = ['mv1', data.items[name.toLowerCase()][0]];
   if (slot === 'mount') {

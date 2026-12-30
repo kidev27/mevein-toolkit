@@ -24,6 +24,7 @@
     const tipShown = getComputedStyle(tip).display !== 'none';
     const equipment = [];
     const problems = [];
+    const unlisted = [];
     try {
       for (const slot of data.slots) {
         const square = inventory.querySelector(`.islot.eq[data-ref="${inspect ? 'ins:' : ''}${slot}"]`);
@@ -43,7 +44,8 @@
         try {
           equipment.push({ slot, code: meveinGearCode(data, slot, [...tip.children].map(line => line.textContent)).code });
         } catch (error) {
-          problems.push(error.message);
+          if (error.unlisted) unlisted.push(slot);
+          else problems.push(error.message);
         }
       }
     } finally {
@@ -54,7 +56,8 @@
       throw new Error(`${problems[0]}${problems.length > 1 ? ` (and ${problems.length - 1} more)` : ''} Nothing was copied. Try again.`);
     }
     if (!equipment.length) throw new Error('No equipped gear to copy.');
-    return equipment;
+    const missing = unlisted.length ? `Copied without your ${unlisted.join(' and ')}: not in the toolkit's item list yet.` : '';
+    return { equipment, missing };
   }
 
   // The game fills and refreshes the Character window only while it is open; closed, its text can be out of date.
@@ -152,13 +155,13 @@
     }
 
     // Without clipboard access, the export is shown selected so Ctrl+C copies it.
-    function offerText(text) {
+    function offerText(text, missing) {
       const field = document.createElement('textarea');
       field.readOnly = true;
       field.value = text;
       field.setAttribute('aria-label', 'Gear export');
       field.addEventListener('blur', () => show(''));
-      show('bad', ["The clipboard is blocked. Press Ctrl+C to copy:", field], true);
+      show('bad', [missing.replace('Copied', 'This is'), " The clipboard is blocked. Press Ctrl+C to copy:", field], true);
       field.focus();
       field.select();
     }
@@ -180,19 +183,20 @@
           return;
         }
       }
-      let equipment;
+      let equipment, missing;
       try {
-        equipment = capture(inspect);
+        ({ equipment, missing } = capture(inspect));
       } catch (error) {
         show('bad', error.message);
         return;
       }
       const text = (withCharacter ? '/playerstats code:' : '') + meveinCopyText(data, equipment, character);
-      if (!navigator.clipboard?.writeText) return offerText(text);
+      if (!navigator.clipboard?.writeText) return offerText(text, missing);
       navigator.clipboard.writeText(text).then(() => {
+        if (missing) return show('ok', missing);
         if (!inspect || !withCharacter) return show('ok');
         show('ok', 'Copied gear, name, class and level. Stat points, Glory and perks are unavailable.');
-      }, () => offerText(text));
+      }, () => offerText(text, missing));
     }
 
     show('');
