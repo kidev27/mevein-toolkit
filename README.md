@@ -171,7 +171,7 @@ The vault has a quick button under each gold control:
 
 After you or a party member blows a Horn of Lure, a small horn appears beside your buffs. From the first kill it counts down until the monsters killed from that pull are back, then glows **Ready**. It waits for 9 in 10 of them, so one late kill doesn't hold it up. Each monster's respawn time comes from the game. Changing maps clears it, and it goes away two minutes after **Ready**. It counts monsters that disappear within 1,000 px of you, so kills far away aren't included. You always blow the horn yourself.
 
-Click **Horn spots** on the map (<kbd>M</kbd>) to see where a horn reaches the most monsters. Brighter is better, the star is the best place to stand, and the dashed circle is the horn's reach. It assumes every monster is alive and spread evenly over its area. The Wraith Halls show it only while you carry that layer's map, like the game's own map, and the Catacomb's first hall has no map in the game. The button needs the English game client.
+Click **Horn spots** on the map (<kbd>M</kbd>) to see where a horn reaches the most monsters. Brighter is better, the star is the best place to stand, and the dashed circle is the horn's reach. It assumes every monster is alive and spread evenly over its area. The Wraith Halls show it only while you carry that layer's map, like the game's own map. The blue dot is you. The game doesn't open a map in the Catacomb's first hall, so the toolkit does, while this tool is on. The button needs the English game client.
 
 Turn both off under **Settings → Tools → Horn of Lure**.
 

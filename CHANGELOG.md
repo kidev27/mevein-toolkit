@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Catacomb map**: press **M** in the first hall, the Shrouded Crypts, to open its map with **Horn spots**. The game had no map there before.
+- **Horn spots** now show where you are, as a blue dot.
+
 ## 0.34.0
 
 - **Vault gold**: the button under **Take** now says **+10K**, like **+1M**. It works the same.

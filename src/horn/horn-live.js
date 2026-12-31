@@ -83,7 +83,11 @@
   overlay.id = 'mtk-horn-map';
   overlay.hidden = true;
   overlay.setAttribute('aria-hidden', 'true');
-  land.after(overlay);
+  const you = document.createElement('div');
+  you.id = 'mtk-horn-you';
+  you.title = 'You';
+  you.hidden = true;
+  land.after(overlay, you);
 
   // shortcut: finds the map by its English title, so other languages get no button; use the map's id if the game exposes it.
   function shownMap(m2) {
@@ -95,10 +99,24 @@
     return map.blind && !m2.state.bag?.some(item => item && item.id === pass) ? null : map;
   }
 
+  // The game has a map picture of the Catacomb's first hall but won't open it. Let it, while this tool is on.
+  let opened = null;
+  function openCatacomb(map) {
+    if (map?.unmapped && map.catacomb) { map.unmapped = false; opened = map; }
+    else if (!map && opened) { opened.unmapped = true; opened = null; }
+  }
+
+  // How the game fits its map picture into the window.
+  function fit({ rect }) {
+    const width = land.clientWidth, height = land.clientHeight;
+    const scale = Math.min(width / rect.w, height / rect.h);
+    return { width, height, scale, left: (width - rect.w * scale) / 2, top: (height - rect.h * scale) / 2 };
+  }
+
   let drawn = '';
   function draw(map) {
     const ratio = devicePixelRatio || 1;
-    const width = land.clientWidth, height = land.clientHeight;
+    const { width, height, scale, left, top } = fit(map);
     // The server can change monster counts while you play.
     const state = [map.id, range, width, height, ratio, map.zones.map(zone => zone.count)].join();
     overlay.style.cssText = `left:${land.offsetLeft}px;top:${land.offsetTop}px;width:${width}px;height:${height}px`;
@@ -118,10 +136,7 @@
     overlay.height = height * ratio;
     const pen = overlay.getContext('2d');
     pen.scale(ratio, ratio);
-    // The same fit as the game's own map picture.
     const { rect } = map;
-    const scale = Math.min(width / rect.w, height / rect.h);
-    const left = (width - rect.w * scale) / 2, top = (height - rect.h * scale) / 2;
     const step = Math.max(rect.w, rect.h) / 140 * scale;
     pen.beginPath();
     pen.rect(left, top, rect.w * scale, rect.h * scale);
@@ -154,11 +169,17 @@
     const on = root.hasAttribute('data-mtk-horn') && m2?.state && m2.map;
     if (on) countdown(m2, Date.now());
     else { pull = null; icon.remove(); }
+    openCatacomb(on ? m2.map : null);
     const map = on && win.style.display !== 'none' ? shownMap(m2) : null;
     button.hidden = !map;
     button.setAttribute('aria-pressed', String(spots));
     overlay.hidden = !map || !spots;
     if (!overlay.hidden) draw(map);
+    you.hidden = overlay.hidden || map !== m2.map;
+    if (you.hidden) return;
+    const { scale, left, top } = fit(map);
+    you.style.left = `${land.offsetLeft + left + (m2.state.pos.x - map.rect.x) * scale}px`;
+    you.style.top = `${land.offsetTop + top + (m2.state.pos.y - map.rect.y) * scale}px`;
   }
   setInterval(tick, 250);
 })();
