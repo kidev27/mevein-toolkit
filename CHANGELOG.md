@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Catacomb map**: press **M** in the first hall, the Shrouded Crypts, to open its map with **Horn spots**. The game had no map there before.
+- **Catacomb and Wraith Hall maps**: press **M** in the Catacomb's first hall, the Shrouded Crypts, or in either Wraith Hall to open the map with **Horn spots**. The Wraith Halls no longer need their map item, and their minimap works too.
 - **Horn spots** now show where you are, as a blue dot.
 
 ## 0.34.0

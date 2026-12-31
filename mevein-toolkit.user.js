@@ -5361,17 +5361,20 @@ const meveinHorn = {
   function shownMap(m2) {
     const named = name => title.textContent.endsWith('· ' + name);
     const map = named(m2.map.town?.name ?? m2.map.name) ? m2.map : Object.values(m2.world).find(other => named(other.name));
-    if (!map || map.unmapped || !map.zones.some(zone => zone.count > 1)) return null;
-    // The game hides the Wraith Halls until you carry their map; so does this.
-    const pass = { grotto: 'hall_map_1', grotto2: 'hall_map_2' }[map.id];
-    return map.blind && !m2.state.bag?.some(item => item && item.id === pass) ? null : map;
+    return !map || map.unmapped || map.blind || !map.zones.some(zone => zone.count > 1) ? null : map;
   }
 
-  // The game has a map picture of the Catacomb's first hall but won't open it. Let it, while this tool is on.
+  // The game has map pictures of the Catacomb's first hall and the Wraith Halls but won't open the first, or the
+  // others without their map item. Let it, while this tool is on.
   let opened = null;
-  function openCatacomb(map) {
-    if (map?.unmapped && map.catacomb) { map.unmapped = false; opened = map; }
-    else if (!map && opened) { opened.unmapped = true; opened = null; }
+  function openHalls(world) {
+    if (world && !opened) {
+      opened = [[world.cat1, 'unmapped'], [world.grotto, 'blind'], [world.grotto2, 'blind']].filter(([map, lock]) => map?.[lock]);
+      for (const [map, lock] of opened) map[lock] = false;
+    } else if (!world && opened) {
+      for (const [map, lock] of opened) map[lock] = true;
+      opened = null;
+    }
   }
 
   // How the game fits its map picture into the window.
@@ -5437,7 +5440,7 @@ const meveinHorn = {
     const on = root.hasAttribute('data-mtk-horn') && m2?.state && m2.map;
     if (on) countdown(m2, Date.now());
     else { pull = null; icon.remove(); }
-    openCatacomb(on ? m2.map : null);
+    openHalls(on ? m2.world : null);
     const map = on && win.style.display !== 'none' ? shownMap(m2) : null;
     button.hidden = !map;
     button.setAttribute('aria-pressed', String(spots));
