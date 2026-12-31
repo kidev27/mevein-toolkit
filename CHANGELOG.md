@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.35.0
 
 - **Catacomb map**: press **M** in the first hall, the Shrouded Crypts, to open its map. (Fixed)
 - **Horn spots** now work on all three maps, and show where you are as a blue dot.
