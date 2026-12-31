@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- **Catacomb and Wraith Hall maps**: press **M** in the Catacomb's first hall, the Shrouded Crypts, or in either Wraith Hall to open the map with **Horn spots**. The Wraith Halls no longer need their map item, and their minimap works too.
-- **Horn spots** now show where you are, as a blue dot.
+- **Catacomb map**: press **M** in the first hall, the Shrouded Crypts, to open its map. (Fixed)
+- **Horn spots** now work on all three maps, and show where you are as a blue dot.
+- Turn it all off under **Settings → Tools → Horn of Lure**.
 
 ## 0.34.0
 
