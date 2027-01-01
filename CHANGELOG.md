@@ -2,8 +2,7 @@
 
 ## Unreleased
 
-- **Stay Logged In** is now called **AntiAFK** in **Settings → Tools**. Your on or off choice is kept.
-- Shorter descriptions for **AntiAFK** and **Skill Books**.
+- **Minor bug fixes, UI fixes.**
 
 ## 0.36.0
 
