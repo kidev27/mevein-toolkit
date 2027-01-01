@@ -1,4 +1,4 @@
-// Runs in the page world. With Stay Logged In on, the game's idle warning is answered with one small step to the side
+// Runs in the page world. With AntiAFK on, the game's idle warning is answered with one small step to the side
 // and back. While you fish it's a turn on the spot instead, because moving reels in your line. The game builds the
 // steps itself, as if you had pressed the keys, so this also works in a background tab.
 (() => {

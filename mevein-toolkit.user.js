@@ -4159,7 +4159,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
 (() => {
   const stay = on => document.documentElement.toggleAttribute('data-mtk-stay', on);
   stay(meveinToolkit.register({
-    id: 'stay', name: 'Stay Logged In', off: true,
+    id: 'stay', name: 'AntiAFK', off: true,
     description: 'When the game is about to log you out for being idle, takes one small step and back for you. While you fish, it turns on the spot instead.',
     onChange: stay
   })());
@@ -5467,7 +5467,7 @@ const meveinHorn = {
   setInterval(tick, 250);
 })();
 
-// Runs in the page world. With Stay Logged In on, the game's idle warning is answered with one small step to the side
+// Runs in the page world. With AntiAFK on, the game's idle warning is answered with one small step to the side
 // and back. While you fish it's a turn on the spot instead, because moving reels in your line. The game builds the
 // steps itself, as if you had pressed the keys, so this also works in a background tab.
 (() => {

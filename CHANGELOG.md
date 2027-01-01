@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Stay Logged In** is now called **AntiAFK** in **Settings → Tools**. Your on or off choice is kept.
+
 ## 0.36.0
 
 - **Minor bug fixes to existing features.**
