@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Idle Alert**: a sound when the game is about to log you out for being idle, even if you're in another tab. It stops when you click or press a key. Turn it off under **Settings → Tools → Idle Alert**.
+
 ## 0.35.0
 
 - **Catacomb map**: press **M** in the first hall, the Shrouded Crypts, to open its map. (Fixed)

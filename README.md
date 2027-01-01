@@ -175,6 +175,10 @@ Click **Horn spots** on the map (<kbd>M</kbd>) to see where a horn reaches the m
 
 Turn both off under **Settings → Tools → Horn of Lure**.
 
+## Hear the idle warning
+
+The game logs you out when you do nothing for too long and warns you 30 seconds before. **Idle Alert** rings when that warning shows, also while you're in another tab, until you click or press a key in the game. It only reads the warning: it doesn't move you or keep you logged in, so come back and move. It needs the English game client. Turn it off under **Settings → Tools → Idle Alert**.
+
 ## Count Skill Books for the Librarian
 
 The **Skill Books** panel shows the Skill Books, Soul Shards and Souls of Mastery in your bag, and what they trade for at the Librarian in the Celestial Sanctum: Skill Books for a Soul Shard, Skill Books for a Soul of Mastery, or Soul Shards for a Soul of Mastery. Each trade shows how many you can make now and how close you are to the next one. Both book trades use the same books. Like the Librarian, it counts only your bag, and not locked stacks. The prices come from the game server when you log in, so they follow any change the game makes. Minimize it to one line, or turn it off under **Settings → Tools → Skill Books**.
@@ -211,6 +215,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [src/cast-bars](src/cast-bars) | Enemy casts, cooldowns and the combat bar. |
 | [src/wide-zoom](src/wide-zoom) | Wider zoom. |
 | [src/horn](src/horn) | Horn of Lure countdown and the best horn spots on the map. |
+| [src/idle](src/idle) | Sound for the game's idle warning. |
 | [src/skill-books](src/skill-books) | Skill Books panel. |
 | [scripts](scripts) | Build, release, data import and browser checks. |
 | [test](test) | Unit tests and their fixtures. |
