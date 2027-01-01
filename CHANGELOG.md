@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.36.2
 
 - Shorter descriptions everywhere in Settings, so it takes less space.
 
