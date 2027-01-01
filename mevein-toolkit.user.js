@@ -4160,7 +4160,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   const stay = on => document.documentElement.toggleAttribute('data-mtk-stay', on);
   stay(meveinToolkit.register({
     id: 'stay', name: 'AntiAFK', off: true,
-    description: 'When the game is about to log you out for being idle, takes one small step and back for you. While you fish, it turns on the spot instead.',
+    description: 'Moves you a little before the idle logout.',
     onChange: stay
   })());
 })();
@@ -4218,7 +4218,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
     panel, layout,
     setCollapsed(value) { minimized = value; setMinimized(); },
     id: 'books', name: 'Skill Books',
-    description: 'Skill Books, Soul Shards and Souls of Mastery in your bag, and what they trade for at the Librarian.',
+    description: 'Tracks your books and shards for the Librarian.',
     onChange: () => render()
   });
   const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };
