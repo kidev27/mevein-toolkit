@@ -36,7 +36,7 @@ const meveinEmoji = (() => {
   }).observe(lines, { childList: true });
 
   const list = document.createElement('details');
-  list.innerHTML = '<summary>Emojis</summary><small>Type a code in chat, such as :skull: or :skull. Players with the Toolkit see the emoji. Others see the code.</small><p></p>';
+  list.innerHTML = '<summary>Emojis</summary><small>Type a code, like :skull:. Only Toolkit players see the emoji.</small><p></p>';
   list.querySelector('p').textContent = Object.entries(meveinEmoji.names).map(([name, emoji]) => `${emoji} :${name}:`).join('   ');
   document.querySelector('#mevein-toolkit [data-section="chat"]')?.append(list);
 })();

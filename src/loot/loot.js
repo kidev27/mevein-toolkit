@@ -48,14 +48,14 @@
   const controls = [];
   section.innerHTML = `
     <label class="mtk-setting"><b>Highlight ground loot</b><input type="checkbox" role="switch" id="mtl-on"></label>
-    <small id="mtl-status">Only visible, unlocked item drops. Pickup stays manual.</small>
+    <small id="mtl-status">Pickup stays manual.</small>
     <h3>Presets</h3><div id="mtl-groups"></div>
-    <small>Rare loot includes mounts, pets and boss capes. Boss colors take priority.</small>
+    <small>Rare means mounts, pets and boss capes.</small>
     <label class="mtk-setting">Label size <output></output><input type="range" min="11" max="22"></label>
     <label class="mtk-setting">Min. quality <output></output><input type="range" min="0" max="100"></label>
-    <small>Applies only when the drop reports a quality.</small>
+    <small>Only for drops with a known quality.</small>
     <h3>Individual items</h3>
-    <small>Pick a color or exclude an item from all highlights.</small>
+    <small>Pick a color or exclude an item.</small>
     <input id="mtl-search" type="search" placeholder="Search items…" aria-label="Search ground items">
     <div id="mtl-results"></div><div id="mtl-items"></div>`;
   const find = id => section.querySelector('#mtl-' + id);

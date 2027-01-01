@@ -37,7 +37,7 @@
   document.body.append(panel, toast);
   const isOn = meveinToolkit.register({
     id: 'tooltip-image', name: 'Tooltip Images',
-    description: 'Right-click gear, tools, pets or mounts to copy a code for MeveinX or export a PNG.',
+    description: 'Right-click an item for a code or image.',
     onChange: on => { if (!on) dismiss(); }
   });
 

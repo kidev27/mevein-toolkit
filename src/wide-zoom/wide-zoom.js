@@ -18,7 +18,7 @@
 
   const isOn = meveinToolkit.register({
     id: 'wide-zoom', name: 'Wider Zoom', always: true,
-    description: 'Press a key to zoom out to everything the server sends you, and again to go back.',
+    description: 'Press a key to zoom out further.',
     onChange: on => {
       root.toggleAttribute('data-mtk-zoom', on);
       if (!on) wide(false);
@@ -28,7 +28,7 @@
 
   meveinKeySetting({
     id: 'zoom', title: 'Wider zoom', name: 'zoom key', storageKey: 'mevein-toolkit.zoom.v1', fallback: 'KeyH',
-    help: 'Press it in game to zoom out to everything the server sends you, and again to go back. Click, then press a key to change it; H, T and U are free in the game.',
+    help: 'Zooms out, and back again. Free keys: H, T, U.',
     onPress() {
       const on = !root.hasAttribute('data-mtk-zoom-wide');
       wide(on);

@@ -5,7 +5,7 @@
   if (!change || !slots || !document.getElementById('mevein-toolkit')) return;
   meveinKeySetting({
     id: 'swap', title: 'Change character', name: 'change character key', storageKey: 'mevein-toolkit.characters.v1', fallback: 'F2',
-    help: "Press it in game to go to the character screen, like Change character in the game's Esc menu. The game doesn't allow it in a fight. On that screen, press 1 to 8 to play that character.",
+    help: 'Opens the character screen, not in a fight. There, 1 to 8 picks a character.',
     toggle: 'Use keys to change character',
     onPress: () => change.click()
   });

@@ -69,7 +69,7 @@ html[data-mtk-locked] .mgt-panel:not(#mevein-toolkit) .mgt-resize { display: non
   align-items: center;
   gap: 12px;
   cursor: pointer;
-  padding: 14px 0;
+  padding: 9px 0;
 }
 #mevein-toolkit .mtk-tool + .mtk-tool { border-top: 1px solid #cbd9ce1a; }
 #mevein-toolkit .mtk-tool .mtk-icon {

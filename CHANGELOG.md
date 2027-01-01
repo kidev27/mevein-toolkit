@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Shorter descriptions everywhere in Settings, so it takes less space.
+
 ## 0.36.1
 
 - **Minor bug fixes, UI fixes.**

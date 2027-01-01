@@ -60,7 +60,7 @@
     setCollapsed(value) { minimized = value; layout.setMinimized(value); },
     id: 'upgrade',
     name: 'Upgrade Planner',
-    description: 'Gold and materials for the next upgrade and up to +9.',
+    description: 'Gold and materials you need, up to +9.',
     onChange: on => { render(); if (on && inventory && tip) queueScan(); }
   });
 

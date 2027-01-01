@@ -65,7 +65,7 @@ const meveinRelease = (() => {
 
   panel.innerHTML = `
     <div class="mtk-setting"><b>Installed <span></span></b><button type="button">Check now</button></div>
-    <small>Checks GitHub at login and every 24 hours while playing. Installation is manual.</small>
+    <small>Checks at login and daily. You install updates yourself.</small>
     <p role="status"></p>
     <div class="mtk-release" hidden>
       <a target="_blank" rel="noopener noreferrer"></a>

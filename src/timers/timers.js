@@ -49,7 +49,7 @@
   const enabled = meveinToolkit.register({
     panel, layout,
     setCollapsed(value) { minimized = value; setMinimized(); },
-    id: 'timers', name: 'Boss Timers', description: 'Track your Werewolf cooldown and estimated Crypt and Archangel returns.',
+    id: 'timers', name: 'Boss Timers', description: 'Werewolf, Reaper and Archangel timers.',
     onChange: () => update(true)
   });
   const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });

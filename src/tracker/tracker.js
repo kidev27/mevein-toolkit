@@ -63,7 +63,7 @@
     setCollapsed(value) { minimized = value; layout.setMinimized(value); },
     id: 'gold',
     name: 'Gold / XP Tracker',
-    description: 'Gold and XP per hour for a farming session, with your Item Find.',
+    description: 'Gold, XP per hour and Item Find.',
     onChange: on => {
       // A session can't count gold while the tracker is off, so it pauses.
       if (!on && session?.status === 'running') stop('paused', Date.now());

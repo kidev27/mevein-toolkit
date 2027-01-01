@@ -65,7 +65,7 @@ const meveinToolkit = (() => {
         <input type="range" min="50" max="100" aria-label="Background opacity">
         <label class="mtk-setting">Lock panel positions<input type="checkbox" role="switch"></label>
         <label class="mtk-setting">Snap to grid<input type="checkbox" name="snap" role="switch"></label>
-        <small>Align panels and chat while dragging. Use arrow keys for finer adjustments.</small>
+        <small>Arrow keys move in finer steps.</small>
         <button type="button" class="mtk-reset">Reset panel positions &amp; sizes</button>
       </section>
       <section data-section="chat" hidden></section>
@@ -79,7 +79,7 @@ const meveinToolkit = (() => {
           <option value="30">30 seconds before</option><option value="60">1 minute before</option>
           <option value="120">2 minutes before</option><option value="300">5 minutes before</option></select></label>
         <label class="mtk-setting">Play a chime<input type="checkbox" role="switch" value="sound"></label>
-        <small>Sound requires alerts and a click in the game.</small>
+        <small>Needs alerts on and a click in the game.</small>
       </section>
     </div>
     <footer><span>Settings saved automatically</span><button type="button" data-view="profiles">Profiles</button></footer>

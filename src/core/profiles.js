@@ -4,7 +4,7 @@
   const panel = document.querySelector('#mevein-toolkit [data-section=profiles]');
   panel.innerHTML = `
     <div class="mtp-heading"><b>Settings profiles</b><button type="button" id="mtp-undo">Undo apply</button></div>
-    <small>Save a snapshot of your current layout and preferences. Use Update to replace a saved profile.</small>
+    <small>Saves your layout and settings.</small>
     <div class="mtp-row"><input id="mtp-name" aria-label="Profile name" maxlength="40" placeholder="Profile name">
       <button type="button" id="mtp-save">Save new</button></div>
     <div id="mtp-library" hidden>
@@ -16,7 +16,7 @@
       <button type="button" id="mtp-share">Copy selected profile</button>
     </div>
     <h3>Share settings</h3>
-    <small>Codes include panel positions, chat, loot, alerts, planner choices, the combat bar and the zoom and change character keys. Character and session data stay private.</small>
+    <small>No character or session data is shared.</small>
     <textarea id="mtp-code" spellcheck="false" aria-label="Settings code" placeholder="Paste an mtk1: code here" rows="2"></textarea>
     <div class="mtp-row"><button type="button" id="mtp-export">Copy current settings</button>
       <button type="button" id="mtp-preview">Preview</button></div>

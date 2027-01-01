@@ -51,7 +51,7 @@
     panel, layout,
     setCollapsed(value) { minimized = value; setMinimized(); },
     id: 'books', name: 'Skill Books',
-    description: 'Tracks your books and shards for the Librarian.',
+    description: 'Tracks books and shards for the Librarian.',
     onChange: () => render()
   });
   const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };

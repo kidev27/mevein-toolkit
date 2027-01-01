@@ -11,7 +11,7 @@
   const isOn = meveinToolkit.register({
     id: 'gear-export',
     name: 'Gear Export',
-    description: 'Copy equipped gear from Inventory or Inspect for MeveinX.',
+    description: 'Copy equipped gear for MeveinX.',
     onChange: () => { for (const place of buttons) place(); }
   });
 

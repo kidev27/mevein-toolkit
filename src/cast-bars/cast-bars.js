@@ -4,7 +4,7 @@
   if (!document.getElementById('game')) return;
   const isOn = meveinToolkit.register({
     id: 'cast-bars', name: 'Enemy Cast Bars', always: true,
-    description: 'Under enemy players: the skill they\'re casting with the time left, and their skills on cooldown.',
+    description: 'Casts and cooldowns of enemy players.',
     onChange: on => root.toggleAttribute('data-mtk-cast-bars', on)
   });
   root.toggleAttribute('data-mtk-cast-bars', isOn());
@@ -57,7 +57,7 @@
   buttons.append(move, reset);
   moveRow.append(buttons);
   const note = document.createElement('small');
-  note.textContent = "A thin bar above your skills while you're in a fight and can't mount. When it's gone, you can. Click Move, drag the bar, then click Done.";
+  note.textContent = "Shows while you can't mount.";
 
   const editing = on => {
     root.toggleAttribute('data-mtk-fight-bar-edit', on);

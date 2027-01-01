@@ -21,7 +21,7 @@
   const labels = { size: 'Font size', gap: 'Message spacing', opacity: 'Background opacity' };
   section.innerHTML = `
     <label class="mtk-setting"><b>Customize chat</b><input type="checkbox" role="switch" name="enabled"></label>
-    <small>Drag the four-way arrow or blank tab bar to move. Resize from any edge or corner. Unlock panel positions in Layout first if locked.</small>
+    <small>Drag the arrow to move, an edge to resize.</small>
     <fieldset>
       <legend>Appearance</legend>
       <label class="mtk-setting">Always show chat<input type="checkbox" role="switch" name="alwaysShow"></label>
@@ -30,7 +30,7 @@
       <label class="mtk-setting">Local timestamps<input type="checkbox" role="switch" name="timestamps"></label>
       <h3>Channel colors</h3>
       <div class="mtc-colors"></div>
-      <small>Choose a color or press × to restore the original.</small>
+      <small>Press × to restore the original.</small>
     </fieldset>
     <div class="mtc-actions"><button type="button">Reset layout</button><button type="button">Reset all chat</button></div>`;
   for (const [id, title] of Object.entries(labels)) {

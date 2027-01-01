@@ -17,7 +17,7 @@
   const isOn = meveinToolkit.register({
     id: 'multi-copy',
     name: 'Multi Copy',
-    description: 'Pick several items in your bag or storage, then copy their codes for MeveinX /viewgear or one image of them all.',
+    description: 'Copy several items as codes or an image.',
     onChange: on => {
       if (!on) { mode(null); selection.items.length = 0; }
       for (const group of groups) group.button.hidden = !on;
