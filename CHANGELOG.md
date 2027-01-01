@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Stay Logged In**: a new switch in **Settings → Tools**, off by default. When the game is about to log you out for being idle, it takes one small step and back for you. This stops fishing.
+- **Stay Logged In**: a new switch in **Settings → Tools**, off by default. When the game is about to log you out for being idle, it takes one small step and back for you. While you fish, it turns on the spot instead, so your line stays out.
 
 ## 0.35.0
 

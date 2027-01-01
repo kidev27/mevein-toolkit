@@ -3,7 +3,7 @@
   const stay = on => document.documentElement.toggleAttribute('data-mtk-stay', on);
   stay(meveinToolkit.register({
     id: 'stay', name: 'Stay Logged In', off: true,
-    description: 'When the game is about to log you out for being idle, takes one small step and back for you. This ends AFK and stops fishing.',
+    description: 'When the game is about to log you out for being idle, takes one small step and back for you. While you fish, it turns on the spot instead.',
     onChange: stay
   })());
 })();

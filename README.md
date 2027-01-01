@@ -177,7 +177,7 @@ Turn both off under **Settings → Tools → Horn of Lure**.
 
 ## Stay logged in
 
-The game logs you out when you do nothing for too long and warns you 30 seconds before. Turn on **Settings → Tools → Stay Logged In** and the Toolkit answers that warning with one small step to the side and back, also in a background tab. It's off until you turn it on, and does nothing at any other time. The step ends AFK and reels in your fishing line. It can't step while you're dead. It needs the English game client.
+The game logs you out when you do nothing for too long and warns you 30 seconds before. Turn on **Settings → Tools → Stay Logged In** and the Toolkit answers that warning with one small step to the side and back, also in a background tab. It's off until you turn it on, and does nothing at any other time. The step ends AFK. While you fish, it turns you around and back on the spot instead, because moving reels in your line. It can't step while you're dead. It needs the English game client.
 
 ## Count Skill Books for the Librarian
 

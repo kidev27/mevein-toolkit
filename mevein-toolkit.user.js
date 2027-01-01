@@ -4160,7 +4160,7 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   const stay = on => document.documentElement.toggleAttribute('data-mtk-stay', on);
   stay(meveinToolkit.register({
     id: 'stay', name: 'Stay Logged In', off: true,
-    description: 'When the game is about to log you out for being idle, takes one small step and back for you. This ends AFK and stops fishing.',
+    description: 'When the game is about to log you out for being idle, takes one small step and back for you. While you fish, it turns on the spot instead.',
     onChange: stay
   })());
 })();
@@ -5468,7 +5468,8 @@ const meveinHorn = {
 })();
 
 // Runs in the page world. With Stay Logged In on, the game's idle warning is answered with one small step to the side
-// and back. The game builds the steps itself, as if you had pressed the keys, so this also works in a background tab.
+// and back. While you fish it's a turn on the spot instead, because moving reels in your line. The game builds the
+// steps itself, as if you had pressed the keys, so this also works in a background tab.
 (() => {
   const root = document.documentElement;
   meveinOnSocket((data, socket) => {
@@ -5478,9 +5479,12 @@ const meveinHorn = {
     const state = (typeof unsafeWindow === 'undefined' ? window : unsafeWindow).m2?.state;
     if (!warned || !state?.pos || state.dead || socket?.readyState !== 1) return;
     try {
-      for (const [dx, seconds] of [[1, 0.1], [-1, 0.1], [0, 0.05]]) {
+      const fishing = state.myFish > 0;
+      let turned = false;
+      for (const [dx, seconds] of fishing ? [[0, 0.1], [0, 0.1]] : [[1, 0.1], [-1, 0.1], [0, 0.05]]) {
         const steps = state.update(seconds, { dx, dy: 0, attack: false, mouse: state.pos }, performance.now() / 1000);
-        for (const step of steps) socket.send(JSON.stringify(step));
+        for (const step of steps) socket.send(JSON.stringify(fishing && !turned ? { ...step, fx: -step.fx, fy: -step.fy } : step));
+        turned = true;
       }
     } catch { /* Never break the game. */ }
   });
