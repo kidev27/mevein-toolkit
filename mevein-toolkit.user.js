@@ -50,7 +50,7 @@ const meveinProfiles = (() => {
   }
   const panels = { gold: bool, upgrade: bool, timers: bool, books: bool };
   const tools = { ...panels, pins: bool, 'gear-export': bool, 'tooltip-image': bool, 'multi-copy': bool,
-    'cast-bars': bool, 'wide-zoom': bool, horn: bool, idle: bool };
+    'cast-bars': bool, 'wide-zoom': bool, horn: bool };
   const geometry = { left: pixels, top: pixels, width: pixels, height: pixels };
   const anchor = value => value === null || pixels(value);
   // Explicit allowlist. Never include local storage keys or arbitrary module state.
@@ -313,7 +313,6 @@ const meveinToolkit = (() => {
     'gear-export': 'M9 4h6v4H9zM9 6H5v15h14V6h-4M9 12h6m-6 4h4',
     'multi-copy': 'M4 8h12v12H4zM8 8V4h12v12h-4M7 14l2 2 4-4',
     books: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z',
-    idle: 'M12 3a6 6 0 0 0-6 6v5l-2 3h16l-2-3V9a6 6 0 0 0-6-6M10 20a2 2 0 0 0 4 0',
     stay: 'M12 3v8M6.5 6.5a7.5 7.5 0 1 0 11 0',
     horn: 'M3 21C4 10 9 4 18 4l3 7C14 11 8 14 3 21M18 4a3 4 0 0 1 3 7',
     'cast-bars': 'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8M3 16h18v4H3zM3 18h11',
@@ -4156,57 +4155,14 @@ const MEVEIN_LOOT_DATA = {"angel_wings_17":["Seraphic Wings",1],"fallen_wings_17
   root.toggleAttribute('data-mtk-horn', isOn());
 })();
 
-// Rings when the game warns that it's about to log you out for being idle, until you press something or time runs out.
-// Stay Logged In is a separate switch, off unless you turn it on: idle-live.js then answers the warning with a small step.
+// The switch for idle-live.js, which answers the game's idle warning with a small step. Off unless you turn it on.
 (() => {
-  const roots = ['chat-lines', 'announce', 'toasts'].map(id => document.getElementById(id)).filter(Boolean);
-  if (!roots.length) return;
-  let audio;
-  const stop = () => { audio?.close().catch(() => {}); audio = null; };
-  const isOn = meveinToolkit.register({
-    id: 'idle', name: 'Idle Alert',
-    description: 'A sound when the game is about to log you out for being idle, also from another tab.',
-    onChange: on => { if (!on) stop(); }
-  });
-
-  const html = document.documentElement;
-  const stay = on => html.toggleAttribute('data-mtk-stay', on);
+  const stay = on => document.documentElement.toggleAttribute('data-mtk-stay', on);
   stay(meveinToolkit.register({
     id: 'stay', name: 'Stay Logged In', off: true,
-    description: 'When the idle warning shows, takes one small step and back for you. This ends AFK and stops fishing.',
+    description: 'When the game is about to log you out for being idle, takes one small step and back for you. This ends AFK and stops fishing.',
     onChange: stay
   })());
-
-  function ring(seconds) {
-    if (Date.now() - Number(html.dataset.mtkStayed ?? 0) < 3000) return;
-    if (audio || !window.AudioContext) return; // The same warning can show in chat and on screen.
-    audio = new AudioContext();
-    audio.resume().catch(() => {});
-    // Set all the rings now: browsers slow timers down in a background tab.
-    for (let at = 0; at < seconds; at += 2) for (const [late, pitch] of [[0, 880], [0.2, 660]]) {
-      const from = audio.currentTime + at + late;
-      const tone = audio.createOscillator();
-      const gain = audio.createGain();
-      tone.frequency.value = pitch;
-      gain.gain.setValueAtTime(0.25, from);
-      gain.gain.exponentialRampToValueAtTime(0.001, from + 0.18);
-      tone.connect(gain).connect(audio.destination);
-      tone.start(from);
-      tone.stop(from + 0.19);
-      tone.onended = at + 2 >= seconds && late ? stop : null;
-    }
-  }
-
-  for (const root of roots) new MutationObserver(records => {
-    if (!isOn()) return;
-    for (const { addedNodes } of records) for (const node of addedNodes) {
-      // In chat, only the game's own lines: they have no channel, sender or links.
-      if (node.nodeType !== 1 || (root.id === 'chat-lines' && (!node.matches('.line[data-ch=""]') || node.childElementCount))) continue;
-      const warning = /^Idle: logged out in (\d+) s\.$/.exec(node.textContent.trim());
-      if (warning) ring(Math.min(60, Number(warning[1])));
-    }
-  }).observe(root, { childList: true });
-  for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, () => { if (audio) stop(); }, { capture: true, passive: true });
 })();
 
 // The Skill Books panel: what's in your bag for the Librarian in the Celestial Sanctum, and what it trades for.
@@ -5526,8 +5482,7 @@ const meveinHorn = {
         const steps = state.update(seconds, { dx, dy: 0, attack: false, mouse: state.pos }, performance.now() / 1000);
         for (const step of steps) socket.send(JSON.stringify(step));
       }
-      root.dataset.mtkStayed = Date.now(); // Tells Idle Alert there's nothing to ring for.
-    } catch { /* The alert rings instead. */ }
+    } catch { /* Never break the game. */ }
   });
 })();
 })();

@@ -175,11 +175,9 @@ Click **Horn spots** on the map (<kbd>M</kbd>) to see where a horn reaches the m
 
 Turn both off under **Settings → Tools → Horn of Lure**.
 
-## Hear the idle warning
+## Stay logged in
 
-The game logs you out when you do nothing for too long and warns you 30 seconds before. **Idle Alert** rings when that warning shows, also while you're in another tab, until you click or press a key in the game. It only reads the warning, so come back and move. Turn it off under **Settings → Tools → Idle Alert**.
-
-**Stay Logged In** is a separate switch in the same place, off until you turn it on. When the warning shows, it takes one small step to the side and back for you, also in a background tab, and the alert stays quiet. It does nothing at any other time. The step ends AFK and reels in your fishing line. It can't step while you're dead, so the alert rings instead. Both need the English game client.
+The game logs you out when you do nothing for too long and warns you 30 seconds before. Turn on **Settings → Tools → Stay Logged In** and the Toolkit answers that warning with one small step to the side and back, also in a background tab. It's off until you turn it on, and does nothing at any other time. The step ends AFK and reels in your fishing line. It can't step while you're dead. It needs the English game client.
 
 ## Count Skill Books for the Librarian
 
@@ -217,7 +215,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [src/cast-bars](src/cast-bars) | Enemy casts, cooldowns and the combat bar. |
 | [src/wide-zoom](src/wide-zoom) | Wider zoom. |
 | [src/horn](src/horn) | Horn of Lure countdown and the best horn spots on the map. |
-| [src/idle](src/idle) | Sound for the game's idle warning, and the optional step that answers it. |
+| [src/idle](src/idle) | The optional step that answers the game's idle warning. |
 | [src/skill-books](src/skill-books) | Skill Books panel. |
 | [scripts](scripts) | Build, release, data import and browser checks. |
 | [test](test) | Unit tests and their fixtures. |

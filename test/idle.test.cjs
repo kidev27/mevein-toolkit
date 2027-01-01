@@ -11,7 +11,7 @@ test('the idle warning is answered with one step and back, only when switched on
   const state = { pos: { x: 0, y: 0 }, dead: false, update: (seconds, { dx }) => [{ t: 'cmd', dx }] };
   const window = { WebSocket: Socket, m2: { state } };
   vm.runInNewContext(read('src/core/socket-watch.js') + read('src/idle/idle-live.js'), {
-    window, performance, document: { documentElement: { hasAttribute: () => on, dataset: {} } }
+    window, performance, document: { documentElement: { hasAttribute: () => on } }
   });
   const socket = new window.WebSocket();
   const receive = message => { socket.sent = []; socket.dispatchEvent(Object.assign(new Event('message'), { data: JSON.stringify(message) })); return socket.sent.map(step => step.dx); };

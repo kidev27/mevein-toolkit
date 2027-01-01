@@ -13,7 +13,6 @@
         const steps = state.update(seconds, { dx, dy: 0, attack: false, mouse: state.pos }, performance.now() / 1000);
         for (const step of steps) socket.send(JSON.stringify(step));
       }
-      root.dataset.mtkStayed = Date.now(); // Tells Idle Alert there's nothing to ring for.
-    } catch { /* The alert rings instead. */ }
+    } catch { /* Never break the game. */ }
   });
 })();
