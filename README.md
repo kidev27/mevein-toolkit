@@ -177,7 +177,9 @@ Turn both off under **Settings → Tools → Horn of Lure**.
 
 ## Hear the idle warning
 
-The game logs you out when you do nothing for too long and warns you 30 seconds before. **Idle Alert** rings when that warning shows, also while you're in another tab, until you click or press a key in the game. It only reads the warning: it doesn't move you or keep you logged in, so come back and move. It needs the English game client. Turn it off under **Settings → Tools → Idle Alert**.
+The game logs you out when you do nothing for too long and warns you 30 seconds before. **Idle Alert** rings when that warning shows, also while you're in another tab, until you click or press a key in the game. It only reads the warning, so come back and move. Turn it off under **Settings → Tools → Idle Alert**.
+
+**Stay Logged In** is a separate switch in the same place, off until you turn it on. When the warning shows, it takes one small step to the side and back for you, also in a background tab, and the alert stays quiet. It does nothing at any other time. The step ends AFK and reels in your fishing line. It can't step while you're dead, so the alert rings instead. Both need the English game client.
 
 ## Count Skill Books for the Librarian
 
@@ -191,7 +193,7 @@ Pins stay local to this browser and character, including markers in account stor
 
 ## Privacy and permissions
 
-The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Enemy Cast Bars reads nearby players and their casts the same way, and reads the game’s own skill messages to time enemy cooldowns without changing or sending anything, and Wider Zoom sets the camera zoom. The Skill Books panel reads your bag and the Librarian’s prices from the game’s login message. The Horn of Lure timer and map read nearby monsters, your party, the game’s horn messages and its map data. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate movement, combat, looting, or trading.
+The extension runs only on Mevein’s play page. Chat customization stores layout and appearance settings locally. It uses channel and sender markup without saving message text or timestamps. Ground loot uses a page-world renderer in Chrome and the unsafeWindow grant in Tampermonkey to read visible drops, camera position and zoom. Enemy Cast Bars reads nearby players and their casts the same way, and reads the game’s own skill messages to time enemy cooldowns without changing or sending anything, and Wider Zoom sets the camera zoom. The Skill Books panel reads your bag and the Librarian’s prices from the game’s login message. The Horn of Lure timer and map read nearby monsters, your party, the game’s horn messages and its map data. Ground loot saves only display preferences. It reads the HUD, displayed account label, new system messages and announcements, your bag, the blacksmith window, and visible item tooltips. Gear Export reads Character or Inspect details when you click **Copy**. It keeps the gold session in the tab’s browser storage, and boss timer observations, the upgrade plan, material counts and settings in the site’s local storage. To show item icons, the planner loads Mevein’s own item wiki page in a hidden frame and copies the icons the game draws there. Update checks request public release information from `api.github.com` without cookies or gameplay data. GitHub receives standard network information such as your IP address. Tampermonkey may ask you to allow this domain. The last result and skipped version are stored locally. It does not automate combat, looting, or trading, and it moves you only if you turn on Stay Logged In, by one step when the game’s idle warning shows.
 
 ## Development
 
@@ -215,7 +217,7 @@ The extension uses plain JavaScript and CSS with Chrome Manifest V3. The Chrome 
 | [src/cast-bars](src/cast-bars) | Enemy casts, cooldowns and the combat bar. |
 | [src/wide-zoom](src/wide-zoom) | Wider zoom. |
 | [src/horn](src/horn) | Horn of Lure countdown and the best horn spots on the map. |
-| [src/idle](src/idle) | Sound for the game's idle warning. |
+| [src/idle](src/idle) | Sound for the game's idle warning, and the optional step that answers it. |
 | [src/skill-books](src/skill-books) | Skill Books panel. |
 | [scripts](scripts) | Build, release, data import and browser checks. |
 | [test](test) | Unit tests and their fixtures. |

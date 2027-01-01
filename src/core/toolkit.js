@@ -30,6 +30,7 @@ const meveinToolkit = (() => {
     'multi-copy': 'M4 8h12v12H4zM8 8V4h12v12h-4M7 14l2 2 4-4',
     books: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z',
     idle: 'M12 3a6 6 0 0 0-6 6v5l-2 3h16l-2-3V9a6 6 0 0 0-6-6M10 20a2 2 0 0 0 4 0',
+    stay: 'M12 3v8M6.5 6.5a7.5 7.5 0 1 0 11 0',
     horn: 'M3 21C4 10 9 4 18 4l3 7C14 11 8 14 3 21M18 4a3 4 0 0 1 3 7',
     'cast-bars': 'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8M3 16h18v4H3zM3 18h11',
     'wide-zoom': 'M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12M14.5 14.5 20 20M7 10h6',
@@ -170,7 +171,8 @@ const meveinToolkit = (() => {
 
   function isOn(id) { return playing && (tools.get(id)?.always || enabled[id] !== false); }
   // always: a built-in feature with no switch in Settings → Tools; it's on whenever you're in the game.
-  function register({ id, name, description, onChange, panel: overlay, layout: geometry, setCollapsed, always }) {
+  function register({ id, name, description, onChange, panel: overlay, layout: geometry, setCollapsed, always, off }) {
+    if (off) enabled[id] ??= false; // Tools are on unless they ask to start off.
     if (always) {
       tools.set(id, { onChange, always: true });
       return () => isOn(id);
@@ -181,7 +183,7 @@ const meveinToolkit = (() => {
     row.querySelector('b').textContent = name;
     row.querySelector('small').textContent = description;
     const box = row.querySelector('input');
-    const tool = { onChange, layout: geometry, box, setCollapsed };
+    const tool = { onChange, layout: geometry, box, setCollapsed, off };
     tools.set(id, tool);
     box.checked = enabled[id] !== false;
     box.onchange = () => { enabled[id] = box.checked; save(); onChange(isOn(id)); };
@@ -238,7 +240,7 @@ const meveinToolkit = (() => {
     apply();
     for (const [id, tool] of tools) {
       if (tool.always) { tool.onChange(isOn(id)); continue; }
-      tool.box.checked = enabled[id] = next.enabled[id] ?? true;
+      tool.box.checked = enabled[id] = next.enabled[id] ?? (tool.off ? enabled[id] : true); // A profile never switches on a tool that starts off.
       if (tool.layout) {
         minimized[id] = next.minimized[id] ?? false;
         tool.select.value = minimized[id] ? 'mini' : 'full';

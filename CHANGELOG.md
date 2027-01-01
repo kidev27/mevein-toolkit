@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Idle Alert**: a sound when the game is about to log you out for being idle, even if you're in another tab. It stops when you click or press a key. Turn it off under **Settings → Tools → Idle Alert**.
+- **Stay Logged In**: a new switch in **Settings → Tools**, off by default. When the idle warning shows, it takes one small step and back for you. This stops fishing.
 
 ## 0.35.0
 

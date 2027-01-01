@@ -13,7 +13,7 @@
     {
       "matches": ["https://mevein.com/play*"],
       "world": "MAIN",
-      "js": ["src/core/socket-watch.js", "src/loot/loot-render.js", "src/loot/pins.js", "src/cast-bars/cast-bars-live.js", "src/wide-zoom/wide-zoom-live.js", "src/skill-books/skill-books-live.js", "src/horn/horn-model.js", "src/horn/horn-live.js"],
+      "js": ["src/core/socket-watch.js", "src/loot/loot-render.js", "src/loot/pins.js", "src/cast-bars/cast-bars-live.js", "src/wide-zoom/wide-zoom-live.js", "src/skill-books/skill-books-live.js", "src/horn/horn-model.js", "src/horn/horn-live.js", "src/idle/idle-live.js"],
       "run_at": "document_idle"
     }
   ]

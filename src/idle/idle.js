@@ -1,5 +1,5 @@
 // Rings when the game warns that it's about to log you out for being idle, until you press something or time runs out.
-// Only reads the warning. It never moves you, sends anything or keeps you logged in.
+// Stay Logged In is a separate switch, off unless you turn it on: idle-live.js then answers the warning with a small step.
 (() => {
   const roots = ['chat-lines', 'announce', 'toasts'].map(id => document.getElementById(id)).filter(Boolean);
   if (!roots.length) return;
@@ -11,7 +11,16 @@
     onChange: on => { if (!on) stop(); }
   });
 
+  const html = document.documentElement;
+  const stay = on => html.toggleAttribute('data-mtk-stay', on);
+  stay(meveinToolkit.register({
+    id: 'stay', name: 'Stay Logged In', off: true,
+    description: 'When the idle warning shows, takes one small step and back for you. This ends AFK and stops fishing.',
+    onChange: stay
+  })());
+
   function ring(seconds) {
+    if (Date.now() - Number(html.dataset.mtkStayed ?? 0) < 3000) return;
     if (audio || !window.AudioContext) return; // The same warning can show in chat and on screen.
     audio = new AudioContext();
     audio.resume().catch(() => {});

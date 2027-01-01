@@ -1,6 +1,6 @@
 // Runs in the page world, before the other page-world parts. Lets them read the game's own server messages:
 // it watches each connection the game opens from now on and hands every text message to the listeners. It never
-// changes, delays or sends anything. The game connects when you log in, after the Toolkit has loaded.
+// changes, delays or sends anything itself. The game connects when you log in, after the Toolkit has loaded.
 (() => {
   const page = typeof unsafeWindow === 'undefined' ? window : unsafeWindow;
   const key = Symbol.for('mevein-toolkit.socket-listeners');
@@ -14,7 +14,7 @@
       socket.addEventListener('message', event => {
         if (typeof event.data !== 'string') return;
         for (const listen of listeners) {
-          try { listen(event.data); } catch { /* One part failing never affects the game or the others. */ }
+          try { listen(event.data, socket); } catch { /* One part failing never affects the game or the others. */ }
         }
       });
     } catch { /* Never break the game's connection. */ }
